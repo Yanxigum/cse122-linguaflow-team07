@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Nộp bài tập (TASK-07)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="student.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-mint" style="margin-left:4px">Học sinh</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="student.html">Trang chủ</a></li>
+        <li><a href="flashcard.html">Flashcard</a></li>
+        <li><a href="quiz.html">Quiz</a></li>
+        <li><a href="submit.html" class="active">Nộp bài</a></li>
+        <li><a href="teacher.html">Giảng viên</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-07 · js/submit.js</span>
+      <h1>Nộp bài tập cho giảng viên</h1>
+      <p class="lead">Kéo thả file vào khung, chọn bài tập rồi bấm nộp. Bài nộp được gửi qua mock API và lưu lại — nộp nhầm thì thu hồi được.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="grid grid-2">
+        <!-- ===== FORM NỘP BÀI ===== -->
+        <form class="card" id="submitForm" novalidate>
+          <h2 style="font-size: var(--text-lg)">Bài nộp mới</h2>
+
+          <div class="field" id="f-task">
+            <label class="label" for="in-task">Chọn bài tập <span class="req">*</span></label>
+            <select class="select" id="in-task">
+              <option value="" selected disabled>— Chọn bài tập cần nộp —</option>
+              <option>Unit 2: Essay — My University Life (150 từ)</option>
+              <option>Unit 3: Bài tập ngữ pháp thì (15 câu)</option>
+              <option>Unit 4: Listening Report — Campus Announcements</option>
+              <option>Essay giữa kỳ: Academic Writing (250 từ)</option>
+            </select>
+            <span class="error-text">Bạn chưa chọn bài tập để nộp.</span>
+          </div>
+
+          <div class="field" id="f-files">
+            <span class="label">File bài làm <span class="req">*</span></span>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file bài làm">
+              <span class="dropzone-icon">📤</span>
+              <b>Kéo thả file vào đây</b> hoặc bấm để chọn
+              <span class="hint">Nhận .pdf, .doc, .docx, .mp3, .png, .jpg — tối đa 10MB mỗi file</span>
+            </div>
+            <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.mp3,.png,.jpg,.jpeg" hidden>
+            <div class="file-list" id="fileList"></div>
+            <span class="error-text">Chưa có file nào — hãy chọn hoặc kéo thả file bài làm.</span>
+          </div>
+
+          <div class="field">
+            <label class="label" for="in-note">Ghi chú cho giảng viên</label>
+            <textarea class="textarea" id="in-note" placeholder="VD: Em nộp bản sửa lần 2, đã bổ sung phần mở bài…" maxlength="300"></textarea>
+            <span class="hint"><span id="noteCount">0</span>/300 ký tự</span>
+          </div>
+
+          <div class="alert alert-warning" style="margin-bottom: var(--space-4)">
+            <span class="alert-icon">⚠</span>
+            <div><strong>Hạn nộp: 22:00 thứ 6 tuần này</strong>Nộp trễ hệ thống vẫn nhận nhưng bị đánh dấu trễ.</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnSubmit">📤 Nộp bài</button>
+        </form>
+
+        <!-- ===== LỊCH SỬ NỘP ===== -->
+        <div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom: var(--space-4)">
+              <h2 style="font-size: var(--text-lg); margin:0">Lịch sử nộp bài</h2>
+              <span class="tag tag-blue" id="historyCount">0 bài</span>
+            </div>
+            <div class="submit-history" id="historyList" aria-live="polite"></div>
+          </div>
+          <div class="alert alert-info" style="margin-top: var(--space-4)">
+            <span class="alert-icon">ℹ</span>
+            <div><strong>Quy trình chấm</strong>Giảng viên chấm trong 3–5 ngày; trạng thái chuyển từ
+            "Đã nộp · chờ chấm" sang "Đã chấm" kèm điểm trên diễn đàn.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-07 JS nộp bài · <code>js/submit.js</code></span>
+      <span>Mock API → localStorage · giảng viên chấm ở trang Giảng viên</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    function applyTheme(dark) {
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      toggle.checked = dark;
+      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
+      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
+    }
+    applyTheme(localStorage.getItem('fs-theme') === 'dark');
+    toggle.addEventListener('change', () => applyTheme(toggle.checked));
+  </script>
+  <script src="js/submit.js"></script>
+</body>
+</html>
