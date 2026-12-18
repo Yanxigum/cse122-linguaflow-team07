@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Danh sách bài nộp (TASK-11)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .chip { cursor: pointer; font-family: var(--font-body); }
+    .detail-card { margin-top: var(--space-5); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+    @media (max-width: 700px) { .detail-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="submissions.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="vocab-admin.html">Từ vựng</a></li>
+        <li><a href="listening-admin.html">Bài nghe</a></li>
+        <li><a href="quiz-admin.html">Tạo quiz</a></li>
+        <li><a href="submissions.html" class="active">Bài nộp</a></li>
+        <li><a href="grading.html">Chấm bài</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-11 · HTML role 2 · danh sách bài nộp</span>
+      <h1>Bài nộp của lớp</h1>
+      <p class="lead">Toàn bộ bài sinh viên đã nộp từ trang Nộp bài: lọc theo trạng thái, tìm kiếm, sắp xếp và mở chi tiết từng bài trước khi chấm.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><b id="statTotal">0</b><span>TỔNG BÀI NỘP</span></div>
+        <div class="stat-box"><b id="statPending">0</b><span>CHỜ CHẤM</span></div>
+        <div class="stat-box"><b id="statGraded">0</b><span>ĐÃ CHẤM</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="table-toolbar">
+        <input class="input table-search" id="subSearch" type="search" placeholder="🔍 Tìm theo tên bài hoặc tên tệp…">
+        <span class="tag tag-blue" id="subCount">0 bài</span>
+        <div class="row" id="filterRow" style="gap:var(--space-2)">
+          <button class="tag tag-solid chip" data-f="">Tất cả</button>
+          <button class="tag tag-outline chip" data-f="submitted">● Chờ chấm</button>
+          <button class="tag tag-outline chip" data-f="graded">✓ Đã chấm</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Bài nộp</th>
+              <th>Tệp đính kèm</th>
+              <th><button class="sort-btn" data-sort="ts">Thời gian nộp <span class="sort-arrow">▼</span></button></th>
+              <th>Trạng thái</th>
+              <th style="text-align:right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="subTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card detail-card" id="detailCard" hidden>
+        <div class="row" style="justify-content:space-between; align-items:flex-start">
+          <h2 id="dTask" style="margin:0">—</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="dClose">✕ Đóng</button>
+        </div>
+        <div class="detail-grid" style="margin-top:var(--space-4)">
+          <div class="submission-view">
+            <div id="dFiles" style="margin-bottom:var(--space-2)"></div>
+            <p class="small muted" id="dMeta" style="margin:0"></p>
+            <p class="small" id="dNote" style="margin:var(--space-2) 0 0"></p>
+          </div>
+          <div id="dGradeBox"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-11 · <code>submissions.html</code></span>
+      <span>Dữ liệu chung với trang Nộp bài &amp; Chấm bài</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    function applyTheme(dark) {
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      toggle.checked = dark;
+      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
+      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
+    }
+    applyTheme(localStorage.getItem('fs-theme') === 'dark');
+    toggle.addEventListener('change', () => applyTheme(toggle.checked));
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      toast.appendChild(span);
+      toast.style.transform = 'translate(-50%, 0)';
+      toast.style.opacity = '1';
+      toast.style.pointerEvents = 'auto';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 2400);
+    }
+    function hideToast() {
+      toast.style.transform = 'translate(-50%, 80px)';
+      toast.style.opacity = '0';
+      toast.style.pointerEvents = 'none';
+    }
+
+    /* ===== Dữ liệu bài nộp (chung với submit.html / grading.html) ===== */
+    const SKEY = 'fs-submissions-v1';
+    const now = Date.now();
+    function readSubs() {
+      try {
+        const d = JSON.parse(localStorage.getItem(SKEY));
+        if (Array.isArray(d)) return d;
+      } catch {}
+      return [
+        { id: 'h1', task: 'Unit 2: Essay — My University Life (150 từ)', files: ['essay-unit2-quang.pdf'], note: '', ts: now - 26 * 3600e3, status: 'graded', score: '8.5/10', feedback: 'Mở bài tốt.' },
+        { id: 'h2', task: 'Unit 3: Bài tập ngữ pháp thì (15 câu)', files: ['grammar-unit3.docx'], note: 'Em làm đủ 15 câu.', ts: now - 3 * 3600e3, status: 'submitted', score: null }
+      ];
+    }
+    let subs = readSubs();
+
+    const $ = id => document.getElementById(id);
+    function timeAgo(ts) {
+      const s = Math.floor((Date.now() - ts) / 1000);
+      if (s < 60) return 'vừa xong';
+      if (s < 3600) return Math.floor(s / 60) + ' phút trước';
+      if (s < 86400) return Math.floor(s / 3600) + ' giờ trước';
+      return Math.floor(s / 86400) + ' ngày trước';
+    }
+    function renderStats() {
+      $('statTotal').textContent = subs.length;
+      $('statPending').textContent = subs.filter(s => s.status === 'submitted').length;
+      $('statGraded').textContent = subs.filter(s => s.status === 'graded').length;
+    }
+
+    let filter = '', searchTerm = '', sortDir = -1;
+    const tbody = $('subTbody');
+    function renderTable() {
+      tbody.textContent = '';
+      const shown = subs
+        .filter(s => !filter || s.status === filter)
+        .filter(s => (s.task + ' ' + s.files.join(' ')).toLowerCase().includes(searchTerm))
+        .sort((a, b) => (a.ts - b.ts) * sortDir);
+      $('subCount').textContent = shown.length + ' bài';
+      document.querySelector('[data-sort="ts"] .sort-arrow').textContent = sortDir === 1 ? '▲' : '▼';
+      renderStats();
+      if (!shown.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'table-empty';
+        td.textContent = 'Không có bài nộp nào khớp bộ lọc hiện tại.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      shown.forEach(s => {
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td');
+        const t = document.createElement('div');
+        t.className = 'cell-title';
+        t.textContent = s.task;
+        const sub = document.createElement('div');
+        sub.className = 'cell-sub';
+        sub.textContent = 'mã ' + s.id;
+        td1.append(t, sub);
+        const td2 = document.createElement('td');
+        td2.textContent = s.files.join(', ');
+        const td3 = document.createElement('td');
+        td3.textContent = timeAgo(s.ts);
+        const td4 = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'status-badge ' + (s.status === 'graded' ? 'status-graded' : 'status-submitted');
+        badge.textContent = s.status === 'graded' ? '✓ Đã chấm · ' + s.score : '● Chờ chấm';
+        td4.appendChild(badge);
+        const td5 = document.createElement('td');
+        const act = document.createElement('div');
+        act.className = 'table-actions';
+        const view = document.createElement('button');
+        view.type = 'button';
+        view.className = 'btn btn-ghost btn-sm';
+        view.textContent = 'Xem';
+        view.addEventListener('click', () => openDetail(s.id));
+        act.appendChild(view);
+        if (s.status === 'submitted') {
+          const grade = document.createElement('a');
+          grade.className = 'btn btn-mint btn-sm';
+          grade.href = 'grading.html';
+          grade.textContent = 'Chấm →';
+          act.appendChild(grade);
+        }
+        td5.appendChild(act);
+        tr.append(td1, td2, td3, td4, td5);
+        tbody.appendChild(tr);
+      });
+    }
+    $('subSearch').addEventListener('input', e => { searchTerm = e.target.value.trim().toLowerCase(); renderTable(); });
+    document.querySelector('[data-sort="ts"]').addEventListener('click', () => { sortDir *= -1; renderTable(); });
+    const chips = [...document.querySelectorAll('#filterRow .chip')];
+    chips.forEach(c => c.addEventListener('click', () => {
+      filter = c.dataset.f;
+      chips.forEach(x => {
+        const on = x === c;
+        x.classList.toggle('tag-solid', on);
+        x.classList.toggle('tag-outline', !on);
+      });
+      renderTable();
+    }));
+
+    /* ===== Chi tiết bài nộp ===== */
+    function openDetail(id) {
+      const s = subs.find(x => x.id === id);
+      if (!s) return;
+      $('detailCard').hidden = false;
+      $('dTask').textContent = s.task;
+      const fb = $('dFiles');
+      fb.textContent = '';
+      s.files.forEach(f => {
+        const chip = document.createElement('span');
+        chip.className = 'file-chip';
+        chip.textContent = '📄 ' + f;
+        fb.appendChild(chip);
+      });
+      $('dMeta').textContent = 'Nộp ' + timeAgo(s.ts) + ' · mã ' + s.id;
+      $('dNote').textContent = s.note ? 'Ghi chú của sinh viên: ' + s.note : '';
+      const box = $('dGradeBox');
+      box.textContent = '';
+      if (s.status === 'graded') {
+        const panel = document.createElement('div');
+        panel.className = 'grade-done';
+        const score = document.createElement('div');
+        score.className = 'result-score';
+        score.textContent = s.score;
+        const p = document.createElement('p');
+        p.textContent = s.feedback ? 'Nhận xét: ' + s.feedback : 'Chưa có nhận xét kèm theo.';
+        panel.append(score, p);
+        box.appendChild(panel);
+      } else {
+        const panel = document.createElement('div');
+        panel.className = 'alert alert-info';
+        panel.textContent = 'Bài chưa chấm. Mở trang Chấm bài để chấm nhanh với rubric gợi ý điểm.';
+        const a = document.createElement('a');
+        a.className = 'btn btn-primary btn-sm';
+        a.href = 'grading.html';
+        a.style.marginTop = 'var(--space-3)';
+        a.textContent = '✅ Tới trang chấm bài';
+        const wrap = document.createElement('div');
+        wrap.append(panel, a);
+        box.appendChild(wrap);
+      }
+      $('detailCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    $('dClose').addEventListener('click', () => { $('detailCard').hidden = true; });
+
+    window.addEventListener('storage', e => {
+      if (e.key === SKEY) { subs = readSubs(); renderTable(); }
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
