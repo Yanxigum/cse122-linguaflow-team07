@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Danh sách bài nộp (TASK-16)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .chip { cursor: pointer; font-family: var(--font-body); }
+    .detail-card { margin-top: var(--space-5); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+    .student-cell { display: flex; align-items: center; gap: var(--space-2); }
+    .feedback-preview {
+      margin-top: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--mint-soft);
+      border-left: 3px solid var(--mint);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: var(--text-sm);
+      color: var(--ink);
+      text-align: left;
+    }
+    @media (max-width: 700px) { .detail-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-roles="teacher,admin">
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="submissions.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-yellow" data-role-badge style="margin-left:4px">Giảng viên</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="vocab-admin.html">Từ vựng</a></li>
+        <li><a href="listening-admin.html">Bài nghe</a></li>
+        <li><a href="quiz-admin.html">Tạo quiz</a></li>
+        <li><a href="submissions.html" class="active">Bài nộp</a></li>
+        <li><a href="grading.html">Chấm bài</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-16 · JS chấm &amp; phản hồi · danh sách bài nộp</span>
+      <h1>Bài nộp của lớp</h1>
+      <p class="lead">Xem danh sách bài sinh viên đã nộp, lọc theo trạng thái chấm, tìm kiếm, sắp xếp và mở trực tiếp từng bài sang bàn chấm điểm.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><b id="statTotal">0</b><span>TỔNG BÀI NỘP</span></div>
+        <div class="stat-box"><b id="statPending">0</b><span>CHỜ CHẤM</span></div>
+        <div class="stat-box"><b id="statGraded">0</b><span>ĐÃ CHẤM</span></div>
+        <div class="stat-box"><b id="statAvg">—</b><span>ĐIỂM TRUNG BÌNH</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="table-toolbar">
+        <input class="input table-search" id="subSearch" type="search" placeholder="🔍 Tìm theo sinh viên, tên bài hoặc tệp…">
+        <span class="tag tag-blue" id="subCount">0 bài</span>
+        <div class="row" id="filterRow" style="gap:var(--space-2)">
+          <button type="button" class="tag tag-solid chip" data-f="">Tất cả</button>
+          <button type="button" class="tag tag-outline chip" data-f="submitted">● Chờ chấm</button>
+          <button type="button" class="tag tag-outline chip" data-f="graded">✓ Đã chấm</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetDemo" style="margin-left:auto">↻ Khôi phục mẫu</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Bài nộp &amp; Sinh viên</th>
+              <th>Tệp đính kèm</th>
+              <th><button type="button" class="sort-btn" data-sort="ts">Thời gian nộp <span class="sort-arrow">▼</span></button></th>
+              <th>Trạng thái &amp; Điểm</th>
+              <th style="text-align:right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="subTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card detail-card" id="detailCard" hidden>
+        <div class="row" style="justify-content:space-between; align-items:flex-start">
+          <div>
+            <span class="eyebrow" id="dStudent">—</span>
+            <h2 id="dTask" style="margin:0">—</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="dClose">✕ Đóng</button>
+        </div>
+        <div class="detail-grid" style="margin-top:var(--space-4)">
+          <div class="submission-view">
+            <div id="dFiles" style="margin-bottom:var(--space-2)"></div>
+            <p class="small muted" id="dMeta" style="margin:0"></p>
+            <p class="small" id="dNote" style="margin:var(--space-2) 0 0"></p>
+          </div>
+          <div id="dGradeBox"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-16 · <code>submissions.html</code></span>
+      <span>Đồng bộ trực tiếp với trang Nộp bài &amp; Bàn chấm bài</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/grading.js"></script>
+</body>
+</html>
