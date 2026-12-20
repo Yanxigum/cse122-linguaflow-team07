@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Tạo bài nghe (TASK-11)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .line-list { display: grid; gap: var(--space-2); }
+    .line-item { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: 1px solid transparent; color: var(--muted); font-size: var(--text-sm); transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
+    .line-item .ln { flex: none; font-weight: 800; color: var(--mint); font-size: var(--text-xs); }
+    .line-item.speaking { background: var(--mint-soft); border-color: var(--mint); color: var(--heading); font-weight: 600; }
+    .rate-row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body data-roles="teacher,admin">
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="listening-admin.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="vocab-admin.html">Từ vựng</a></li>
+        <li><a href="listening-admin.html" class="active">Bài nghe</a></li>
+        <li><a href="quiz-admin.html">Tạo quiz</a></li>
+        <li><a href="submissions.html">Bài nộp</a></li>
+        <li><a href="grading.html">Chấm bài</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-11 · HTML role 2 · trang tạo bài nghe</span>
+      <h1>Phòng thu bài nghe chính tả</h1>
+      <p class="lead">Nhập transcript mỗi dòng một câu, chọn tốc độ đọc rồi nghe thử bằng giọng Anh–Mỹ. Bài đã lưu sẽ dùng lại trong tab Nghe của học sinh.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><b id="statItems">0</b><span>BÀI NGHE ĐÃ LƯU</span></div>
+        <div class="stat-box"><b id="statLines">0</b><span>TỔNG SỐ CÂU</span></div>
+        <div class="stat-box"><b id="statVoice">—</b><span>GIỌNG ĐỌC</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="editor-layout">
+        <form class="editor-form card" id="listenForm" novalidate>
+          <div class="field" id="f-lstitle">
+            <label class="label" for="ls-title">Tên bài nghe <span class="req">*</span></label>
+            <input class="input" id="ls-title" type="text" placeholder="VD: Unit 4 — Campus announcements">
+            <span class="error-text">Đặt tên bài nghe trước khi lưu.</span>
+          </div>
+          <div class="field" id="f-lslines">
+            <label class="label" for="ls-transcript">Transcript — mỗi dòng một câu <span class="req">*</span></label>
+            <textarea class="textarea content-editor" id="ls-transcript" rows="7" placeholder="The library opens at eight in the morning.&#10;Please return your books before Friday.&#10;Your student card is required at the desk."></textarea>
+            <span class="error-text">Nhập ít nhất một câu tiếng Anh.</span>
+          </div>
+          <div class="field">
+            <span class="label">Tốc độ đọc</span>
+            <div class="rate-row">
+              <select class="select" id="ls-rate" style="max-width:220px">
+                <option value="0.8">🐢 Chậm (0.8×) — lớp mới bắt đầu</option>
+                <option value="1" selected>🚶 Vừa (1.0×) — mặc định</option>
+                <option value="1.2">🏃 Nhanh (1.2×) — luyện thi</option>
+              </select>
+              <button type="button" class="btn btn-mint" id="btnPlay">▶ Nghe thử</button>
+              <button type="button" class="btn btn-outline" id="btnStop" disabled>⏹ Dừng</button>
+            </div>
+          </div>
+          <div class="alert alert-warning" id="ttsWarn" hidden>Trình duyệt này không có giọng đọc (speechSynthesis) — vẫn lưu và xem transcript được, nhưng không nghe thử được.</div>
+          <div class="submit-row">
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="btnSaveListen">💾 Lưu bài nghe</button>
+          </div>
+        </form>
+
+        <aside class="preview-box">
+          <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Xem trước — câu đang đọc sẽ sáng lên</div>
+          <div class="card" style="padding:var(--space-5)">
+            <span class="tag tag-yellow" id="pvRate">1.0×</span>
+            <h3 id="pvTitle" style="margin:var(--space-2) 0 var(--space-4)">Bài nghe chưa đặt tên</h3>
+            <div class="line-list" id="pvLines"></div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="section" style="padding-bottom:0">
+        <div class="table-toolbar">
+          <h2 style="margin:0">Bài nghe đã lưu</h2>
+          <span class="tag tag-blue" id="listenCount">0 bài</span>
+          <span class="hint">Bấm “Phát” để nghe lại toàn bài.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Bài nghe</th><th>Số câu</th><th>Tốc độ</th><th style="text-align:right">Thao tác</th></tr>
+            </thead>
+            <tbody id="listenTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-11 · <code>listening-admin.html</code></span>
+      <span>Giọng đọc: Web Speech API (en-US)</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+    <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    function applyTheme(dark) {
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      toggle.checked = dark;
+      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
+      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
+    }
+    applyTheme(localStorage.getItem('fs-theme') === 'dark');
+    toggle.addEventListener('change', () => applyTheme(toggle.checked));
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg, action) {
+      toast.textContent = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      toast.appendChild(span);
+      if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = action.label;
+        btn.style.cssText = 'font:inherit;font-weight:800;color:var(--green-deep);background:var(--mint);border:0;border-radius:var(--radius-pill);padding:6px 14px;cursor:pointer';
+        btn.addEventListener('click', () => { action.fn(); hideToast(); });
+        toast.appendChild(btn);
+      }
+      toast.style.transform = 'translate(-50%, 0)';
+      toast.style.opacity = '1';
+      toast.style.pointerEvents = 'auto';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, action ? 5000 : 2400);
+    }
+    function hideToast() {
+      toast.style.transform = 'translate(-50%, 80px)';
+      toast.style.opacity = '0';
+      toast.style.pointerEvents = 'none';
+    }
+
+    /* ===== Dữ liệu bài nghe ===== */
+    const LKEY = 'fs-listening-v1';
+    const now = Date.now();
+    const seedItems = [
+      { id: 'l1', title: 'Unit 1 — Library orientation', rate: 0.8, ts: now - 3 * 86400e3, lines: ['The library opens at eight in the morning.', 'Please return your books before Friday.', 'Your student card is required at the desk.'] },
+      { id: 'l2', title: 'Unit 3 — Lecture announcements', rate: 1, ts: now - 86400e3, lines: ['The lecture on academic writing starts at nine.', 'Bring your laptop and your reading notes.', 'Questions are welcome after the talk.'] }
+    ];
+    let items;
+    try { items = JSON.parse(localStorage.getItem(LKEY)) || seedItems; } catch { items = seedItems; }
+    if (!Array.isArray(items)) items = seedItems;
+    function saveItems() { localStorage.setItem(LKEY, JSON.stringify(items)); }
+
+    const $ = id => document.getElementById(id);
+    const lsTitle = $('ls-title'), lsText = $('ls-transcript'), lsRate = $('ls-rate');
+    const ttsOK = 'speechSynthesis' in window;
+    if (!ttsOK) {
+      $('ttsWarn').hidden = false;
+      $('btnPlay').disabled = true;
+      $('statVoice').textContent = 'không có';
+    } else {
+      $('statVoice').textContent = 'en-US';
+    }
+
+    function parseLines(text) {
+      return text.split('\n').map(s => s.trim()).filter(Boolean);
+    }
+    function renderPreview() {
+      $('pvTitle').textContent = lsTitle.value.trim() || 'Bài nghe chưa đặt tên';
+      $('pvRate').textContent = Number(lsRate.value).toFixed(1) + '×';
+      const box = $('pvLines');
+      box.textContent = '';
+      const lines = parseLines(lsText.value);
+      if (!lines.length) {
+        const p = document.createElement('p');
+        p.className = 'muted small';
+        p.textContent = 'Các câu sẽ hiện dần khi bạn gõ transcript.';
+        box.appendChild(p);
+        return;
+      }
+      lines.forEach((ln, i) => {
+        const div = document.createElement('div');
+        div.className = 'line-item';
+        const n = document.createElement('span');
+        n.className = 'ln';
+        n.textContent = String(i + 1).padStart(2, '0');
+        const t = document.createElement('span');
+        t.textContent = ln;
+        div.append(n, t);
+        box.appendChild(div);
+      });
+    }
+    [lsTitle, lsText].forEach(el => el.addEventListener('input', () => {
+      renderPreview();
+      el.closest('.field').classList.remove('invalid');
+    }));
+    lsRate.addEventListener('change', renderPreview);
+    renderPreview();
+
+    /* ===== Nghe thử: đọc từng câu, sáng câu đang đọc ===== */
+    let speaking = false;
+    function stopSpeak() {
+      if (ttsOK) window.speechSynthesis.cancel();
+      speaking = false;
+      $('btnPlay').disabled = !ttsOK;
+      $('btnStop').disabled = true;
+      document.querySelectorAll('#pvLines .line-item').forEach(el => el.classList.remove('speaking'));
+    }
+    function speakLines(lines, rate) {
+      if (!ttsOK || !lines.length) { showToast('⚠ Chưa có câu nào để đọc.'); return; }
+      stopSpeak();
+      speaking = true;
+      $('btnPlay').disabled = true;
+      $('btnStop').disabled = false;
+      const rows = [...document.querySelectorAll('#pvLines .line-item')];
+      let i = 0;
+      const start = () => {
+        if (!speaking) return;
+        const idx = i;
+        if (idx >= lines.length) { stopSpeak(); showToast('✓ Nghe thử xong ' + lines.length + ' câu.'); return; }
+        rows.forEach(r => r.classList.remove('speaking'));
+        if (rows[idx]) rows[idx].classList.add('speaking');
+        const u = new SpeechSynthesisUtterance(lines[idx]);
+        u.lang = 'en-US';
+        u.rate = rate;
+        u.onend = () => { i = idx + 1; start(); };
+        u.onerror = () => { stopSpeak(); };
+        window.speechSynthesis.speak(u);
+      };
+      start();
+    }
+    $('btnPlay').addEventListener('click', () => speakLines(parseLines(lsText.value), Number(lsRate.value)));
+    $('btnStop').addEventListener('click', stopSpeak);
+    window.addEventListener('beforeunload', stopSpeak);
+
+    /* ===== Lưu + danh sách ===== */
+    function renderStats() {
+      $('statItems').textContent = items.length;
+      $('statLines').textContent = items.reduce((a, x) => a + x.lines.length, 0);
+    }
+    const tbody = $('listenTbody');
+    function renderTable() {
+      tbody.textContent = '';
+      $('listenCount').textContent = items.length + ' bài';
+      renderStats();
+      if (!items.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'table-empty';
+        td.textContent = 'Chưa lưu bài nghe nào.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      items.forEach(it => {
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td');
+        const t = document.createElement('div');
+        t.className = 'cell-title';
+        t.textContent = it.title;
+        const sub = document.createElement('div');
+        sub.className = 'cell-sub';
+        sub.textContent = it.lines[0] || '';
+        td1.append(t, sub);
+        const td2 = document.createElement('td');
+        const tag = document.createElement('span');
+        tag.className = 'tag tag-mint';
+        tag.textContent = it.lines.length + ' câu';
+        td2.appendChild(tag);
+        const td3 = document.createElement('td');
+        td3.textContent = Number(it.rate).toFixed(1) + '×';
+        const td4 = document.createElement('td');
+        const act = document.createElement('div');
+        act.className = 'table-actions';
+        const play = document.createElement('button');
+        play.type = 'button';
+        play.className = 'btn btn-ghost btn-sm';
+        play.textContent = '▶ Phát';
+        play.disabled = !ttsOK;
+        play.addEventListener('click', () => {
+          lsTitle.value = it.title;
+          lsText.value = it.lines.join('\n');
+          lsRate.value = String(it.rate);
+          renderPreview();
+          speakLines(it.lines, Number(it.rate));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-danger btn-sm';
+        del.textContent = 'Xóa';
+        del.addEventListener('click', () => {
+          const idx = items.findIndex(x => x.id === it.id);
+          const [gone] = items.splice(idx, 1);
+          saveItems(); renderTable();
+          showToast('Đã xóa bài "' + gone.title.slice(0, 28) + '"', {
+            label: 'Hoàn tác',
+            fn: () => { items.splice(Math.min(idx, items.length), 0, gone); saveItems(); renderTable(); showToast('✓ Đã khôi phục bài nghe.'); }
+          });
+        });
+        act.append(play, del);
+        td4.appendChild(act);
+        tr.append(td1, td2, td3, td4);
+        tbody.appendChild(tr);
+      });
+    }
+    $('listenForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const okT = !!lsTitle.value.trim();
+      const lines = parseLines(lsText.value);
+      const okL = lines.length > 0;
+      $('f-lstitle').classList.toggle('invalid', !okT);
+      $('f-lslines').classList.toggle('invalid', !okL);
+      if (!okT || !okL) { showToast('⚠ Cần tên bài và ít nhất một câu transcript.'); return; }
+      items.unshift({ id: 'l' + Date.now(), title: lsTitle.value.trim(), lines, rate: Number(lsRate.value), ts: Date.now() });
+      saveItems(); renderTable();
+      showToast('✅ Đã lưu bài nghe "' + lsTitle.value.trim().slice(0, 30) + '" (' + lines.length + ' câu).');
+      lsTitle.value = ''; lsText.value = '';
+      renderPreview();
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>

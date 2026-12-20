@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Luyện nghe (TASK-05)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .audio-box {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-3);
+      flex-wrap: wrap;
+    }
+    .audio-play {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(135deg, var(--green), var(--mint));
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .audio-info { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+    .audio-info span { font-size: var(--text-xs); color: var(--muted); }
+    .question-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      padding: var(--space-4);
+      margin: 0 0 var(--space-3);
+      display: grid;
+      gap: var(--space-2);
+    }
+    .question-card legend { padding: 0 var(--space-2); color: var(--heading); }
+    .question-card label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); cursor: pointer; }
+    .question-card input[type="text"] {
+      width: 100%;
+      min-height: 42px;
+      padding: var(--space-2) var(--space-3);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-body);
+    }
+    .listening-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+    .listening-result {
+      margin-top: var(--space-4);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--mint-soft);
+      border: 1px solid var(--mint);
+    }
+    .listening-result ul { margin: var(--space-2) 0 0; padding-left: 20px; }
+  </style>
+</head>
+<body data-roles="student,admin">
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-mint" data-role-badge style="margin-left:4px">Sinh viên</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="lessons.html">Bài học</a></li>
+        <li><a href="flashcard.html">Flashcard</a></li>
+        <li><a href="listening.html" class="active">Luyện nghe</a></li>
+        <li><a href="quiz.html">Làm Quiz</a></li>
+        <li><a href="submit.html">Nộp bài</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-05 · JS luyện nghe · A2 Everyday Conversation</span>
+      <h1>Luyện nghe tiếng Anh</h1>
+      <p class="lead">Nghe đoạn hội thoại ngắn bằng giọng đọc trình duyệt, đối chiếu transcript và trả lời 5 câu hỏi nghe hiểu.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:var(--space-2)">
+          <span class="tag tag-blue">A2 · EVERYDAY CONVERSATION</span>
+          <span class="small muted">⏱ 01:00 phút</span>
+        </div>
+        <h2>At the Coffee Shop</h2>
+        <p class="small muted">Một đoạn hội thoại ngắn khi gọi đồ uống tại quán cà phê.</p>
+
+        <div class="audio-box" aria-label="Trình phát bài nghe">
+          <button aria-label="Phát đoạn nghe" class="audio-play" type="button" data-audio-play>▶</button>
+          <div class="audio-info">
+            <strong data-audio-status>Phát đoạn hội thoại mẫu</strong>
+            <span>Giọng đọc tiếng Anh trên trình duyệt (Speech Synthesis) · có thể thay đổi theo thiết bị</span>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-audio-stop>⏹ Dừng</button>
+        </div>
+
+        <p class="small muted" data-audio-notice role="status" aria-live="polite">
+          Bài nghe sử dụng chức năng đọc văn bản của trình duyệt (Speech Synthesis), không cần tải file âm thanh riêng.
+        </p>
+
+        <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+          <strong>Transcript đối chiếu</strong>
+          <button class="btn btn-outline btn-sm" type="button" data-transcript-toggle aria-expanded="false" aria-controls="listening-transcript">Hiện transcript</button>
+        </div>
+
+        <div class="listen-transcript" id="listening-transcript" data-listening-script hidden style="margin-bottom:var(--space-5);text-align:left">
+          <p><strong>Customer:</strong> Good morning. Can I have a medium latte, please?</p>
+          <p><strong>Barista:</strong> Of course. Would you like it hot or iced?</p>
+          <p><strong>Customer:</strong> Iced, please. And can I have it with oat milk?</p>
+          <p><strong>Barista:</strong> Certainly. Anything else?</p>
+          <p><strong>Customer:</strong> That's all, thank you. How much is it?</p>
+          <p style="margin-bottom:0"><strong>Barista:</strong> It's four dollars and fifty cents.</p>
+        </div>
+
+        <section aria-labelledby="practice-title" style="margin-top:var(--space-5)">
+          <div class="row" style="justify-content:space-between;margin-bottom:var(--space-4)">
+            <div>
+              <span class="eyebrow">LISTENING CHECK</span>
+              <h3 id="practice-title" style="margin:0">Kiểm tra khả năng nghe hiểu</h3>
+            </div>
+            <span class="tag tag-mint">5 câu hỏi · 5 điểm</span>
+          </div>
+
+          <form data-listening-form>
+            <fieldset class="question-card">
+              <legend><strong>1. What drink does the customer order?</strong></legend>
+              <label><input type="radio" name="q1" value="medium-latte"> A medium latte</label>
+              <label><input type="radio" name="q1" value="small-tea"> A small tea</label>
+              <label><input type="radio" name="q1" value="large-coffee"> A large coffee</label>
+            </fieldset>
+
+            <fieldset class="question-card">
+              <legend><strong>2. Does the customer want the drink hot or iced?</strong></legend>
+              <label><input type="radio" name="q2" value="hot"> Hot</label>
+              <label><input type="radio" name="q2" value="iced"> Iced</label>
+            </fieldset>
+
+            <fieldset class="question-card">
+              <legend><label for="q3"><strong>3. What kind of milk does the customer ask for?</strong></label></legend>
+              <input id="q3" name="q3" type="text" autocomplete="off" placeholder="Type your answer...">
+            </fieldset>
+
+            <fieldset class="question-card">
+              <legend><strong>4. How much is the drink?</strong></legend>
+              <label><input type="radio" name="q4" value="3.50"> $3.50</label>
+              <label><input type="radio" name="q4" value="4.50"> $4.50</label>
+              <label><input type="radio" name="q4" value="5.00"> $5.00</label>
+            </fieldset>
+
+            <fieldset class="question-card">
+              <legend><label for="q5"><strong>5. Does the customer order anything else?</strong></label></legend>
+              <input id="q5" name="q5" type="text" autocomplete="off" placeholder="Type your answer...">
+            </fieldset>
+
+            <div class="listening-actions">
+              <button class="btn btn-primary" type="submit">✅ Kiểm tra đáp án</button>
+              <button class="btn btn-outline" type="reset" data-listening-reset>↻ Làm lại</button>
+            </div>
+            <div class="listening-result" data-listening-result role="status" aria-live="polite" hidden></div>
+          </form>
+        </section>
+
+        <div class="row" style="margin-top:var(--space-5)">
+          <a class="btn btn-mint" href="quiz.html">Làm quiz kiểm tra →</a>
+          <a class="btn btn-ghost" href="lessons.html">← Quay lại bài học</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>FlashStudy · TASK-05 · <code>listening.html</code></span>
+        <a href="index.html">Trang chủ</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script defer src="js/listening.js"></script>
+</body>
+</html>

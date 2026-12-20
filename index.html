@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy (LinguaFlow) — Học tiếng Anh tương tác</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-roles="guest,student,teacher,admin">
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-outline" data-role-badge style="margin-left:4px">Khách</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Trang chủ</a></li>
+        <li><a href="lessons.html">Học thử mẫu</a></li>
+        <li><a href="flashcard.html">Flashcard mẫu</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">CSE122 · BTL-07 · Nền tảng học tiếng Anh tương tác</span>
+      <h1>Làm chủ tiếng Anh từ A1 đến C1 cùng FlashStudy</h1>
+      <p class="lead">Kết hợp Flashcard thông minh, luyện nghe có transcript đối chiếu, bài quiz chấm điểm tức thì và không gian giao – chấm bài chuyên nghiệp cho giảng viên.</p>
+      <div class="row" style="margin-bottom:var(--space-6)">
+        <a class="btn btn-primary btn-lg" href="lessons.html">▶ Học thử miễn phí</a>
+        <a class="btn btn-mint btn-lg" href="flashcard.html">🗂️ Thử Flashcard ngay</a>
+        <button type="button" class="btn btn-outline btn-lg" id="btnHeroLogin">🔐 Đăng nhập theo vai trò</button>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-box"><b>A1 – C1</b><span>5 CẤP ĐỘ CEFR</span></div>
+        <div class="stat-box"><b>4 vai trò</b><span>KHÁCH · SV · GV · ADMIN</span></div>
+        <div class="stat-box"><b>12 màn hình</b><span>TÍCH HỢP MOCK API</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Lộ trình chuẩn CEFR</span>
+        <h2>Chọn hành trình phù hợp với vai trò của bạn</h2>
+        <p>Bạn có thể đổi nhanh vai trò ở thanh menu góc trên để trải nghiệm trọn vẹn luồng Khách, Sinh viên, Giảng viên và Quản trị viên.</p>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:var(--space-7)">
+        <article class="card">
+          <span class="tag tag-mint">Sinh viên</span>
+          <h3 class="card-title" style="margin-top:var(--space-3)">Luyện từ, nghe &amp; quiz</h3>
+          <p class="small muted">Lật thẻ flashcard kèm phiên âm IPA, nghe hội thoại kèm transcript, làm bài trắc nghiệm chấm ngay và nộp bài cho giảng viên.</p>
+          <div class="row">
+            <a class="btn btn-primary btn-sm" href="flashcard.html">Flashcard</a>
+            <a class="btn btn-ghost btn-sm" href="listening.html">Luyện nghe</a>
+            <a class="btn btn-ghost btn-sm" href="quiz.html">Quiz</a>
+            <a class="btn btn-ghost btn-sm" href="submit.html">Nộp bài</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-yellow">Giảng viên</span>
+          <h3 class="card-title" style="margin-top:var(--space-3)">Soạn học liệu &amp; chấm bài</h3>
+          <p class="small muted">Xây dựng kho từ vựng, tạo bài nghe chính tả, soạn bộ đề quiz tương tác, theo dõi bài nộp và chấm điểm bằng rubric gợi ý.</p>
+          <div class="row">
+            <a class="btn btn-primary btn-sm" href="submissions.html">Bài nộp</a>
+            <a class="btn btn-ghost btn-sm" href="grading.html">Chấm bài</a>
+            <a class="btn btn-ghost btn-sm" href="vocab-admin.html">Từ vựng</a>
+            <a class="btn btn-ghost btn-sm" href="quiz-admin.html">Tạo quiz</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-coral">Admin</span>
+          <h3 class="card-title" style="margin-top:var(--space-3)">Quản trị hệ thống</h3>
+          <p class="small muted">Quản lý danh sách tài khoản, khóa hoặc mở khóa người dùng, phân quyền vai trò và đồng bộ dữ liệu dùng chung qua Mock API.</p>
+          <div class="row">
+            <a class="btn btn-primary btn-sm" href="users.html">Quản lý người dùng</a>
+            <a class="btn btn-ghost btn-sm" href="listening-admin.html">Bài nghe</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Tiến độ lộ trình CEFR gợi ý</h2>
+          <span class="tag tag-blue">5 cấp độ</span>
+        </div>
+        <div class="grid grid-2">
+          <div>
+            <div class="progress-label"><span>A1 – A2 · Nền tảng &amp; Giao tiếp hằng ngày</span><span>100%</span></div>
+            <div class="progress"><div class="progress-fill" style="width:100%"></div></div>
+          </div>
+          <div>
+            <div class="progress-label"><span>B1 – B2 · Học thuật &amp; Tiếng Anh công sở</span><span>78%</span></div>
+            <div class="progress"><div class="progress-fill" style="width:78%"></div></div>
+          </div>
+          <div>
+            <div class="progress-label"><span>C1 · Viết luận &amp; Thuyết trình chuyên sâu</span><span>45%</span></div>
+            <div class="progress"><div class="progress-fill" style="width:45%"></div></div>
+          </div>
+          <div>
+            <div class="progress-label"><span>Thực hành tổng hợp · Quiz &amp; Nộp bài</span><span>62%</span></div>
+            <div class="progress"><div class="progress-fill" style="width:62%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>FlashStudy (LinguaFlow · BTL-07 CSE122) — Nhóm 07</span>
+        <span>Đồng nhất cấu trúc CSS · JS · Mock API</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const heroLogin = document.getElementById('btnHeroLogin');
+    if (heroLogin) {
+      heroLogin.addEventListener('click', () => {
+        if (window.FlashNav) window.FlashNav.openLoginModal();
+      });
+    }
+  </script>
+</body>
+</html>

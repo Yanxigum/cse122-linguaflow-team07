@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Quiz có tính giờ (TASK-06)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-roles="student,admin">
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-mint" style="margin-left:4px">Quiz</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="flashcard.html">Flashcard</a></li>
+        <li><a href="quiz.html" class="active">Quiz</a></li>
+        <li><a href="submit.html">Nộp bài</a></li>
+        <li><a href="submissions.html">Giảng viên</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-06 · js/quiz.js</span>
+      <h1>Quiz giữa kỳ — có bấm giờ</h1>
+      <p class="lead">8 câu ngữ pháp & từ vựng học thuật, mỗi câu đúng +2 điểm. Đồng hồ 3 phút chạy ngay khi mở trang — hết giờ hệ thống tự nộp bài.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><b id="qzTimer">⏱ 03:00</b><span>THỜI GIAN CÒN LẠI</span></div>
+        <div class="stat-box"><b id="qzBest">Chưa có kỷ lục</b><span>KỶ LỤC CỦA BẠN</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="quiz-box" id="quizBox">
+        <div class="progress-label"><span id="qzStep">Câu 1/8</span><span id="qzScore">Điểm: 0</span></div>
+        <div class="progress"><div class="progress-fill" id="qzBar"></div></div>
+        <p class="quiz-question" id="qzQuestion"></p>
+        <div class="quiz-options" id="qzOptions"></div>
+        <div class="quiz-explain" id="qzExplain"></div>
+        <div class="quiz-foot">
+          <span class="hint">Chọn một đáp án — chấm ngay và giải thích tại chỗ.</span>
+          <button class="btn btn-primary" id="qzNext" hidden>Câu tiếp →</button>
+        </div>
+      </div>
+
+      <div class="result-panel" id="qzResult" hidden>
+        <span class="eyebrow">Kết quả cuối</span>
+        <div class="result-score" id="qzFinal"></div>
+        <p class="muted" id="qzTimeUsed"></p>
+        <p class="muted" id="qzVerdict"></p>
+        <div id="qzReview" style="text-align:left; margin-top: var(--space-4)"></div>
+        <div class="row">
+          <button class="btn btn-primary" id="qzRestart">↻ Làm lại (đặt lại giờ)</button>
+          <a class="btn btn-mint" href="flashcard.html">Ôn flashcard →</a>
+          <a class="btn btn-ghost" href="submit.html">Nộp bài tập →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-06 JS quiz · <code>js/quiz.js</code></span>
+      <span>Kỷ lục lưu trong localStorage</span>
+    </div>
+  </footer>
+
+    <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    function applyTheme(dark) {
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      toggle.checked = dark;
+      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
+      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
+    }
+    applyTheme(localStorage.getItem('fs-theme') === 'dark');
+    toggle.addEventListener('change', () => applyTheme(toggle.checked));
+  </script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>

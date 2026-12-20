@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Flashcard lật (TASK-04)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-roles="guest,student,teacher,admin">
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-mint" style="margin-left:4px">Flashcard</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="flashcard.html" class="active">Flashcard</a></li>
+        <li><a href="quiz.html">Quiz</a></li>
+        <li><a href="submit.html">Nộp bài</a></li>
+        <li><a href="submissions.html">Giảng viên</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-04 · js/flashcard.js</span>
+      <h1>Flashcard lật — Unit 2: Academic Vocabulary</h1>
+      <p class="lead">Bấm vào thẻ (hoặc phím Space) để lật. Dùng nút Trước / Sau để chuyển thẻ,
+        đánh dấu Đã thuộc / Chưa thuộc — hệ thống ghi nhớ cho lần sau.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><b id="countKnown">0</b><span>ĐÃ THUỘC</span></div>
+        <div class="stat-box"><b id="countUnknown">0</b><span>CHƯA THUỘC</span></div>
+        <div class="stat-box"><b id="countLeft">8</b><span>CHƯA ĐÁNH DẤU</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="study-stage" id="fcStage">
+        <div class="progress-label"><span id="fcStep">Thẻ 1/8</span><span id="fcMarkTag" class="tag tag-outline">○ Chưa đánh dấu</span></div>
+        <div class="progress" style="margin-bottom: var(--space-4)"><div class="progress-fill" id="fcBar"></div></div>
+
+        <button class="flashcard study-card" id="fcCard" aria-pressed="false" aria-label="Lật thẻ flashcard">
+          <span class="flashcard-inner">
+            <span class="flashcard-face flashcard-front">
+              <span class="tag tag-yellow" style="justify-self:center">Bấm để lật · Space</span>
+              <span class="study-word" id="fcWord"></span>
+              <span class="study-phonetic" id="fcPhonetic"></span>
+            </span>
+            <span class="flashcard-face flashcard-back">
+              <span class="study-answer" id="fcMeaning"></span>
+              <span class="study-example" id="fcExample"></span>
+            </span>
+          </span>
+        </button>
+
+        <div class="study-controls">
+          <button class="btn btn-ghost" id="btnPrev" aria-label="Thẻ trước">← Trước</button>
+          <button class="btn btn-outline" id="btnFlip">↻ Lật thẻ</button>
+          <button class="btn btn-ghost" id="btnNext" aria-label="Thẻ sau">Sau →</button>
+        </div>
+        <div class="study-controls">
+          <button class="btn btn-danger" id="btnUnknown">✕ Chưa thuộc (1)</button>
+          <button class="btn btn-mint" id="btnKnown">✓ Đã thuộc (2)</button>
+        </div>
+
+        <div class="row" style="justify-content:center; margin-top: var(--space-5)">
+          <label class="check"><input type="checkbox" id="onlyUnknown"> Chỉ ôn thẻ chưa thuộc</label>
+          <button class="btn btn-outline btn-sm" id="btnResetMarks">Xóa toàn bộ đánh dấu</button>
+        </div>
+        <p class="hint" style="text-align:center; margin-top: var(--space-3)">
+          Phím tắt: ← → chuyển thẻ · Space lật · 1 chưa thuộc · 2 đã thuộc
+        </p>
+      </div>
+
+      <div class="result-panel" id="fcEmpty" hidden>
+        <span class="eyebrow">Tuyệt vời!</span>
+        <div class="result-score">🎉</div>
+        <p class="muted">Bạn đã đánh dấu thuộc hết các thẻ trong bộ lọc hiện tại. Bỏ lọc để xem lại cả bộ, hoặc xóa đánh dấu để ôn từ đầu.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-04 JS flashcard lật · <code>js/flashcard.js</code></span>
+      <span>Đánh dấu lưu trong localStorage</span>
+    </div>
+  </footer>
+
+    <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    function applyTheme(dark) {
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      toggle.checked = dark;
+      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
+      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
+    }
+    applyTheme(localStorage.getItem('fs-theme') === 'dark');
+    toggle.addEventListener('change', () => applyTheme(toggle.checked));
+  </script>
+  <script src="js/flashcard.js"></script>
+</body>
+</html>
