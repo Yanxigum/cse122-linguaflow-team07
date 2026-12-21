@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+  <title>EngFlow - Nộp bài</title>
+  <link
+    rel="stylesheet"
+    href="css/style.css"
+  >
+</head>
+<body>
+  <a
+    href="#main-content"
+    class="skip-link"
+  >
+    Chuyển đến nội dung chính
+  </a>
+  <header class="site-header">
+    <div class="container">
+      <h1 class="logo">EngFlow</h1>
+      <nav aria-label="Điều hướng chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="lessons.html">Bài học</a>
+        <a href="flashcard.html">Flashcard</a>
+        <a href="listening.html">Luyện nghe</a>
+        <a href="quiz.html">Quiz</a>
+        <a
+          href="submit.html"
+          aria-current="page"
+        >
+          Nộp bài
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main
+    id="main-content"
+    class="container"
+    tabindex="-1"
+  >
+    <section class="page-intro">
+      <h2>Nộp bài tập</h2>
+      <p>Điền thông tin bài làm và tải tệp đính kèm để gửi cho giảng viên.</p>
+    </section>
+
+    <section class="card submit-container">
+      <form
+        id="submit-form"
+        class="submit-form"
+      >
+        <div class="form-group">
+          <label for="student-name">Họ và tên sinh viên *</label>
+          <input
+            type="text"
+            id="student-name"
+            name="student-name"
+            placeholder="Nhập họ và tên..."
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="assignment-select">Chọn bài tập *</label>
+          <select
+            id="assignment-select"
+            name="assignment-select"
+            required
+          >
+            <option value="">-- Chọn bài tập --</option>
+            <option value="lesson-1">Bài 1: Chào hỏi và giới thiệu bản thân</option>
+            <option value="lesson-2">Bài 2: Đặt phòng khách sạn</option>
+            <option value="lesson-3">Bài 3: Phỏng vấn thực tập</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="submission-note">Nội dung hoặc ghi chú bài làm</label>
+          <textarea
+            id="submission-note"
+            name="submission-note"
+            rows="4"
+            placeholder="Nhập câu trả lời hoặc link bài làm nếu có..."
+          ></textarea>
+        </div>
+
+        <div class="upload-area">
+          <label for="submission-file">Đính kèm tệp bài làm (.pdf, .docx, .mp3, .wav, .zip)</label>
+          <input
+            type="file"
+            id="submission-file"
+            aria-label="Chọn tệp bài làm đính kèm"
+            name="submission-file"
+          >
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            id="submit-btn"
+          >
+            Gửi bài nộp
+          </button>
+        </div>
+
+        <p
+          id="status-message"
+          role="status"
+          hidden
+        ></p>
+      </form>
+
+      <div class="submit-history">
+        <h3>Lịch sử nộp bài</h3>
+        <div class="submission-list">
+          <div class="submission-item">
+            <div>
+              <strong>Bài 1: Chào hỏi và giới thiệu bản thân</strong>
+              <p>Chưa có dữ liệu nộp bài mới.</p>
+            </div>
+            <span class="status-pending">Chờ nộp</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>EngFlow - Dự án học tiếng Anh</p>
+    </div>
+  </footer>
+
+  <script
+    src="js/app.js"
+    defer
+  ></script>
+</body>
+</html>
