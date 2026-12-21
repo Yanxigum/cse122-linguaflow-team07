@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+  <title>EngFlow - Flashcard từ vựng</title>
+  <link
+    rel="stylesheet"
+    href="css/style.css"
+  >
+</head>
+<body>
+  <a
+    href="#main-content"
+    class="skip-link"
+  >
+    Chuyển đến nội dung chính
+  </a>
+  <header class="site-header">
+    <div class="container">
+      <h1 class="logo">EngFlow</h1>
+      <nav aria-label="Điều hướng chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="lessons.html">Bài học</a>
+        <a
+          href="flashcard.html"
+          aria-current="page"
+        >
+          Flashcard
+        </a>
+        <a href="listening.html">Luyện nghe</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="submit.html">Nộp bài</a>
+      </nav>
+    </div>
+  </header>
+
+  <main
+    id="main-content"
+    class="container"
+    tabindex="-1"
+  >
+    <section class="page-intro">
+      <h2>Học từ vựng bằng Flashcard</h2>
+      <p>Nhấn vào thẻ để xem nghĩa tiếng Việt và câu ví dụ minh họa.</p>
+    </section>
+
+    <section class="card">
+      <div class="filter-bar">
+        <label
+          for="flashcard-topic-select"
+          class="sr-only"
+        >
+          Chọn chủ đề flashcard
+        </label>
+        <select
+          id="flashcard-topic-select"
+          aria-label="Chọn chủ đề flashcard"
+        >
+          <option value="daily">Chủ đề: Giao tiếp hằng ngày</option>
+          <option value="travel">Chủ đề: Du lịch</option>
+          <option value="work">Chủ đề: Công việc</option>
+        </select>
+      </div>
+
+      <div class="flashcard-wrapper">
+        <div
+          id="flashcard"
+          class="flashcard"
+          role="button"
+          tabindex="0"
+          aria-label="Thẻ từ vựng flashcard"
+        >
+          <p
+            id="flashcard-word"
+            class="word"
+          >
+            Confident
+          </p>
+          <p
+            id="flashcard-phonetic"
+            class="phonetic"
+          >
+            /ˈkɒnfɪdənt/
+          </p>
+          <p
+            id="flashcard-meaning"
+            class="meaning"
+          >
+            Tự tin (tính từ)
+          </p>
+          <p id="flashcard-example">
+            She feels confident before the interview.
+          </p>
+        </div>
+
+        <p
+          id="flashcard-progress"
+          aria-live="polite"
+        >Thẻ 1 / 10</p>
+
+        <div class="flashcard-controls">
+          <button
+            type="button"
+            id="prev-card-btn"
+            class="btn-secondary"
+          >
+            Thẻ trước
+          </button>
+          <button
+            type="button"
+            id="flip-card-btn"
+          >
+            Lật thẻ
+          </button>
+          <button
+            type="button"
+            id="next-card-btn"
+            class="btn-secondary"
+          >
+            Thẻ tiếp theo
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>EngFlow - Dự án học tiếng Anh</p>
+    </div>
+  </footer>
+
+  <script
+    src="js/app.js"
+    defer
+  ></script>
+</body>
+</html>
