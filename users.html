@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Quản lý người dùng (TASK-25)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .chip { cursor: pointer; font-family: var(--font-body); }
+    .user-cell { display: flex; align-items: center; gap: var(--space-3); }
+    .role-select {
+      min-height: 34px;
+      padding: 4px 28px 4px 10px;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      min-width: 124px;
+    }
+    .status-active { background: var(--success-soft); color: var(--success); }
+    .status-locked { background: var(--danger-soft); color: var(--danger); }
+    .filter-select {
+      width: auto;
+      min-height: 42px;
+      padding: 6px 32px 6px 12px;
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+    .row-locked td { opacity: 0.78; }
+    .row-locked .cell-title { text-decoration: line-through; }
+  </style>
+</head>
+<body data-roles="admin">
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="users.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-coral" data-role-badge style="margin-left:4px">Admin</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="users.html" class="active">Người dùng</a></li>
+        <li><a href="submissions.html">Bài nộp</a></li>
+        <li><a href="grading.html">Chấm bài</a></li>
+        <li><a href="vocab-admin.html">Từ vựng</a></li>
+        <li><a href="quiz-admin.html">Tạo quiz</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-25 · JS quản lý người dùng · Quản trị viên</span>
+      <h1>Quản lý tài khoản người dùng</h1>
+      <p class="lead">Xem danh sách tài khoản toàn hệ thống, lọc theo vai trò và trạng thái, khóa / mở tài khoản hoặc thay đổi phân quyền Sinh viên · Giảng viên · Admin.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><b id="statTotal">0</b><span>TỔNG TÀI KHOẢN</span></div>
+        <div class="stat-box"><b id="statActive">0</b><span>ĐANG HOẠT ĐỘNG</span></div>
+        <div class="stat-box"><b id="statLocked">0</b><span>ĐANG BỊ KHÓA</span></div>
+        <div class="stat-box"><b id="statStaff">0</b><span>GIẢNG VIÊN &amp; ADMIN</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="table-toolbar">
+        <input class="input table-search" id="userSearch" type="search" placeholder="🔍 Tìm theo họ tên, email hoặc mã…">
+        <select class="select filter-select" id="roleFilter" aria-label="Lọc theo vai trò">
+          <option value="">Tất cả vai trò</option>
+          <option value="student">Sinh viên</option>
+          <option value="teacher">Giảng viên</option>
+          <option value="admin">Admin</option>
+        </select>
+        <select class="select filter-select" id="statusFilter" aria-label="Lọc theo trạng thái">
+          <option value="">Tất cả trạng thái</option>
+          <option value="active">Đang hoạt động</option>
+          <option value="locked">Đã khóa</option>
+        </select>
+        <span class="tag tag-blue" id="userCount">0 tài khoản</span>
+        <div class="row" style="margin-left:auto;gap:var(--space-2)">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetUsers">↻ Dữ liệu mẫu</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddUser">+ Thêm tài khoản</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><button type="button" class="sort-btn" data-sort="name">Người dùng <span class="sort-arrow">▲</span></button></th>
+              <th>Trình độ &amp; Tiến độ</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+              <th style="text-align:right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="userTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal thêm / sửa tài khoản -->
+  <div class="modal-backdrop" id="userModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+      <div class="modal-head">
+        <h2 id="userModalTitle">Thêm tài khoản mới</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseModal">✕ Đóng</button>
+      </div>
+      <form id="userForm" novalidate>
+        <input type="hidden" id="u-id">
+        <div class="field" id="f-name">
+          <label class="label" for="u-name">Họ và tên <span class="req">*</span></label>
+          <input class="input" id="u-name" type="text" placeholder="VD: Nguyễn Văn An" required>
+          <span class="error-text">Vui lòng nhập họ tên (tối thiểu 2 ký tự).</span>
+        </div>
+        <div class="field" id="f-email">
+          <label class="label" for="u-email">Email <span class="req">*</span></label>
+          <input class="input" id="u-email" type="email" placeholder="VD: an.sv@e.tlu.edu.vn" required>
+          <span class="error-text" id="emailErrText">Email không hợp lệ hoặc đã tồn tại.</span>
+        </div>
+        <div class="grid grid-2">
+          <div class="field">
+            <label class="label" for="u-role">Vai trò</label>
+            <select class="select" id="u-role">
+              <option value="student">Sinh viên</option>
+              <option value="teacher">Giảng viên</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="u-level">Trình độ CEFR</label>
+            <select class="select" id="u-level">
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1" selected>B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:var(--space-2)">
+          <button type="button" class="btn btn-ghost" id="btnCancelModal">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveUser">Lưu tài khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-25 · <code>users.html</code></span>
+      <span>Trạng thái khóa và vai trò đồng bộ tức thì với hệ thống đăng nhập</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/users.js"></script>
+</body>
+</html>
