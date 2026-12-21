@@ -3,22 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlashStudy — Chấm bài (TASK-11)</title>
+  <title>FlashStudy — Chấm bài &amp; Phản hồi (TASK-16)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/student.css">
   <link rel="stylesheet" href="css/teacher.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .queue-tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); flex-wrap: wrap; }
+    .queue-tabs .tag { cursor: pointer; font-family: var(--font-body); }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+    .quick-chip {
+      font-family: var(--font-body);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--heading);
+      cursor: pointer;
+      transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+    }
+    .quick-chip:hover { background: var(--mint-soft); border-color: var(--mint); }
+    .feedback-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-xs);
+      color: var(--muted);
+    }
+  </style>
 </head>
-<body>
+<body data-roles="teacher,admin">
 
   <nav class="navbar">
     <div class="container navbar-inner">
       <a class="brand" href="grading.html">
         <span class="brand-mark">F</span>
-        FlashStudy <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
+        FlashStudy <span class="tag tag-yellow" data-role-badge style="margin-left:4px">Giảng viên</span>
       </a>
       <ul class="nav-links">
         <li><a href="vocab-admin.html">Từ vựng</a></li>
@@ -37,9 +63,9 @@
 
   <header class="page-head">
     <div class="container">
-      <span class="eyebrow">TASK-11 · HTML role 2 · trang chấm bài</span>
-      <h1>Bàn chấm bài</h1>
-      <p class="lead">Chọn bài trong hàng đợi, tick rubric để gợi ý điểm, nhập điểm cuối cùng và nhận xét — điểm hiện ngay bên trang Nộp bài của sinh viên.</p>
+      <span class="eyebrow">TASK-16 · JS chấm &amp; phản hồi · bàn chấm bài</span>
+      <h1>Bàn chấm bài &amp; phản hồi</h1>
+      <p class="lead">Chọn bài trong hàng đợi, tick tiêu chí rubric để gợi ý điểm, nhập điểm cuối cùng và lưu nhận xét — kết quả đồng bộ ngay sang trang Bài nộp và Nộp bài của sinh viên.</p>
       <div class="stat-strip">
         <div class="stat-box"><b id="statPending">0</b><span>BÀI CHỜ CHẤM</span></div>
         <div class="stat-box"><b id="statGraded">0</b><span>BÀI ĐÃ CHẤM</span></div>
@@ -52,222 +78,92 @@
     <div class="container">
       <div class="grade-layout">
         <div>
-          <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Hàng đợi chấm</div>
+          <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-2)">Danh sách bài nộp</div>
+          <div class="queue-tabs" id="queueTabs">
+            <button type="button" class="tag tag-solid" data-qtab="submitted">Chờ chấm</button>
+            <button type="button" class="tag tag-outline" data-qtab="graded">Đã chấm</button>
+            <button type="button" class="tag tag-outline" data-qtab="all">Tất cả</button>
+          </div>
           <div class="grade-queue" id="gradeQueue"></div>
-          <p class="small muted" style="margin-top:var(--space-4)">Xem toàn bộ bài (kể cả đã chấm) ở <a href="submissions.html">trang Bài nộp</a>.</p>
+          <p class="small muted" style="margin-top:var(--space-4)">Quản lý dạng bảng đầy đủ tại <a href="submissions.html">trang Bài nộp</a>.</p>
         </div>
+
         <div class="grade-panel" id="gradePanel">
           <div class="grade-done" id="gradeEmpty">
             <div class="result-score">📭</div>
-            <p>Chọn một bài bên hàng đợi để bắt đầu chấm.<br>Bài sinh viên nộp ở trang Nộp bài sẽ tự xuất hiện ở đây.</p>
+            <p>Chọn một bài bên danh sách để bắt đầu chấm điểm hoặc chỉnh sửa nhận xét.<br>Bài sinh viên nộp ở trang Nộp bài sẽ tự xuất hiện tại đây.</p>
           </div>
+
           <form id="gradeForm" hidden novalidate>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:var(--space-2)">
+              <span class="eyebrow" id="gStudent" style="margin:0">—</span>
+              <span class="status-badge status-submitted" id="gStatusBadge">● Chờ chấm</span>
+            </div>
             <h2 id="gTask">—</h2>
+
             <div class="submission-view">
               <div id="gFiles" style="margin-bottom: var(--space-2)"></div>
               <p class="small muted" id="gMeta" style="margin:0"></p>
               <p class="small" id="gNote" style="margin: var(--space-2) 0 0"></p>
             </div>
-            <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Tiêu chí chấm (gợi ý điểm)</div>
+
+            <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Tiêu chí chấm (rubric gợi ý điểm)</div>
             <div class="rubric" id="rubric">
               <label class="rubric-item"><input type="checkbox" data-pts="3"> Đúng yêu cầu đề bài <span class="rubric-pts">+3đ</span></label>
               <label class="rubric-item"><input type="checkbox" data-pts="3"> Bố cục rõ ràng, mạch lạc <span class="rubric-pts">+3đ</span></label>
-              <label class="rubric-item"><input type="checkbox" data-pts="2"> Ngữ pháp & chính tả tốt <span class="rubric-pts">+2đ</span></label>
-              <label class="rubric-item"><input type="checkbox" data-pts="2"> Ý tưởng sáng tạo <span class="rubric-pts">+2đ</span></label>
+              <label class="rubric-item"><input type="checkbox" data-pts="2"> Ngữ pháp &amp; chính tả tốt <span class="rubric-pts">+2đ</span></label>
+              <label class="rubric-item"><input type="checkbox" data-pts="2"> Từ vựng &amp; ý tưởng sáng tạo <span class="rubric-pts">+2đ</span></label>
             </div>
+
             <div class="field" id="f-score">
               <label class="label" for="g-score">Điểm cuối cùng <span class="req">*</span></label>
               <div class="score-field">
                 <input class="score-input" id="g-score" type="number" min="0" max="10" step="0.5" placeholder="0">
                 <span class="score-max">/ 10</span>
-                <span class="hint" id="rubricSum">Rubric đang gợi ý: 0đ</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnApplyRubric">Dùng điểm rubric</button>
               </div>
-              <span class="error-text">Điểm phải từ 0 đến 10 (bước 0.5).</span>
+              <span class="hint" id="rubricSum">Rubric đang gợi ý: 0đ</span>
+              <span class="error-text">Điểm phải nằm trong khoảng 0 đến 10 (bước 0.5).</span>
             </div>
-            <div class="field">
-              <label class="label" for="g-feedback">Nhận xét cho sinh viên</label>
-              <textarea class="textarea" id="g-feedback" placeholder="VD: Mở bài tốt, cần sửa thì hiện tại hoàn thành ở đoạn 2…"></textarea>
+
+            <div class="field" id="f-feedback">
+              <label class="label" for="g-feedback">Nhận xét &amp; phản hồi cho sinh viên <span class="req">*</span></label>
+              <textarea class="textarea" id="g-feedback" maxlength="600" placeholder="VD: Mở bài tốt, bố cục rõ ràng. Cần sửa thì hiện tại hoàn thành ở đoạn 2…"></textarea>
+              <div class="feedback-meta-row">
+                <span>Nhấp gợi ý nhanh bên dưới để thêm vào nhận xét:</span>
+                <span><strong id="fbCharCount">0</strong>/600 ký tự</span>
+              </div>
+              <div class="quick-chips" id="quickChips">
+                <button type="button" class="quick-chip" data-text="Bố cục bài làm rõ ràng, đúng trọng tâm yêu cầu.">+ Bố cục rõ ràng</button>
+                <button type="button" class="quick-chip" data-text="Vận dụng từ vựng học thuật chính xác và tự nhiên.">+ Từ vựng tốt</button>
+                <button type="button" class="quick-chip" data-text="Cần chú ý chia thì động từ và soát lỗi chính tả.">+ Lưu ý ngữ pháp</button>
+                <button type="button" class="quick-chip" data-text="Phát âm rõ ràng, nên nhấn trọng âm tự nhiên hơn.">+ Góp ý phát âm</button>
+              </div>
+              <span class="error-text">Vui lòng nhập nhận xét cho sinh viên (tối thiểu 5 ký tự).</span>
             </div>
-            <button type="submit" class="btn btn-primary btn-block btn-lg">✅ Lưu điểm & hoàn tất chấm</button>
+
+            <div class="row" style="justify-content:space-between">
+              <button type="button" class="btn btn-ghost" id="btnCancelGrade">Bỏ chọn</button>
+              <button type="submit" class="btn btn-primary btn-lg" id="btnSaveGrade" style="flex:1">✅ Lưu điểm &amp; phản hồi</button>
+            </div>
           </form>
         </div>
       </div>
     </div>
   </main>
 
-  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+  <footer class="site-footer" style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
     <div class="container row" style="justify-content:space-between">
-      <span>FlashStudy · TASK-11 · <code>grading.html</code></span>
-      <span>Điểm chấm đồng bộ với trang Nộp bài của học sinh</span>
+      <span>FlashStudy · TASK-16 · <code>grading.html</code></span>
+      <span>Điểm chấm và phản hồi đồng bộ tức thì với trang Nộp bài</span>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
 
-  <script>
-    const root = document.documentElement;
-    const toggle = document.getElementById('themeToggle');
-    const themeLabel = document.getElementById('themeLabel');
-    function applyTheme(dark) {
-      root.setAttribute('data-theme', dark ? 'dark' : 'light');
-      toggle.checked = dark;
-      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
-      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
-    }
-    applyTheme(localStorage.getItem('fs-theme') === 'dark');
-    toggle.addEventListener('change', () => applyTheme(toggle.checked));
-
-    const toast = document.getElementById('toast');
-    let toastTimer;
-    function showToast(msg) {
-      toast.textContent = '';
-      const span = document.createElement('span');
-      span.textContent = msg;
-      toast.appendChild(span);
-      toast.style.transform = 'translate(-50%, 0)';
-      toast.style.opacity = '1';
-      toast.style.pointerEvents = 'auto';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 3000);
-    }
-    function hideToast() {
-      toast.style.transform = 'translate(-50%, 80px)';
-      toast.style.opacity = '0';
-      toast.style.pointerEvents = 'none';
-    }
-
-    /* ===== Dữ liệu bài nộp (chung với submit.html / submissions.html) ===== */
-    const SKEY = 'fs-submissions-v1';
-    const now = Date.now();
-    function readSubs() {
-      try {
-        const d = JSON.parse(localStorage.getItem(SKEY));
-        if (Array.isArray(d)) return d;
-      } catch {}
-      return [
-        { id: 'h1', task: 'Unit 2: Essay — My University Life (150 từ)', files: ['essay-unit2-quang.pdf'], note: '', ts: now - 26 * 3600e3, status: 'graded', score: '8.5/10', feedback: 'Mở bài tốt.' },
-        { id: 'h2', task: 'Unit 3: Bài tập ngữ pháp thì (15 câu)', files: ['grammar-unit3.docx'], note: 'Em làm đủ 15 câu.', ts: now - 3 * 3600e3, status: 'submitted', score: null }
-      ];
-    }
-    let subs = readSubs();
-    let selectedId = null;
-    const $ = id => document.getElementById(id);
-    const queue = $('gradeQueue');
-    const gradeForm = $('gradeForm');
-    const gradeEmpty = $('gradeEmpty');
-
-    function timeAgo(ts) {
-      const s = Math.floor((Date.now() - ts) / 1000);
-      if (s < 60) return 'vừa xong';
-      if (s < 3600) return Math.floor(s / 60) + ' phút trước';
-      if (s < 86400) return Math.floor(s / 3600) + ' giờ trước';
-      return Math.floor(s / 86400) + ' ngày trước';
-    }
-    function renderStats() {
-      $('statPending').textContent = subs.filter(s => s.status === 'submitted').length;
-      const graded = subs.filter(s => s.status === 'graded');
-      $('statGraded').textContent = graded.length;
-      if (graded.length) {
-        const avg = graded.reduce((a, s) => a + parseFloat(s.score), 0) / graded.length;
-        $('statAvg').textContent = avg.toFixed(1) + '/10';
-      } else {
-        $('statAvg').textContent = '—';
-      }
-    }
-    function renderQueue() {
-      queue.textContent = '';
-      const pending = subs.filter(s => s.status === 'submitted');
-      if (!pending.length) {
-        const p = document.createElement('p');
-        p.className = 'muted small';
-        p.textContent = 'Không còn bài chờ chấm 🎉';
-        queue.appendChild(p);
-      }
-      pending.forEach(s => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'grade-item' + (s.id === selectedId ? ' selected' : '');
-        const av = document.createElement('span');
-        av.className = 'avatar';
-        av.textContent = 'Q';
-        const body = document.createElement('div');
-        body.className = 'post-body';
-        const t = document.createElement('p');
-        t.className = 'submit-title';
-        t.textContent = s.task;
-        const m = document.createElement('p');
-        m.className = 'submit-meta';
-        m.textContent = '📎 ' + s.files.join(', ') + ' · ' + timeAgo(s.ts);
-        body.append(t, m);
-        btn.append(av, body);
-        btn.addEventListener('click', () => selectSubmission(s.id));
-        queue.appendChild(btn);
-      });
-      renderStats();
-    }
-    function selectSubmission(id) {
-      selectedId = id;
-      const s = subs.find(x => x.id === id);
-      if (!s) return;
-      gradeEmpty.hidden = true;
-      gradeForm.hidden = false;
-      $('gTask').textContent = s.task;
-      const filesBox = $('gFiles');
-      filesBox.textContent = '';
-      s.files.forEach(f => {
-        const chip = document.createElement('span');
-        chip.className = 'file-chip';
-        chip.textContent = '📄 ' + f;
-        filesBox.appendChild(chip);
-      });
-      $('gMeta').textContent = 'Nộp ' + timeAgo(s.ts) + ' · mã ' + s.id;
-      $('gNote').textContent = s.note ? 'Ghi chú của sinh viên: ' + s.note : '';
-      $('g-score').value = '';
-      $('g-feedback').value = '';
-      document.querySelectorAll('#rubric input').forEach(c => { c.checked = false; c.closest('.rubric-item').classList.remove('checked'); });
-      updateRubricSum();
-      $('f-score').classList.remove('invalid');
-      renderQueue();
-    }
-    function updateRubricSum() {
-      let sum = 0;
-      document.querySelectorAll('#rubric input:checked').forEach(c => sum += Number(c.dataset.pts));
-      $('rubricSum').textContent = 'Rubric đang gợi ý: ' + sum + 'đ';
-    }
-    document.querySelectorAll('#rubric input').forEach(c => c.addEventListener('change', () => {
-      c.closest('.rubric-item').classList.toggle('checked', c.checked);
-      updateRubricSum();
-      const score = $('g-score');
-      if (!score.value) score.value = [...document.querySelectorAll('#rubric input:checked')].reduce((a, x) => a + Number(x.dataset.pts), 0);
-    }));
-    $('g-score').addEventListener('input', () => $('f-score').classList.remove('invalid'));
-
-    gradeForm.addEventListener('submit', e => {
-      e.preventDefault();
-      const scoreEl = $('g-score');
-      const val = Number(scoreEl.value);
-      const ok = scoreEl.value !== '' && val >= 0 && val <= 10;
-      $('f-score').classList.toggle('invalid', !ok);
-      if (!ok) { showToast('⚠ Nhập điểm từ 0 đến 10 nhé.'); scoreEl.focus(); return; }
-      const s = subs.find(x => x.id === selectedId);
-      if (!s) return;
-      s.status = 'graded';
-      s.score = val + '/10';
-      s.feedback = $('g-feedback').value.trim();
-      localStorage.setItem(SKEY, JSON.stringify(subs));
-      showToast('✅ Đã chấm ' + s.score + ' — sinh viên thấy điểm ngay ở trang Nộp bài.');
-      selectedId = null;
-      gradeForm.hidden = true;
-      gradeEmpty.hidden = false;
-      subs = readSubs();
-      renderQueue();
-    });
-
-    window.addEventListener('storage', e => {
-      if (e.key === SKEY) { subs = readSubs(); renderQueue(); }
-    });
-
-    renderQueue();
-  </script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/grading.js"></script>
 </body>
 </html>
