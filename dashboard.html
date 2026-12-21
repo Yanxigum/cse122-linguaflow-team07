@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashStudy — Dashboard thống kê (TASK-24)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .dash-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    .dash-toolbar .select {
+      min-width: 260px;
+      flex: 1 1 260px;
+      max-width: 440px;
+    }
+    .chart-card {
+      margin-bottom: var(--space-5);
+    }
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: var(--space-2) 0;
+    }
+    #score-chart {
+      display: block;
+      width: 100%;
+      max-width: 860px;
+      height: auto;
+      margin: 0 auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+    }
+    .submission-list {
+      display: grid;
+      gap: var(--space-3);
+    }
+    .submission-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+    .submission-item strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+    }
+    .submission-item p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .submission-item-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body data-roles="teacher,admin">
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <nav class="navbar" aria-label="Điều hướng chính">
+    <div class="container navbar-inner">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">F</span>
+        FlashStudy <span class="tag tag-yellow" data-role-badge style="margin-left:4px">Giảng viên</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html" class="active" aria-current="page">Dashboard</a></li>
+        <li><a href="vocab-admin.html">Từ vựng</a></li>
+        <li><a href="listening-admin.html">Bài nghe</a></li>
+        <li><a href="quiz-admin.html">Tạo quiz</a></li>
+        <li><a href="submissions.html">Bài nộp</a></li>
+        <li><a href="grading.html">Chấm bài</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">TASK-24 · Dashboard thống kê học tập</span>
+      <h1>Dashboard thống kê lớp học</h1>
+      <p class="lead">Theo dõi số học viên tham gia, tổng bài nộp, điểm trung bình và biểu đồ phân bố điểm theo từng bài học đồng bộ trực tiếp với hệ thống chấm bài.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><b id="stat-students">0</b><span>HỌC VIÊN</span></div>
+        <div class="stat-box"><b id="stat-submissions">0</b><span>BÀI NỘP</span></div>
+        <div class="stat-box"><b id="stat-graded">0</b><span>ĐÃ CHẤM ĐIỂM</span></div>
+        <div class="stat-box"><b id="stat-average-score">0.00 / 10</b><span>ĐIỂM TRUNG BÌNH</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="section">
+    <div class="container">
+      <div class="dash-toolbar">
+        <label class="sr-only" for="filter-lesson-select">Lọc theo bài học</label>
+        <select class="select" id="filter-lesson-select" aria-label="Lọc theo bài học">
+          <option value="all">Tất cả bài học</option>
+        </select>
+        <button type="button" id="refresh-dashboard-btn" class="btn btn-ghost btn-sm">↻ Làm mới thống kê</button>
+        <a href="submissions.html" class="btn btn-primary btn-sm" style="margin-left:auto">📥 Quản lý bài nộp</a>
+      </div>
+
+      <section class="card chart-card" aria-labelledby="chart-heading">
+        <div class="row" style="justify-content:space-between; align-items:baseline; margin-bottom:var(--space-3)">
+          <h2 id="chart-heading" style="margin:0">Biểu đồ điểm trung bình theo bài học</h2>
+          <span class="tag tag-mint" id="chart-badge">Thang điểm 0 – 10</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas
+            id="score-chart"
+            width="840"
+            height="360"
+            role="img"
+            aria-label="Biểu đồ cột điểm trung bình theo bài học"
+          >
+            Trình duyệt của bạn không hỗ trợ hiển thị biểu đồ canvas.
+          </canvas>
+        </div>
+        <p class="small muted" id="chart-note" style="margin:var(--space-3) 0 0">
+          Biểu đồ tự động cập nhật khi thay đổi bộ lọc bài học.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="detail-heading">
+        <div class="row" style="justify-content:space-between; align-items:baseline; margin-bottom:var(--space-4)">
+          <h2 id="detail-heading" style="margin:0">Chi tiết bài nộp</h2>
+          <span class="tag tag-blue" id="list-count">0 bản ghi</span>
+        </div>
+        <div id="submission-table-wrapper" class="submission-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
+    <div class="container row" style="justify-content:space-between">
+      <span>FlashStudy · TASK-24 · <code>dashboard.html</code></span>
+      <span>Đồng bộ trực tiếp với Mock API &amp; dữ liệu chấm bài</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

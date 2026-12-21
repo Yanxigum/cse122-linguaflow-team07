@@ -17,9 +17,10 @@ cse122-linguaflow-team07/
 ├── quiz-admin.html         # Giảng viên: Tạo bộ đề quiz tương tác (TASK-11/15)
 ├── submissions.html        # Giảng viên: Danh sách bài nộp của lớp (TASK-16)
 ├── grading.html            # Giảng viên: Chấm điểm theo rubric & lưu phản hồi (TASK-16)
+├── dashboard.html          # Giảng viên & Admin: Dashboard thống kê & biểu đồ điểm (TASK-24)
 ├── users.html              # Admin: Quản lý người dùng, khóa/mở & đổi vai trò (TASK-25)
 ├── css/
-│   ├── style.css           # Hệ thống màu, typography, component dùng chung (TASK-01)
+│   ├── style.css           # Hệ thống màu, typography, component & accessibility (TASK-01/26)
 │   ├── layout.css          # Header, sidebar, footer, dashboard layout (TASK-22)
 │   ├── student.css         # Giao diện vai trò Sinh viên (TASK-03)
 │   ├── teacher.css         # Giao diện vai trò Giảng viên (TASK-12)
@@ -34,6 +35,7 @@ cse122-linguaflow-team07/
 │   ├── submit.js           # Logic nộp bài (TASK-07)
 │   ├── quiz-admin.js       # Logic tạo quiz (TASK-15)
 │   ├── grading.js          # Logic danh sách bài nộp & chấm phản hồi (TASK-16)
+│   ├── dashboard.js        # Logic dashboard thống kê & biểu đồ canvas (TASK-24)
 │   └── users.js            # Logic quản lý người dùng (TASK-25)
 ├── data/
 │   └── data.json           # Dữ liệu mẫu (users, topics, vocab, listening, quizzes, submissions)
@@ -55,5 +57,5 @@ cse122-linguaflow-team07/
 Sử dụng ô chọn vai trò ngay trên thanh điều hướng góc trên bên phải (hoặc bấm **Đăng nhập**):
 - **Khách:** `index.html`, `lessons.html`, `flashcard.html`
 - **Sinh viên** (`quang.sv@e.tlu.edu.vn`): thêm `listening.html`, `quiz.html`, `submit.html`
-- **Giảng viên** (`bich.gv@e.tlu.edu.vn`): `vocab-admin.html`, `listening-admin.html`, `quiz-admin.html`, `submissions.html`, `grading.html`
-- **Admin** (`phong.admin@e.tlu.edu.vn`): `users.html` và toàn bộ các trang quản trị.
+- **Giảng viên** (`bich.gv@e.tlu.edu.vn`): `dashboard.html`, `vocab-admin.html`, `listening-admin.html`, `quiz-admin.html`, `submissions.html`, `grading.html`
+- **Admin** (`phong.admin@e.tlu.edu.vn`): `dashboard.html`, `users.html` và toàn bộ các trang quản trị.

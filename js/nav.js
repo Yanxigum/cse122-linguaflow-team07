@@ -25,13 +25,15 @@
       { label: 'Nộp bài',    href: 'submit.html',    icon: '📤' }
     ],
     teacher: [
-      { label: 'Từ vựng',  href: 'vocab-admin.html',     icon: '📚' },
-      { label: 'Bài nghe', href: 'listening-admin.html', icon: '🎧' },
-      { label: 'Tạo quiz', href: 'quiz-admin.html',      icon: '🧩' },
-      { label: 'Bài nộp',  href: 'submissions.html',     icon: '📥' },
-      { label: 'Chấm bài', href: 'grading.html',         icon: '✅' }
+      { label: 'Dashboard', href: 'dashboard.html',       icon: '📊' },
+      { label: 'Từ vựng',   href: 'vocab-admin.html',     icon: '📚' },
+      { label: 'Bài nghe',  href: 'listening-admin.html', icon: '🎧' },
+      { label: 'Tạo quiz',  href: 'quiz-admin.html',      icon: '🧩' },
+      { label: 'Bài nộp',   href: 'submissions.html',     icon: '📥' },
+      { label: 'Chấm bài',  href: 'grading.html',         icon: '✅' }
     ],
     admin: [
+      { label: 'Dashboard',  href: 'dashboard.html',   icon: '📊' },
       { label: 'Người dùng', href: 'users.html',       icon: '👥' },
       { label: 'Bài nộp',    href: 'submissions.html', icon: '📥' },
       { label: 'Chấm bài',   href: 'grading.html',     icon: '✅' },

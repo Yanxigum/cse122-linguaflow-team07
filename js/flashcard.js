@@ -118,19 +118,27 @@ function mark(kind) {
 }
 
 /* ----- Gắn sự kiện ----- */
-card.addEventListener('click', flip);
-document.getElementById('btnFlip').addEventListener('click', flip);
-btnPrev.addEventListener('click', () => go(-1));
-btnNext.addEventListener('click', () => go(1));
-btnKnown.addEventListener('click', () => mark('known'));
-btnUnknown.addEventListener('click', () => mark('unknown'));
+/* Nhả focus sau click CHUỘT để phím tắt không bị nút đang focus nuốt mất
+   (click từ bàn phím có detail = 0 nên vẫn giữ focus cho người dùng Tab). */
+function blurIfMouse(e) {
+  if (e.detail > 0 && e.currentTarget instanceof HTMLElement) e.currentTarget.blur();
+}
+card.addEventListener('click', e => { blurIfMouse(e); flip(); });
+const btnFlip = document.getElementById('btnFlip');
+btnFlip.addEventListener('click', e => { blurIfMouse(e); flip(); });
+btnPrev.addEventListener('click', e => { blurIfMouse(e); go(-1); });
+btnNext.addEventListener('click', e => { blurIfMouse(e); go(1); });
+btnKnown.addEventListener('click', e => { blurIfMouse(e); mark('known'); });
+btnUnknown.addEventListener('click', e => { blurIfMouse(e); mark('unknown'); });
+chkOnlyUnknown.addEventListener('click', blurIfMouse);
 chkOnlyUnknown.addEventListener('change', () => {
   onlyUnknown = chkOnlyUnknown.checked;
   pos = 0;
   rebuildQueue();
   render();
 });
-btnReset.addEventListener('click', () => {
+btnReset.addEventListener('click', e => {
+  blurIfMouse(e);
   marks = {};
   saveMarks();
   pos = 0;
@@ -138,14 +146,31 @@ btnReset.addEventListener('click', () => {
   render();
 });
 
-/* Phím tắt: ← → chuyển thẻ, Space lật, 1 chưa thuộc, 2 đã thuộc */
+/* Phím tắt: ← → chuyển thẻ, Space lật, 1 chưa thuộc, 2 đã thuộc.
+   Space trên thẻ / nút Lật: chặn cả keyup để không lật lần hai
+   (hành vi kích hoạt nút mặc định của trình duyệt nằm ở keyup). */
+let spaceSwallow = false;
 document.addEventListener('keydown', e => {
-  if (e.target instanceof Element && e.target.matches('input, textarea, select')) return;
+  const t = e.target;
+  if (t instanceof Element && t.matches('input, textarea, select, [contenteditable]')) return;
+  if (e.key === ' ') {
+    const btn = t instanceof Element ? t.closest('button') : null;
+    if (btn && btn !== card && btn !== btnFlip) return; // nút khác: giữ hành vi mặc định
+    e.preventDefault();
+    spaceSwallow = true;
+    if (!e.repeat) flip();
+    return;
+  }
   if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
   if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-  if (e.key === ' ')          { e.preventDefault(); flip(); }
   if (e.key === '1')          mark('unknown');
   if (e.key === '2')          mark('known');
+});
+document.addEventListener('keyup', e => {
+  if (e.key === ' ' && spaceSwallow) {
+    e.preventDefault();
+    spaceSwallow = false;
+  }
 });
 
 rebuildQueue();

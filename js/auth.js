@@ -92,6 +92,7 @@
     'student-submission.html':  ['student', 'admin'],
 
     /* Trang Giảng viên */
+    'dashboard.html':           ['teacher', 'admin'],
     'teacher.html':             ['teacher', 'admin'],
     'teacher-dashboard.html':   ['teacher', 'admin'],
     'vocab-admin.html':         ['teacher', 'admin'],
