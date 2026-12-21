@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+  <title>EngFlow - Dashboard thống kê</title>
+  <link
+    rel="stylesheet"
+    href="css/style.css"
+  >
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1 class="logo">EngFlow Admin</h1>
+      <nav aria-label="Điều hướng chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="lessons.html">Bài học</a>
+        <a href="vocab-admin.html">Quản lý từ vựng</a>
+        <a href="listening-admin.html">Tạo bài nghe</a>
+        <a
+          href="dashboard.html"
+          aria-current="page"
+        >
+          Dashboard
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro">
+      <h2>TASK-24: Dashboard thống kê học tập</h2>
+      <p>
+        Theo dõi số học viên, số bài nộp, điểm trung bình và biểu đồ phân bố điểm
+        của dự án EngFlow.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="filter-bar">
+        <select
+          id="filter-lesson-select"
+          aria-label="Lọc theo bài học"
+        >
+          <option value="all">Tất cả bài học</option>
+        </select>
+
+        <button
+          type="button"
+          id="refresh-dashboard-btn"
+          class="btn-secondary"
+        >
+          Làm mới thống kê
+        </button>
+      </div>
+    </section>
+
+    <section class="features-grid">
+      <article class="feature-card">
+        <h3>Số học viên</h3>
+        <p id="stat-students">0</p>
+      </article>
+
+      <article class="feature-card">
+        <h3>Số bài nộp</h3>
+        <p id="stat-submissions">0</p>
+      </article>
+
+      <article class="feature-card">
+        <h3>Điểm trung bình</h3>
+        <p id="stat-average-score">0.00 / 10</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Biểu đồ điểm trung bình theo bài học</h2>
+      <canvas
+        id="score-chart"
+        width="800"
+        height="340"
+        aria-label="Biểu đồ điểm trung bình theo bài học"
+      >
+        Trình duyệt của bạn không hỗ trợ hiển thị biểu đồ canvas.
+      </canvas>
+      <p id="chart-note">
+        Biểu đồ tự động cập nhật khi thay đổi bộ lọc bài học.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Chi tiết bài nộp</h2>
+      <div
+        id="submission-table-wrapper"
+        class="submission-list"
+      ></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>EngFlow - Dự án học tiếng Anh</p>
+    </div>
+  </footer>
+
+  <script
+    src="js/dashboard.js"
+    defer
+  ></script>
+</body>
+</html>
