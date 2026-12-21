@@ -1,0 +1,135 @@
+/* ============================================================
+   FlashStudy — TASK-08: Responsive toàn site
+   File: css/responsive.css — nạp SAU cùng trên mọi trang.
+   Checklist: media query mobile (≤560px) · tablet (561–900px)
+   · kiểm tra từng trang của cả nhóm.
+   Nguyên tắc: chỉ ghi đè bố cục, không đổi màu/font.
+   ============================================================ */
+
+/* ---------- MỌI BỀ RỘNG ---------- */
+/* Phần tử lưới không được phình rộng hơn cột (chữ dài, nút nowrap…) */
+.grid > *, .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+
+/* ---------- TABLET: 561px – 900px ---------- */
+@media (max-width: 900px) {
+  /* Lưới: 3–4 cột gom còn 2 */
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+  /* Chữ tiêu đề gọn lại một bậc */
+  h1 { font-size: var(--text-xl); }
+  .page-head .lead, .hero p.lead { font-size: var(--text-base); }
+
+  /* Navbar: chữ nhỏ hơn, khoảng cách hẹp lại */
+  .nav-links a { padding: var(--space-2) var(--space-2); font-size: var(--text-xs); }
+  .navbar-inner { gap: var(--space-2); }
+  .brand { font-size: var(--text-base); }
+
+  /* Trang chủ học sinh: thẻ bài học xếp dọc phần phụ */
+  .lesson-card { flex-wrap: wrap; }
+  .lesson-side { width: 100%; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; }
+  .lesson-progress { max-width: none; }
+
+  /* Trang giảng viên: soạn + xem trước và chấm bài về 1 cột */
+  .editor-layout, .grade-layout { grid-template-columns: 1fr; }
+  .preview-box { position: static; }
+
+  /* Khu luyện tập */
+  .study-stage { max-width: 100%; }
+  .quiz-box { max-width: 100%; }
+
+  /* Chỉ số học tập: mỗi hộp nửa hàng */
+  .stat-box { flex: 1 1 40%; }
+  .stats { gap: var(--space-4); }
+}
+
+/* ---------- MOBILE: ≤560px ---------- */
+@media (max-width: 560px) {
+  /* Lưới về 1 cột */
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+
+  h1 { font-size: var(--text-lg); }
+  h2 { font-size: var(--text-lg); }
+  .section { padding-block: var(--space-5); }
+  .container { width: calc(100% - 2 * var(--space-4)); }
+
+  /* Navbar: KHÔNG giấu menu nữa — cho cuộn ngang để vẫn bấm được */
+  .navbar-inner { flex-wrap: wrap; padding-block: var(--space-2); min-height: 56px; }
+  .nav-links {
+    display: flex;
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { white-space: nowrap; }
+  .navbar .switch { margin-left: auto; }
+  section[id] { scroll-margin-top: 110px; }
+
+  /* Đầu trang: đệm nhỏ hơn, chỉ số 2 hộp/hàng */
+  .page-head { padding-top: calc(110px + var(--space-5)); padding-bottom: var(--space-5); }
+  .hero { padding-top: calc(110px + var(--space-5)); }
+  .stat-strip { gap: var(--space-2); }
+  .stat-box { flex: 1 1 42%; min-width: 0; padding: var(--space-3) var(--space-4); }
+  .stat-box b { font-size: var(--text-lg); }
+
+  /* Nút: nút lớn chiếm cả hàng, hàng nút tự xuống dòng */
+  .btn-lg { width: 100%; }
+  .row { gap: var(--space-2); }
+  .study-controls { flex-wrap: wrap; }
+  .study-controls .btn { flex: 1 1 40%; }
+
+  /* Flashcard & quiz */
+  .study-card, .study-card .flashcard-inner { min-height: 220px; }
+  .study-word { font-size: var(--text-lg); }
+  .quiz-box, .listen-box { padding: var(--space-4); }
+  .quiz-foot { flex-direction: column; align-items: stretch; text-align: center; }
+  .quiz-foot .btn { width: 100%; }
+  .quiz-option:hover:not(:disabled) { transform: none; }
+  .play-btn { width: 68px; height: 68px; font-size: 24px; }
+
+  /* Bài học: icon nhỏ lại, phần phụ xuống hàng */
+  .lesson-icon { width: 40px; height: 40px; font-size: 18px; }
+  .lesson-card { padding: var(--space-4); gap: var(--space-3); }
+
+  /* Nộp bài */
+  .dropzone { padding: var(--space-5) var(--space-4); }
+  .dropzone-icon { font-size: 30px; }
+  .submit-row { flex-wrap: wrap; }
+  .file-row { flex-wrap: wrap; }
+  .file-name { flex: 1 1 60%; }
+
+  /* Giảng viên: bảng cuộn ngang, ô gọn chữ */
+  .data-table { font-size: var(--text-xs); min-width: 560px; }
+  .data-table th, .data-table td { padding: var(--space-2) var(--space-3); }
+  .table-toolbar { flex-direction: column; align-items: stretch; }
+  .table-search { max-width: none; }
+  .grade-panel, .editor-form { padding: var(--space-4); }
+  .score-field { flex-wrap: wrap; }
+
+  /* Thẻ nội dung & thông báo */
+  .card { padding: var(--space-4); }
+  .alert { padding: var(--space-3) var(--space-4); }
+
+  /* Toast vừa khung hình nhỏ */
+  .toast { max-width: 92vw; font-size: var(--text-xs); }
+
+  /* Footer xếp dọc */
+  footer .row { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+}
+
+/* ---------- MÁY RẤT NHỎ: ≤380px ---------- */
+@media (max-width: 380px) {
+  .stat-box { flex: 1 1 100%; }
+  .study-controls .btn { flex: 1 1 100%; }
+  .brand span.tag { display: none; }
+}
+
+/* ---------- MÀN HÌNH NGANG THẤP (điện thoại xoay ngang) ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .page-head, .hero { padding-top: calc(64px + var(--space-4)); }
+  .study-card, .study-card .flashcard-inner { min-height: 180px; }
+}
