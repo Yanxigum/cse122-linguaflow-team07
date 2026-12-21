@@ -138,6 +138,12 @@
     }
   }
 
+  const ADMIN_PASSWORD = 'SVQUANG';
+
+  function verifyAdminPassword(password) {
+    return String(password || '') === ADMIN_PASSWORD;
+  }
+
   /* Đọc người dùng hiện tại; đồng thời đồng bộ nếu Admin đổi vai trò hoặc khóa tài khoản */
   function getCurrentUser() {
     try {
@@ -145,6 +151,10 @@
       if (!raw) return null;
       const session = JSON.parse(raw);
       if (!session || !session.role || !ROLES[session.role]) return null;
+      if (session.role === 'admin' && session.adminVerified !== true) {
+        global.localStorage.removeItem(AUTH_KEY);
+        return null;
+      }
 
       const users = readUsersStore();
       if (users && session.id) {
@@ -154,13 +164,18 @@
             global.localStorage.removeItem(AUTH_KEY);
             return null;
           }
+          if (fresh.role === 'admin' && session.adminVerified !== true) {
+            global.localStorage.removeItem(AUTH_KEY);
+            return null;
+          }
           const synced = {
             id: fresh.id,
             name: fresh.name,
             email: fresh.email,
             role: fresh.role,
             level: fresh.level || 'B1',
-            status: fresh.status
+            status: fresh.status,
+            adminVerified: fresh.role === 'admin' ? session.adminVerified === true : false
           };
           if (synced.role !== session.role || synced.name !== session.name) {
             global.localStorage.setItem(AUTH_KEY, JSON.stringify(synced));
@@ -201,7 +216,11 @@
     if (found.status === 'locked') {
       return { ok: false, error: 'Tài khoản này đang bị khóa. Vui lòng liên hệ Admin.' };
     }
-    if (password !== undefined && String(password).length > 0 && String(password).length < 4) {
+    if (found.role === 'admin') {
+      if (!verifyAdminPassword(password)) {
+        return { ok: false, error: 'Tài khoản Admin yêu cầu nhập đúng mật khẩu quản trị.' };
+      }
+    } else if (password !== undefined && String(password).length > 0 && String(password).length < 4) {
       return { ok: false, error: 'Mật khẩu cần tối thiểu 4 ký tự.' };
     }
     const session = {
@@ -210,20 +229,29 @@
       email: found.email,
       role: found.role,
       level: found.level || 'B1',
-      status: found.status || 'active'
+      status: found.status || 'active',
+      adminVerified: found.role === 'admin'
     };
     global.localStorage.setItem(AUTH_KEY, JSON.stringify(session));
     emitAuthChange(session);
     return { ok: true, user: session };
   }
 
-  /* Chuyển nhanh vai trò (phục vụ kiểm thử / trình diễn 4 vai trò) */
-  function switchRole(role) {
+  /* Chuyển nhanh vai trò (phục vụ kiểm thử / trình diễn 4 vai trò; Admin bắt buộc xác thực mật khẩu) */
+  function switchRole(role, options) {
     if (!ROLES[role]) return { ok: false, error: 'Vai trò không hợp lệ.' };
     if (role === 'guest') {
       global.localStorage.removeItem(AUTH_KEY);
       emitAuthChange(null);
       return { ok: true, user: null, role: 'guest' };
+    }
+    if (role === 'admin') {
+      const current = getCurrentUser();
+      const alreadyAdmin = current && current.role === 'admin' && current.adminVerified === true;
+      const passOk = options && verifyAdminPassword(options.password);
+      if (!alreadyAdmin && !passOk) {
+        return { ok: false, requirePassword: true, error: 'Mật khẩu Admin không chính xác.' };
+      }
     }
     const users = readUsersStore();
     let target = users && users.find(u => u.role === role && u.status !== 'locked');
@@ -234,7 +262,8 @@
       email: target.email,
       role: target.role,
       level: target.level || 'B1',
-      status: 'active'
+      status: 'active',
+      adminVerified: target.role === 'admin'
     };
     global.localStorage.setItem(AUTH_KEY, JSON.stringify(session));
     emitAuthChange(session);
@@ -343,6 +372,10 @@
     switchBtn.className = 'btn btn-primary';
     switchBtn.textContent = 'Chuyển sang vai trò ' + suggestedMeta.label;
     switchBtn.addEventListener('click', () => {
+      if (suggestedRole === 'admin' && global.FlashNav && typeof global.FlashNav.promptAdminSwitch === 'function') {
+        global.FlashNav.promptAdminSwitch();
+        return;
+      }
       switchRole(suggestedRole);
     });
 
@@ -358,6 +391,7 @@
     ROLES,
     DEMO_ACCOUNTS,
     PAGE_PERMISSIONS,
+    verifyAdminPassword,
     getCurrentPageName,
     getCurrentUser,
     getRole,

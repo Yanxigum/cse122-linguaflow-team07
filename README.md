@@ -1,4 +1,4 @@
-# FlashStudy (LinguaFlow) — BTL-07 CSE122 (Nhóm 07)
+# NQP English — BTL-07 CSE122 (Nhóm 07)
 
 Hệ thống Web Frontend hỗ trợ giảng dạy và học tập môn Ngoại ngữ (Tiếng Anh), tích hợp đầy đủ 4 vai trò (**Khách · Sinh viên · Giảng viên · Quản trị viên**), giao diện sáng/tối, responsive và dữ liệu Mock API dùng chung.
 
@@ -19,6 +19,8 @@ cse122-linguaflow-team07/
 ├── grading.html            # Giảng viên: Chấm điểm theo rubric & lưu phản hồi (TASK-16)
 ├── dashboard.html          # Giảng viên & Admin: Dashboard thống kê & biểu đồ điểm (TASK-24)
 ├── users.html              # Admin: Quản lý người dùng, khóa/mở & đổi vai trò (TASK-25)
+├── assets/
+│   └── avatar.png          # Logo & ảnh đại diện NQP English
 ├── css/
 │   ├── style.css           # Hệ thống màu, typography, component & accessibility (TASK-01/26)
 │   ├── layout.css          # Header, sidebar, footer, dashboard layout (TASK-22)
@@ -33,6 +35,8 @@ cse122-linguaflow-team07/
 │   ├── listening.js        # Logic luyện nghe (TASK-05)
 │   ├── quiz.js             # Logic quiz (TASK-06)
 │   ├── submit.js           # Logic nộp bài (TASK-07)
+│   ├── vocab-admin.js      # Logic quản lý kho từ vựng (TASK-13)
+│   ├── listening-admin.js  # Logic tạo bài nghe TTS + IndexedDB (TASK-14)
 │   ├── quiz-admin.js       # Logic tạo quiz (TASK-15)
 │   ├── grading.js          # Logic danh sách bài nộp & chấm phản hồi (TASK-16)
 │   ├── dashboard.js        # Logic dashboard thống kê & biểu đồ canvas (TASK-24)

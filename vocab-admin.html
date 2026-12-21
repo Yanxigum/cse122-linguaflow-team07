@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlashStudy — Quản lý từ vựng (TASK-11)</title>
+  <title>NQP English — Quản lý từ vựng (TASK-13)</title>
+  <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
@@ -20,14 +21,16 @@
   </style>
 </head>
 <body data-roles="teacher,admin">
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 
   <nav class="navbar">
     <div class="container navbar-inner">
       <a class="brand" href="vocab-admin.html">
-        <span class="brand-mark">F</span>
-        FlashStudy <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
+        <span class="brand-mark"><img src="assets/avatar.png" alt="NQP English"></span>
+        NQP English <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
       </a>
       <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
         <li><a href="vocab-admin.html" class="active">Từ vựng</a></li>
         <li><a href="listening-admin.html">Bài nghe</a></li>
         <li><a href="quiz-admin.html">Tạo quiz</a></li>
@@ -44,9 +47,9 @@
 
   <header class="page-head">
     <div class="container">
-      <span class="eyebrow">TASK-11 · HTML role 2 · trang quản lý từ vựng</span>
+      <span class="eyebrow">TASK-11 / TASK-13 · Quản lý kho từ vựng</span>
       <h1>Kho từ vựng của lớp</h1>
-      <p class="lead">Thêm từ mới kèm phiên âm, nghĩa và câu ví dụ; sửa hoặc xóa ngay trong bảng. Thẻ xem trước hiện đúng những gì học sinh sẽ thấy.</p>
+      <p class="lead">Thêm từ mới kèm phiên âm, nghĩa và câu ví dụ; lọc theo chủ đề, sửa hoặc xóa ngay trong bảng. Thẻ xem trước hiện đúng những gì học sinh sẽ thấy.</p>
       <div class="stat-strip">
         <div class="stat-box"><b id="statWords">0</b><span>TỪ TRONG KHO</span></div>
         <div class="stat-box"><b id="statTopics">0</b><span>CHỦ ĐỀ</span></div>
@@ -55,7 +58,7 @@
     </div>
   </header>
 
-  <main class="section">
+  <main id="main-content" class="section">
     <div class="container">
       <div class="editor-layout">
         <form class="editor-form card" id="vocabForm" novalidate>
@@ -107,7 +110,14 @@
 
       <section class="section" style="padding-bottom:0">
         <div class="table-toolbar">
-          <input class="input table-search" id="vocabSearch" type="search" placeholder="🔍 Tìm theo từ hoặc nghĩa…">
+          <input class="input table-search" id="vocabSearch" type="search" placeholder="🔍 Tìm theo từ, nghĩa hoặc ví dụ…">
+          <select class="select" id="vocabTopicFilter" aria-label="Lọc theo chủ đề" style="max-width:210px">
+            <option value="all">Tất cả chủ đề</option>
+            <option value="academic">Từ vựng học thuật</option>
+            <option value="campus">Đời sống campus</option>
+            <option value="ielts">Luyện thi IELTS</option>
+            <option value="toeic">Luyện thi TOEIC</option>
+          </select>
           <span class="tag tag-blue" id="vocabCount">0 từ</span>
           <span class="hint">Bấm tiêu đề cột để sắp xếp.</span>
         </div>
@@ -130,226 +140,16 @@
 
   <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
     <div class="container row" style="justify-content:space-between">
-      <span>FlashStudy · TASK-11 · <code>vocab-admin.html</code></span>
+      <span>NQP English · TASK-13 · <code>vocab-admin.html</code></span>
       <span>Kho từ lưu trong localStorage của trình duyệt</span>
     </div>
   </footer>
 
-  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
 
-    <script src="js/api.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/nav.js"></script>
-  <script>
-    const root = document.documentElement;
-    const toggle = document.getElementById('themeToggle');
-    const themeLabel = document.getElementById('themeLabel');
-    function applyTheme(dark) {
-      root.setAttribute('data-theme', dark ? 'dark' : 'light');
-      toggle.checked = dark;
-      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
-      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
-    }
-    applyTheme(localStorage.getItem('fs-theme') === 'dark');
-    toggle.addEventListener('change', () => applyTheme(toggle.checked));
-
-    const toast = document.getElementById('toast');
-    let toastTimer;
-    function showToast(msg, action) {
-      toast.textContent = '';
-      const span = document.createElement('span');
-      span.textContent = msg;
-      toast.appendChild(span);
-      if (action) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = action.label;
-        btn.style.cssText = 'font:inherit;font-weight:800;color:var(--green-deep);background:var(--mint);border:0;border-radius:var(--radius-pill);padding:6px 14px;cursor:pointer';
-        btn.addEventListener('click', () => { action.fn(); hideToast(); });
-        toast.appendChild(btn);
-      }
-      toast.style.transform = 'translate(-50%, 0)';
-      toast.style.opacity = '1';
-      toast.style.pointerEvents = 'auto';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, action ? 5000 : 2400);
-    }
-    function hideToast() {
-      toast.style.transform = 'translate(-50%, 80px)';
-      toast.style.opacity = '0';
-      toast.style.pointerEvents = 'none';
-    }
-
-    /* ===== Kho từ vựng ===== */
-    const VKEY = 'fs-vocab-v1';
-    const topicName = { academic: 'Từ vựng học thuật', campus: 'Đời sống campus', ielts: 'Luyện thi IELTS', toeic: 'Luyện thi TOEIC' };
-    const topicTag = { academic: 'tag-mint', campus: 'tag-blue', ielts: 'tag-coral', toeic: 'tag-yellow' };
-    const now = Date.now();
-    const seedWords = [
-      { id: 'w1', word: 'curriculum', ph: '/kəˈrɪkjələm/', mean: 'chương trình học', ex: 'The curriculum includes four English modules.', topic: 'academic', ts: now - 5 * 86400e3 },
-      { id: 'w2', word: 'assignment', ph: '/əˈsaɪnmənt/', mean: 'bài tập được giao', ex: 'Submit your assignment before Friday.', topic: 'academic', ts: now - 5 * 86400e3 },
-      { id: 'w3', word: 'deadline', ph: '/ˈdedlaɪn/', mean: 'hạn chót', ex: 'The deadline for registration is Monday.', topic: 'campus', ts: now - 4 * 86400e3 },
-      { id: 'w4', word: 'plagiarism', ph: '/ˈpleɪdʒərɪzəm/', mean: 'đạo văn', ex: 'Plagiarism is a serious academic offence.', topic: 'academic', ts: now - 4 * 86400e3 },
-      { id: 'w5', word: 'prerequisite', ph: '/ˌpriːˈrekwəzɪt/', mean: 'môn học tiên quyết', ex: 'English 1 is a prerequisite for English 2.', topic: 'academic', ts: now - 3 * 86400e3 },
-      { id: 'w6', word: 'resilient', ph: '/rɪˈzɪliənt/', mean: 'kiên cường, phục hồi nhanh', ex: 'A resilient student keeps going after bad grades.', topic: 'ielts', ts: now - 3 * 86400e3 },
-      { id: 'w7', word: 'semester', ph: '/sɪˈmestə/', mean: 'học kỳ', ex: 'We have five subjects this semester.', topic: 'campus', ts: now - 2 * 86400e3 },
-      { id: 'w8', word: 'transcript', ph: '/ˈtrænskrɪpt/', mean: 'bảng điểm chính thức', ex: 'Request your transcript from the office.', topic: 'campus', ts: now - 2 * 86400e3 },
-      { id: 'w9', word: 'scholarship', ph: '/ˈskɒləʃɪp/', mean: 'học bổng', ex: 'She won a scholarship to study abroad.', topic: 'campus', ts: now - 86400e3 },
-      { id: 'w10', word: 'negotiate', ph: '/nɪˈɡəʃieɪt/', mean: 'đàm phán, thương lượng', ex: 'We negotiated a better price for the group project.', topic: 'toeic', ts: now - 3600e3 }
-    ];
-    let words;
-    try { words = JSON.parse(localStorage.getItem(VKEY)) || seedWords; } catch { words = seedWords; }
-    if (!Array.isArray(words)) words = seedWords;
-    function saveWords() { localStorage.setItem(VKEY, JSON.stringify(words)); }
-
-    const $ = id => document.getElementById(id);
-    const vWord = $('v-word'), vPh = $('v-phonetic'), vMean = $('v-meaning'), vEx = $('v-example'), vTopic = $('v-topic');
-    let editingId = null;
-
-    function renderPreview() {
-      $('pvWord').textContent = vWord.value.trim() || 'scholarship';
-      $('pvPh').textContent = vPh.value.trim() || '/ˈskɒləʃɪp/';
-      $('pvMean').textContent = vMean.value.trim() || 'học bổng';
-      const ex = $('pvEx');
-      ex.textContent = vEx.value.trim() || 'She won a scholarship to study abroad.';
-      const tag = $('pvTopic');
-      tag.textContent = topicName[vTopic.value];
-      tag.className = 'tag ' + topicTag[vTopic.value];
-    }
-    [vWord, vPh, vMean, vEx].forEach(el => el.addEventListener('input', () => {
-      renderPreview();
-      el.closest('.field').classList.remove('invalid');
-    }));
-    vTopic.addEventListener('change', renderPreview);
-    renderPreview();
-
-    function renderStats() {
-      $('statWords').textContent = words.length;
-      $('statTopics').textContent = new Set(words.map(w => w.topic)).size;
-      const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-      $('statNew').textContent = words.filter(w => w.ts >= dayStart.getTime()).length;
-    }
-
-    let sortKey = 'word', sortDir = 1, searchTerm = '';
-    const tbody = $('vocabTbody');
-    function renderTable() {
-      tbody.textContent = '';
-      const shown = words.filter(w => (w.word + ' ' + w.mean).toLowerCase().includes(searchTerm));
-      shown.sort((a, b) => {
-        const va = String(a[sortKey]).toLowerCase(), vb = String(b[sortKey]).toLowerCase();
-        return (va < vb ? -1 : va > vb ? 1 : 0) * sortDir;
-      });
-      $('vocabCount').textContent = shown.length + ' từ';
-      document.querySelectorAll('.sort-btn').forEach(b => {
-        b.querySelector('.sort-arrow').textContent = b.dataset.sort === sortKey ? (sortDir === 1 ? '▲' : '▼') : '';
-      });
-      if (!shown.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 4;
-        td.className = 'table-empty';
-        td.textContent = 'Không tìm thấy từ nào khớp từ khóa.';
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-        return;
-      }
-      shown.forEach(w => {
-        const tr = document.createElement('tr');
-        const td1 = document.createElement('td');
-        const t = document.createElement('div');
-        t.className = 'cell-title';
-        t.textContent = w.word;
-        const sub = document.createElement('div');
-        sub.className = 'cell-sub';
-        sub.textContent = w.ph || 'chưa có phiên âm';
-        td1.append(t, sub);
-        const td2 = document.createElement('td');
-        td2.textContent = w.mean;
-        const td3 = document.createElement('td');
-        const tag = document.createElement('span');
-        tag.className = 'tag ' + topicTag[w.topic];
-        tag.textContent = topicName[w.topic];
-        td3.appendChild(tag);
-        const td4 = document.createElement('td');
-        const act = document.createElement('div');
-        act.className = 'table-actions';
-        const edit = document.createElement('button');
-        edit.type = 'button';
-        edit.className = 'btn btn-ghost btn-sm';
-        edit.textContent = 'Sửa';
-        edit.addEventListener('click', () => startEdit(w.id));
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'btn btn-danger btn-sm';
-        del.textContent = 'Xóa';
-        del.addEventListener('click', () => {
-          const idx = words.findIndex(x => x.id === w.id);
-          const [gone] = words.splice(idx, 1);
-          if (editingId === gone.id) cancelEdit();
-          saveWords(); renderTable(); renderStats();
-          showToast('Đã xóa từ "' + gone.word + '"', {
-            label: 'Hoàn tác',
-            fn: () => { words.splice(Math.min(idx, words.length), 0, gone); saveWords(); renderTable(); renderStats(); showToast('✓ Đã khôi phục từ.'); }
-          });
-        });
-        act.append(edit, del);
-        td4.appendChild(act);
-        tr.append(td1, td2, td3, td4);
-        tbody.appendChild(tr);
-      });
-    }
-    $('vocabSearch').addEventListener('input', e => { searchTerm = e.target.value.trim().toLowerCase(); renderTable(); });
-    document.querySelectorAll('.sort-btn').forEach(b => b.addEventListener('click', () => {
-      if (sortKey === b.dataset.sort) sortDir *= -1;
-      else { sortKey = b.dataset.sort; sortDir = 1; }
-      renderTable();
-    }));
-
-    function startEdit(id) {
-      const w = words.find(x => x.id === id);
-      if (!w) return;
-      editingId = id;
-      vWord.value = w.word; vPh.value = w.ph || ''; vMean.value = w.mean; vEx.value = w.ex || ''; vTopic.value = w.topic;
-      $('btnAddWord').hidden = true;
-      $('btnUpdateWord').hidden = false;
-      $('btnCancelWord').hidden = false;
-      renderPreview();
-      vWord.focus();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function cancelEdit() {
-      editingId = null;
-      $('vocabForm').reset();
-      $('btnAddWord').hidden = false;
-      $('btnUpdateWord').hidden = true;
-      $('btnCancelWord').hidden = true;
-      $('f-vword').classList.remove('invalid');
-      $('f-vmean').classList.remove('invalid');
-      renderPreview();
-    }
-    $('btnCancelWord').addEventListener('click', cancelEdit);
-    $('vocabForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const okW = !!vWord.value.trim(), okM = !!vMean.value.trim();
-      $('f-vword').classList.toggle('invalid', !okW);
-      $('f-vmean').classList.toggle('invalid', !okM);
-      if (!okW || !okM) { showToast('⚠ Cần nhập cả từ và nghĩa nhé.'); return; }
-      if (editingId) {
-        const w = words.find(x => x.id === editingId);
-        if (w) {
-          w.word = vWord.value.trim(); w.ph = vPh.value.trim(); w.mean = vMean.value.trim();
-          w.ex = vEx.value.trim(); w.topic = vTopic.value; w.ts = Date.now();
-        }
-        showToast('✓ Đã cập nhật từ "' + vWord.value.trim() + '".');
-      } else {
-        words.unshift({ id: 'w' + Date.now(), word: vWord.value.trim(), ph: vPh.value.trim(), mean: vMean.value.trim(), ex: vEx.value.trim(), topic: vTopic.value, ts: Date.now() });
-        showToast('✓ Đã thêm từ "' + vWord.value.trim() + '" vào kho.');
-      }
-      saveWords(); cancelEdit(); renderTable(); renderStats();
-    });
-
-    renderTable();
-    renderStats();
-  </script>
+  <script src="js/vocab-admin.js"></script>
 </body>
 </html>
