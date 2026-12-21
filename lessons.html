@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NQP English — Khám phá bài học &amp; Học thử mẫu</title>
+  <link rel="icon" type="image/png" href="assets/avatar.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .chip { cursor: pointer; font-family: var(--font-body); }
+  </style>
+</head>
+<body data-roles="guest,student,teacher,admin">
+
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/avatar.png" alt="NQP English"></span>
+        NQP English <span class="tag tag-outline" data-role-badge style="margin-left:4px">Khách</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="lessons.html" class="active">Học thử mẫu</a></li>
+        <li><a href="flashcard.html">Flashcard mẫu</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">Trang chủ / Học thử mẫu</span>
+      <h1>Khám phá bài học NQP English</h1>
+      <p class="lead">Chọn cấp độ CEFR phù hợp, tìm kiếm chủ đề và bắt đầu luyện từ vựng, luyện nghe hoặc làm bài quiz ngay.</p>
+    </div>
+  </header>
+
+  <main id="main-content" class="section">
+    <div class="container">
+      <div class="row" style="justify-content:space-between;margin-bottom:var(--space-5)">
+        <input class="input" id="lessonSearch" type="search" placeholder="🔍 Tìm bài học, chủ đề..." style="max-width:340px">
+        <div class="row" id="levelFilters" style="gap:var(--space-2)">
+          <button type="button" class="tag tag-solid chip" data-level-filter="all">Tất cả</button>
+          <button type="button" class="tag tag-outline chip" data-level-filter="A1">A1</button>
+          <button type="button" class="tag tag-outline chip" data-level-filter="A2">A2</button>
+          <button type="button" class="tag tag-outline chip" data-level-filter="B1">B1</button>
+          <button type="button" class="tag tag-outline chip" data-level-filter="B2">B2</button>
+          <button type="button" class="tag tag-outline chip" data-level-filter="C1">C1</button>
+        </div>
+      </div>
+
+      <div class="grid grid-3" id="lessonGrid">
+        <article class="card" data-lesson-card data-level="A1">
+          <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+            <span class="tag tag-mint">A1 · CƠ BẢN</span>
+            <span>📘</span>
+          </div>
+          <h3 class="card-title">Greetings &amp; Introductions</h3>
+          <p class="small muted">Chào hỏi, giới thiệu bản thân và làm quen trong tình huống hằng ngày.</p>
+          <div class="card-meta"><span>12 từ vựng</span><span>·</span><span>10 phút</span></div>
+          <div style="margin-top:var(--space-4)">
+            <a class="btn btn-outline btn-sm btn-block" href="flashcard.html">Bắt đầu học →</a>
+          </div>
+        </article>
+
+        <article class="card" data-lesson-card data-level="A2">
+          <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+            <span class="tag tag-blue">A2 · SƠ TRUNG CẤP</span>
+            <span>🎧</span>
+          </div>
+          <h3 class="card-title">At the Coffee Shop &amp; Travel</h3>
+          <p class="small muted">Luyện nghe hội thoại gọi đồ uống, hỏi đường và giao tiếp khi đi du lịch.</p>
+          <div class="card-meta"><span>15 từ vựng</span><span>·</span><span>15 phút</span></div>
+          <div style="margin-top:var(--space-4)">
+            <a class="btn btn-outline btn-sm btn-block" href="listening.html">Luyện nghe →</a>
+          </div>
+        </article>
+
+        <article class="card" data-lesson-card data-level="B1">
+          <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+            <span class="tag tag-yellow">B1 · TRUNG CẤP</span>
+            <span>💬</span>
+          </div>
+          <h3 class="card-title">Academic &amp; Daily Routines</h3>
+          <p class="small muted">Từ vựng đại học, mô tả lịch trình và ôn tập ngữ pháp thì hiện tại hoàn thành.</p>
+          <div class="card-meta"><span>18 từ vựng</span><span>·</span><span>20 phút</span></div>
+          <div style="margin-top:var(--space-4)">
+            <a class="btn btn-outline btn-sm btn-block" href="quiz.html">Làm quiz →</a>
+          </div>
+        </article>
+
+        <article class="card" data-lesson-card data-level="B2">
+          <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+            <span class="tag tag-mint">B2 · TRÊN TRUNG CẤP</span>
+            <span>🧠</span>
+          </div>
+          <h3 class="card-title">Technology &amp; Workplace</h3>
+          <p class="small muted">Thảo luận về công nghệ, họp nhóm stand-up và bài tập viết luận học thuật.</p>
+          <div class="card-meta"><span>20 từ vựng</span><span>·</span><span>25 phút</span></div>
+          <div style="margin-top:var(--space-4)">
+            <a class="btn btn-outline btn-sm btn-block" href="submit.html">Nộp bài tập →</a>
+          </div>
+        </article>
+
+        <article class="card" data-lesson-card data-level="C1">
+          <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+            <span class="tag tag-coral">C1 · NÂNG CAO</span>
+            <span>🎓</span>
+          </div>
+          <h3 class="card-title">Academic Writing &amp; Debate</h3>
+          <p class="small muted">Lập luận học thuật, phân tích vấn đề xã hội và phản biện chuẩn IELTS.</p>
+          <div class="card-meta"><span>24 từ vựng</span><span>·</span><span>30 phút</span></div>
+          <div style="margin-top:var(--space-4)">
+            <a class="btn btn-outline btn-sm btn-block" href="quiz.html">Kiểm tra ngay →</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="state-box" id="lessonEmpty" hidden>
+        <div class="state-icon">🔎</div>
+        <h2>Không tìm thấy bài học phù hợp</h2>
+        <p>Thử đổi từ khóa tìm kiếm hoặc chọn lại cấp độ "Tất cả".</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>NQP English · <code>lessons.html</code></span>
+        <a href="index.html">← Quay lại Trang chủ</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    (function () {
+      const search = document.getElementById('lessonSearch');
+      const cards = [...document.querySelectorAll('[data-lesson-card]')];
+      const filters = [...document.querySelectorAll('[data-level-filter]')];
+      const empty = document.getElementById('lessonEmpty');
+      let level = 'all';
+
+      function render() {
+        const q = (search.value || '').trim().toLowerCase();
+        let shown = 0;
+        cards.forEach(c => {
+          const okLevel = level === 'all' || c.dataset.level === level;
+          const okText = !q || c.textContent.toLowerCase().includes(q);
+          c.hidden = !(okLevel && okText);
+          if (!c.hidden) shown++;
+        });
+        empty.hidden = shown > 0;
+      }
+
+      search.addEventListener('input', render);
+      filters.forEach(btn => btn.addEventListener('click', () => {
+        level = btn.dataset.levelFilter;
+        filters.forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('tag-solid', on);
+          b.classList.toggle('tag-outline', !on);
+        });
+        render();
+      }));
+    })();
+  </script>
+</body>
+</html>

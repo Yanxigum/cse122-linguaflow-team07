@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlashStudy — Quiz có tính giờ (TASK-06)</title>
+  <title>NQP English — Quiz có tính giờ (TASK-06)</title>
+  <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/student.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-roles="student,admin">
 
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
   <nav class="navbar">
     <div class="container navbar-inner">
-      <a class="brand" href="student.html">
-        <span class="brand-mark">F</span>
-        FlashStudy <span class="tag tag-mint" style="margin-left:4px">Quiz</span>
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/avatar.png" alt="NQP English"></span>
+        NQP English <span class="tag tag-mint" style="margin-left:4px">Quiz</span>
       </a>
       <ul class="nav-links">
-        <li><a href="student.html">Trang chủ</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
         <li><a href="flashcard.html">Flashcard</a></li>
         <li><a href="quiz.html" class="active">Quiz</a></li>
         <li><a href="submit.html">Nộp bài</a></li>
-        <li><a href="teacher.html">Giảng viên</a></li>
+        <li><a href="submissions.html">Giảng viên</a></li>
       </ul>
       <label class="switch" title="Chuyển giao diện sáng / tối">
         <input type="checkbox" id="themeToggle">
@@ -46,7 +49,7 @@
     </div>
   </header>
 
-  <main class="section">
+  <main id="main-content" class="section">
     <div class="container">
       <div class="quiz-box" id="quizBox">
         <div class="progress-label"><span id="qzStep">Câu 1/8</span><span id="qzScore">Điểm: 0</span></div>
@@ -77,11 +80,14 @@
 
   <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
     <div class="container row" style="justify-content:space-between">
-      <span>FlashStudy · TASK-06 JS quiz · <code>js/quiz.js</code></span>
+      <span>NQP English · TASK-06 JS quiz · <code>js/quiz.js</code></span>
       <span>Kỷ lục lưu trong localStorage</span>
     </div>
   </footer>
 
+    <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
   <script>
     const root = document.documentElement;
     const toggle = document.getElementById('themeToggle');

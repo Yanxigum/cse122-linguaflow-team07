@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlashStudy — Tạo quiz (TASK-15)</title>
+  <title>NQP English — Tạo quiz (TASK-15)</title>
+  <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/student.css">
   <link rel="stylesheet" href="css/teacher.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -30,13 +32,14 @@
     .divider-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: var(--space-5) 0 var(--space-3); }
   </style>
 </head>
-<body>
+<body data-roles="teacher,admin">
 
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
   <nav class="navbar">
     <div class="container navbar-inner">
       <a class="brand" href="quiz-admin.html">
-        <span class="brand-mark">F</span>
-        FlashStudy <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
+        <span class="brand-mark"><img src="assets/avatar.png" alt="NQP English"></span>
+        NQP English <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
       </a>
       <ul class="nav-links">
         <li><a href="vocab-admin.html">Từ vựng</a></li>
@@ -66,7 +69,7 @@
     </div>
   </header>
 
-  <main class="section">
+  <main id="main-content" class="section">
     <div class="container">
       <div class="editor-layout">
 
@@ -164,13 +167,16 @@
 
   <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
     <div class="container row" style="justify-content:space-between">
-      <span>FlashStudy · TASK-15 JS tạo quiz · <code>quiz-admin.html</code> + <code>js/quiz-admin.js</code></span>
+      <span>NQP English · TASK-15 JS tạo quiz · <code>quiz-admin.html</code> + <code>js/quiz-admin.js</code></span>
       <span>Quiz lưu trong localStorage của trình duyệt</span>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
 
+    <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
   <script>
     const root = document.documentElement;
     const toggle = document.getElementById('themeToggle');

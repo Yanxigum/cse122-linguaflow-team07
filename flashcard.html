@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlashStudy — Flashcard lật (TASK-04)</title>
+  <title>NQP English — Flashcard lật (TASK-04)</title>
+  <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/student.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-roles="guest,student,teacher,admin">
 
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
   <nav class="navbar">
     <div class="container navbar-inner">
-      <a class="brand" href="student.html">
-        <span class="brand-mark">F</span>
-        FlashStudy <span class="tag tag-mint" style="margin-left:4px">Flashcard</span>
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/avatar.png" alt="NQP English"></span>
+        NQP English <span class="tag tag-mint" style="margin-left:4px">Flashcard</span>
       </a>
       <ul class="nav-links">
-        <li><a href="student.html">Trang chủ</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
         <li><a href="flashcard.html" class="active">Flashcard</a></li>
         <li><a href="quiz.html">Quiz</a></li>
         <li><a href="submit.html">Nộp bài</a></li>
-        <li><a href="teacher.html">Giảng viên</a></li>
+        <li><a href="submissions.html">Giảng viên</a></li>
       </ul>
       <label class="switch" title="Chuyển giao diện sáng / tối">
         <input type="checkbox" id="themeToggle">
@@ -48,7 +51,7 @@
     </div>
   </header>
 
-  <main class="section">
+  <main id="main-content" class="section">
     <div class="container">
       <div class="study-stage" id="fcStage">
         <div class="progress-label"><span id="fcStep">Thẻ 1/8</span><span id="fcMarkTag" class="tag tag-outline">○ Chưa đánh dấu</span></div>
@@ -62,7 +65,6 @@
               <span class="study-phonetic" id="fcPhonetic"></span>
             </span>
             <span class="flashcard-face flashcard-back">
-              <span class="tag tag-yellow" style="justify-self:center">Nghĩa tiếng Việt</span>
               <span class="study-answer" id="fcMeaning"></span>
               <span class="study-example" id="fcExample"></span>
             </span>
@@ -98,11 +100,14 @@
 
   <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
     <div class="container row" style="justify-content:space-between">
-      <span>FlashStudy · TASK-04 JS flashcard lật · <code>js/flashcard.js</code></span>
+      <span>NQP English · TASK-04 JS flashcard lật · <code>js/flashcard.js</code></span>
       <span>Đánh dấu lưu trong localStorage</span>
     </div>
   </footer>
 
+    <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
   <script>
     const root = document.documentElement;
     const toggle = document.getElementById('themeToggle');
