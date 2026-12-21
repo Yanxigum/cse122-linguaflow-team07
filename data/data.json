@@ -1,0 +1,497 @@
+{
+  "meta": {
+    "app": "FlashStudy — LinguaFlow (BTL-07)",
+    "version": "1.0.0",
+    "updatedAt": "2026-12-20T12:00:00Z"
+  },
+  "users": [
+    {
+      "id": "u1",
+      "name": "Nguyễn Minh Quang",
+      "email": "quang.sv@e.tlu.edu.vn",
+      "role": "student",
+      "level": "B1",
+      "status": "active",
+      "streak": 7,
+      "learnedCount": 148,
+      "createdAt": "2026-09-05T08:00:00Z"
+    },
+    {
+      "id": "u2",
+      "name": "Lê Thảo Vy",
+      "email": "vy.sv@e.tlu.edu.vn",
+      "role": "student",
+      "level": "A2",
+      "status": "active",
+      "streak": 4,
+      "learnedCount": 86,
+      "createdAt": "2026-09-08T09:15:00Z"
+    },
+    {
+      "id": "u3",
+      "name": "Phạm Đức Anh",
+      "email": "ducanh.sv@e.tlu.edu.vn",
+      "role": "student",
+      "level": "B2",
+      "status": "locked",
+      "streak": 0,
+      "learnedCount": 210,
+      "createdAt": "2026-09-12T10:30:00Z"
+    },
+    {
+      "id": "u4",
+      "name": "Trần Thu Hà",
+      "email": "ha.sv@e.tlu.edu.vn",
+      "role": "student",
+      "level": "B1",
+      "status": "active",
+      "streak": 12,
+      "learnedCount": 265,
+      "createdAt": "2026-09-15T14:20:00Z"
+    },
+    {
+      "id": "u5",
+      "name": "ThS. Trần Thị Bích",
+      "email": "bich.gv@e.tlu.edu.vn",
+      "role": "teacher",
+      "level": "C1",
+      "status": "active",
+      "streak": 15,
+      "learnedCount": 0,
+      "createdAt": "2026-08-20T07:45:00Z"
+    },
+    {
+      "id": "u6",
+      "name": "ThS. Hoàng Quốc Bảo",
+      "email": "bao.gv@e.tlu.edu.vn",
+      "role": "teacher",
+      "level": "C1",
+      "status": "active",
+      "streak": 9,
+      "learnedCount": 0,
+      "createdAt": "2026-08-25T08:30:00Z"
+    },
+    {
+      "id": "u7",
+      "name": "Dương Tuấn Phong",
+      "email": "phong.admin@e.tlu.edu.vn",
+      "role": "admin",
+      "level": "C1",
+      "status": "active",
+      "streak": 21,
+      "learnedCount": 320,
+      "createdAt": "2026-08-01T07:00:00Z"
+    }
+  ],
+  "topics": [
+    { "id": "t1", "name": "Đại học & Học thuật", "level": "B1", "description": "Từ vựng và kỹ năng tiếng Anh trong môi trường đại học" },
+    { "id": "t2", "name": "Gia đình & Đời sống", "level": "A2", "description": "Giao tiếp hằng ngày về gia đình, bạn bè, sinh hoạt" },
+    { "id": "t3", "name": "Công việc & Sự nghiệp", "level": "B2", "description": "Phỏng vấn, email công sở và thuyết trình dự án" },
+    { "id": "t4", "name": "Du lịch & Giao tiếp", "level": "A2", "description": "Hội thoại tại sân bay, khách sạn và hỏi đường" },
+    { "id": "t5", "name": "Công nghệ số", "level": "B2", "description": "Tiếng Anh chuyên ngành CNTT và chuyển đổi số" },
+    { "id": "t6", "name": "Môi trường & Xã hội", "level": "C1", "description": "Bài luận học thuật về phát triển bền vững" }
+  ],
+  "vocabSets": [
+    { "id": "vs1", "topicId": "t1", "title": "Unit 2: Academic Vocabulary", "level": "B1", "cardCount": 8, "createdAt": "2026-10-01T08:00:00Z" },
+    { "id": "vs2", "topicId": "t2", "title": "Unit 1: Family & Daily Life", "level": "A2", "cardCount": 4, "createdAt": "2026-10-04T09:00:00Z" },
+    { "id": "vs3", "topicId": "t3", "title": "Unit 3: Workplace Communication", "level": "B2", "cardCount": 4, "createdAt": "2026-10-10T10:00:00Z" },
+    { "id": "vs4", "topicId": "t4", "title": "Unit 4: Travel Essentials", "level": "A2", "cardCount": 4, "createdAt": "2026-10-14T11:00:00Z" },
+    { "id": "vs5", "topicId": "t5", "title": "Unit 5: Information Technology", "level": "B2", "cardCount": 4, "createdAt": "2026-10-18T13:30:00Z" }
+  ],
+  "vocab": [
+    {
+      "id": "v1",
+      "setId": "vs1",
+      "level": "B1",
+      "word": "curriculum",
+      "phonetic": "/kəˈrɪk.jə.ləm/",
+      "partOfSpeech": "noun",
+      "meaning": "Chương trình đào tạo",
+      "example": "The university updated its curriculum this year.",
+      "createdAt": "2026-10-01T08:05:00Z"
+    },
+    {
+      "id": "v2",
+      "setId": "vs1",
+      "level": "B1",
+      "word": "assignment",
+      "phonetic": "/əˈsaɪn.mənt/",
+      "partOfSpeech": "noun",
+      "meaning": "Bài tập được giao",
+      "example": "Submit your assignment before the deadline.",
+      "createdAt": "2026-10-01T08:06:00Z"
+    },
+    {
+      "id": "v3",
+      "setId": "vs1",
+      "level": "B1",
+      "word": "deadline",
+      "phonetic": "/ˈded.laɪn/",
+      "partOfSpeech": "noun",
+      "meaning": "Hạn chót nộp bài",
+      "example": "The deadline for the essay is Friday.",
+      "createdAt": "2026-10-01T08:07:00Z"
+    },
+    {
+      "id": "v4",
+      "setId": "vs1",
+      "level": "B2",
+      "word": "plagiarism",
+      "phonetic": "/ˈpleɪ.dʒər.ɪ.zəm/",
+      "partOfSpeech": "noun",
+      "meaning": "Đạo văn",
+      "example": "Plagiarism is a serious academic offense.",
+      "createdAt": "2026-10-01T08:08:00Z"
+    },
+    {
+      "id": "v5",
+      "setId": "vs1",
+      "level": "B2",
+      "word": "prerequisite",
+      "phonetic": "/ˌpriːˈrek.wə.zɪt/",
+      "partOfSpeech": "noun",
+      "meaning": "Môn học tiên quyết",
+      "example": "Calculus is a prerequisite for this course.",
+      "createdAt": "2026-10-01T08:09:00Z"
+    },
+    {
+      "id": "v6",
+      "setId": "vs1",
+      "level": "B2",
+      "word": "resilient",
+      "phonetic": "/rɪˈzɪl.i.ənt/",
+      "partOfSpeech": "adjective",
+      "meaning": "Kiên cường, phục hồi nhanh",
+      "example": "A resilient student keeps going after a bad grade.",
+      "createdAt": "2026-10-01T08:10:00Z"
+    },
+    {
+      "id": "v7",
+      "setId": "vs1",
+      "level": "A2",
+      "word": "semester",
+      "phonetic": "/sɪˈmes.tər/",
+      "partOfSpeech": "noun",
+      "meaning": "Học kỳ",
+      "example": "This semester has fifteen teaching weeks.",
+      "createdAt": "2026-10-01T08:11:00Z"
+    },
+    {
+      "id": "v8",
+      "setId": "vs1",
+      "level": "B1",
+      "word": "transcript",
+      "phonetic": "/ˈtræn.skrɪpt/",
+      "partOfSpeech": "noun",
+      "meaning": "Bảng điểm chính thức",
+      "example": "Request your official transcript online.",
+      "createdAt": "2026-10-01T08:12:00Z"
+    },
+    {
+      "id": "v9",
+      "setId": "vs2",
+      "level": "A2",
+      "word": "sibling",
+      "phonetic": "/ˈsɪb.lɪŋ/",
+      "partOfSpeech": "noun",
+      "meaning": "Anh chị em ruột",
+      "example": "My sibling lives abroad and calls every Sunday.",
+      "createdAt": "2026-10-04T09:10:00Z"
+    },
+    {
+      "id": "v10",
+      "setId": "vs3",
+      "level": "B2",
+      "word": "collaborate",
+      "phonetic": "/kəˈlæb.ə.reɪt/",
+      "partOfSpeech": "verb",
+      "meaning": "Hợp tác, cộng tác",
+      "example": "Three students collaborate on the frontend project.",
+      "createdAt": "2026-10-10T10:15:00Z"
+    }
+  ],
+  "listening": [
+    {
+      "id": "l1",
+      "topicId": "t1",
+      "title": "Campus Library Orientation",
+      "level": "A2",
+      "duration": "01:45",
+      "audioUrl": "audio/library-orientation.mp3",
+      "transcript": "Welcome to the university library. Students can borrow up to five books for two weeks using their student ID card.",
+      "blanks": ["library", "borrow", "student"],
+      "createdAt": "2026-10-02T09:00:00Z"
+    },
+    {
+      "id": "l2",
+      "topicId": "t4",
+      "title": "Đoạn hội thoại ở sân bay",
+      "level": "B1",
+      "duration": "02:15",
+      "audioUrl": "audio/airport-checkin.mp3",
+      "transcript": "Good morning. May I see your passport and boarding pass? Your flight departs from gate twelve at ten thirty.",
+      "blanks": ["passport", "boarding", "departs"],
+      "createdAt": "2026-10-05T10:00:00Z"
+    },
+    {
+      "id": "l3",
+      "topicId": "t3",
+      "title": "Preparing for a Job Interview",
+      "level": "B2",
+      "duration": "02:50",
+      "audioUrl": "audio/job-interview.mp3",
+      "transcript": "Before an interview, research the company values and practice clear examples of teamwork and problem solving.",
+      "blanks": ["research", "teamwork", "solving"],
+      "createdAt": "2026-10-09T11:30:00Z"
+    },
+    {
+      "id": "l4",
+      "topicId": "t1",
+      "title": "Submitting Your Final Assignment",
+      "level": "B1",
+      "duration": "01:55",
+      "audioUrl": "audio/final-assignment.mp3",
+      "transcript": "Please check the rubric carefully and upload your PDF file before Friday midnight to avoid late penalties.",
+      "blanks": ["rubric", "upload", "midnight"],
+      "createdAt": "2026-10-12T15:00:00Z"
+    },
+    {
+      "id": "l5",
+      "topicId": "t5",
+      "title": "Daily Stand-up Meeting in Tech",
+      "level": "B2",
+      "duration": "02:20",
+      "audioUrl": "audio/daily-standup.mp3",
+      "transcript": "Yesterday I finished the mock API module. Today I will integrate role navigation and review pull requests.",
+      "blanks": ["finished", "integrate", "requests"],
+      "createdAt": "2026-10-16T09:40:00Z"
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "qz1",
+      "topicId": "t1",
+      "title": "Unit 2: Academic Vocabulary",
+      "desc": "Ôn từ vựng học thuật trước giữa kỳ",
+      "level": "B1",
+      "durationSec": 180,
+      "ts": 1797599520000,
+      "questions": [
+        {
+          "id": "s1",
+          "text": "Từ \"assignment\" trong tiếng Anh đại học nghĩa là gì?",
+          "options": ["Bài tập được giao", "Kỳ nghỉ lễ", "Phòng thí nghiệm", "Học bổng"],
+          "correct": 0,
+          "explain": "assignment = bài tập / nhiệm vụ được giao về nhà."
+        },
+        {
+          "id": "s2",
+          "text": "Chọn từ nghĩa là \"hạn chót nộp bài\":",
+          "options": ["semester", "deadline", "lecture", "syllabus"],
+          "correct": 1,
+          "explain": "deadline = hạn chót; submit your assignment before the deadline."
+        },
+        {
+          "id": "s3",
+          "text": "\"Plagiarism\" là hành vi nào?",
+          "options": ["Học nhóm", "Đạo văn", "Nghỉ học", "Thuyết trình"],
+          "correct": 1,
+          "explain": "plagiarism = đạo văn, sao chép bài của người khác."
+        }
+      ]
+    },
+    {
+      "id": "qz2",
+      "topicId": "t1",
+      "title": "Ôn thì hiện tại hoàn thành & bị động",
+      "desc": "Ngữ pháp nền tảng trình độ B1",
+      "level": "B1",
+      "durationSec": 240,
+      "ts": 1797685920000,
+      "questions": [
+        {
+          "id": "g1",
+          "text": "She ___ at this university since 2023.",
+          "options": ["studies", "has studied", "studied", "is studying"],
+          "correct": 1,
+          "explain": "Since + mốc thời gian dùng thì hiện tại hoàn thành: has studied."
+        },
+        {
+          "id": "g2",
+          "text": "The report ___ by the students last week.",
+          "options": ["completed", "was completed", "has completed", "completes"],
+          "correct": 1,
+          "explain": "Câu bị động quá khứ đơn: was + V3."
+        },
+        {
+          "id": "g3",
+          "text": "If I ___ harder last term, I would have passed.",
+          "options": ["worked", "had worked", "have worked", "work"],
+          "correct": 1,
+          "explain": "Câu điều kiện loại 3 (trái quá khứ): If + had + V3."
+        }
+      ]
+    },
+    {
+      "id": "qz3",
+      "topicId": "t3",
+      "title": "Unit 3: Workplace & Modal Verbs",
+      "desc": "Động từ khuyết thiếu và liên từ trong bài viết",
+      "level": "B2",
+      "durationSec": 180,
+      "ts": 1797720000000,
+      "questions": [
+        {
+          "id": "w1",
+          "text": "You ___ wear a helmet in the lab. It is required.",
+          "options": ["might", "can", "must", "would"],
+          "correct": 2,
+          "explain": "Must diễn tả nghĩa vụ bắt buộc theo quy định."
+        },
+        {
+          "id": "w2",
+          "text": "The lecture was postponed ___ the heavy rain.",
+          "options": ["because", "because of", "although", "so that"],
+          "correct": 1,
+          "explain": "Because of đi kèm danh từ/cụm danh từ (the heavy rain)."
+        }
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "id": "a1",
+      "title": "Unit 2: Essay — My University Life (150 từ)",
+      "type": "writing",
+      "level": "B1",
+      "dueDate": "2026-12-22T23:59:00Z",
+      "createdBy": "u5"
+    },
+    {
+      "id": "a2",
+      "title": "Unit 3: Bài tập ngữ pháp thì (15 câu)",
+      "type": "grammar",
+      "level": "B1",
+      "dueDate": "2026-12-24T23:59:00Z",
+      "createdBy": "u5"
+    },
+    {
+      "id": "a3",
+      "title": "Unit 4: Ghi âm luyện nói — Introduce Your Hometown (2 phút)",
+      "type": "speaking",
+      "level": "A2",
+      "dueDate": "2026-12-26T23:59:00Z",
+      "createdBy": "u6"
+    },
+    {
+      "id": "a4",
+      "title": "Unit 5: Tóm tắt bài nghe Daily Stand-up Meeting",
+      "type": "listening",
+      "level": "B2",
+      "dueDate": "2026-12-28T23:59:00Z",
+      "createdBy": "u6"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "h1",
+      "assignmentId": "a1",
+      "studentId": "u1",
+      "studentName": "Nguyễn Minh Quang",
+      "studentEmail": "quang.sv@e.tlu.edu.vn",
+      "task": "Unit 2: Essay — My University Life (150 từ)",
+      "files": ["essay-unit2-quang.pdf"],
+      "note": "Em đã soát kỹ chính tả và từ vựng Unit 2.",
+      "ts": 1797678720000,
+      "status": "graded",
+      "score": "8.5/10",
+      "numericScore": 8.5,
+      "feedback": "Mở bài tốt, bố cục rõ ràng. Chú ý chia thì hiện tại hoàn thành ở đoạn 2.",
+      "rubric": [true, true, true, false],
+      "gradedAt": "2026-12-19T18:30:00Z",
+      "gradedBy": "ThS. Trần Thị Bích"
+    },
+    {
+      "id": "h2",
+      "assignmentId": "a2",
+      "studentId": "u1",
+      "studentName": "Nguyễn Minh Quang",
+      "studentEmail": "quang.sv@e.tlu.edu.vn",
+      "task": "Unit 3: Bài tập ngữ pháp thì (15 câu)",
+      "files": ["grammar-unit3.docx"],
+      "note": "Em làm đủ 15 câu, nhờ cô xem giúp câu 12.",
+      "ts": 1797761520000,
+      "status": "submitted",
+      "score": null,
+      "numericScore": null,
+      "feedback": "",
+      "rubric": [],
+      "gradedAt": null,
+      "gradedBy": null
+    },
+    {
+      "id": "h3",
+      "assignmentId": "a3",
+      "studentId": "u2",
+      "studentName": "Lê Thảo Vy",
+      "studentEmail": "vy.sv@e.tlu.edu.vn",
+      "task": "Unit 4: Ghi âm luyện nói — Introduce Your Hometown (2 phút)",
+      "files": ["speaking-hometown-vy.mp3", "script-vy.pdf"],
+      "note": "Em có đính kèm kịch bản bài nói ạ.",
+      "ts": 1797754320000,
+      "status": "submitted",
+      "score": null,
+      "numericScore": null,
+      "feedback": "",
+      "rubric": [],
+      "gradedAt": null,
+      "gradedBy": null
+    },
+    {
+      "id": "h4",
+      "assignmentId": "a1",
+      "studentId": "u4",
+      "studentName": "Trần Thu Hà",
+      "studentEmail": "ha.sv@e.tlu.edu.vn",
+      "task": "Unit 2: Essay — My University Life (150 từ)",
+      "files": ["essay-unit2-thuha.pdf"],
+      "note": "Bài viết dài 168 từ, dùng 6 từ vựng mới.",
+      "ts": 1797642720000,
+      "status": "graded",
+      "score": "9.5/10",
+      "numericScore": 9.5,
+      "feedback": "Bài viết mạch lạc, vận dụng từ vựng học thuật rất tự nhiên!",
+      "rubric": [true, true, true, true],
+      "gradedAt": "2026-12-19T14:10:00Z",
+      "gradedBy": "ThS. Trần Thị Bích"
+    },
+    {
+      "id": "h5",
+      "assignmentId": "a4",
+      "studentId": "u4",
+      "studentName": "Trần Thu Hà",
+      "studentEmail": "ha.sv@e.tlu.edu.vn",
+      "task": "Unit 5: Tóm tắt bài nghe Daily Stand-up Meeting",
+      "files": ["summary-standup-ha.docx"],
+      "note": "Em tóm tắt 3 ý chính theo cấu trúc Yesterday / Today / Blockers.",
+      "ts": 1797768720000,
+      "status": "submitted",
+      "score": null,
+      "numericScore": null,
+      "feedback": "",
+      "rubric": [],
+      "gradedAt": null,
+      "gradedBy": null
+    }
+  ],
+  "quizResults": [
+    { "id": "qr1", "quizId": "qz1", "userId": "u1", "score": 6, "maxScore": 6, "durationSec": 74, "completedAt": "2026-12-18T10:12:00Z" },
+    { "id": "qr2", "quizId": "qz2", "userId": "u2", "score": 4, "maxScore": 6, "durationSec": 118, "completedAt": "2026-12-19T09:20:00Z" },
+    { "id": "qr3", "quizId": "qz1", "userId": "u4", "score": 6, "maxScore": 6, "durationSec": 62, "completedAt": "2026-12-19T15:45:00Z" }
+  ],
+  "progressLogs": [
+    { "id": "pl1", "userId": "u1", "activity": "flashcard", "detail": "Ôn 8 thẻ Unit 2: Academic Vocabulary", "minutes": 15, "loggedAt": "2026-12-19T20:00:00Z" },
+    { "id": "pl2", "userId": "u2", "activity": "listening", "detail": "Hoàn thành bài nghe Campus Library Orientation", "minutes": 12, "loggedAt": "2026-12-19T21:10:00Z" },
+    { "id": "pl3", "userId": "u4", "activity": "quiz", "detail": "Đạt 6/6 điểm Quiz Unit 2", "minutes": 10, "loggedAt": "2026-12-20T08:30:00Z" }
+  ]
+}
