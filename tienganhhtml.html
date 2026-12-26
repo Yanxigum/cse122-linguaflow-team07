@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NQP English — Nền tảng Học Tiếng Anh Toàn Diện Chuẩn CEFR</title>
+  <link rel="icon" type="image/png" href="cse122-linguaflow-team07-dev/cse122-linguaflow-team07-dev/assets/avatar.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tienganhcss.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <!-- ==================== THANH ĐIỀU HƯỚNG DÙNG CHUNG ==================== -->
+  <nav class="navbar" aria-label="Điều hướng chính">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/avatar.png" onerror="this.onerror=null;this.src='cse122-linguaflow-team07-dev/cse122-linguaflow-team07-dev/assets/avatar.png'" alt="NQP English"></span>
+        NQP English <span class="tag tag-outline" data-role-badge style="margin-left:4px">Khách</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Trang chủ</a></li>
+        <li><a href="lessons.html">Bài học</a></li>
+        <li><a href="flashcard.html">Flashcard</a></li>
+      </ul>
+      <label class="switch" title="Chuyển giao diện sáng / tối">
+        <input type="checkbox" id="themeToggle">
+        <span class="switch-track"></span>
+        <span id="themeLabel">🌙 Tối</span>
+      </label>
+    </div>
+  </nav>
+
+  <!-- ==================== KHU VỰC 13 MÀN HÌNH ĐÃ GỘP ==================== -->
+  <main id="main-content" class="spa-views">
+
+    <!-- ==================== 1. TRANG CHỦ (index.html) ==================== -->
+    <div class="spa-view" id="view-index" data-view="index" data-page="index.html" data-roles="guest,student,teacher,admin"
+         data-title="NQP English — Nền tảng Học Tiếng Anh Toàn Diện Chuẩn CEFR">
+      <header class="page-head pro-hero">
+        <div class="container">
+          <div class="pro-hero-grid">
+            <div class="pro-hero-copy">
+              <span class="eyebrow">✦ CHUẨN KHUNG THAM CHIẾU CHÂU ÂU CEFR A1 – C1</span>
+              <h1>Chinh phục tiếng Anh toàn diện cùng <span class="pro-gradient-text">NQP English</span></h1>
+              <p class="lead">Hệ sinh thái rèn luyện chuyên sâu kết hợp ghi nhớ từ vựng theo đợt ngắn, luyện nghe thực chiến đa ngữ cảnh, phòng thu phát âm Shadowing AI và chép chính tả phản xạ.</p>
+              <div class="row pro-hero-actions">
+                <a class="btn btn-primary btn-lg" href="lessons.html">Khám phá lộ trình →</a>
+                <a class="btn btn-mint btn-lg" href="flashcard.html">Học Flashcard ngay</a>
+                <button type="button" class="btn btn-outline btn-lg" id="btnHeroLogin">Đăng nhập tài khoản</button>
+              </div>
+              <div class="pro-trust-row">
+                <span>✓ Lộ trình cá nhân hóa A1–C1</span>
+                <span>✓ Chấm phát âm từng từ</span>
+                <span>✓ Kho học liệu chuẩn IELTS &amp; TOEIC</span>
+              </div>
+            </div>
+
+            <div class="pro-hero-showcase" aria-label="Tổng quan hệ thống học tập">
+              <div class="pro-glass-card">
+                <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                  <span class="tag tag-mint">● Lộ trình đang mở</span>
+                  <span class="small muted">Chuẩn CEFR Quốc tế</span>
+                </div>
+                <h3 style="margin-bottom:var(--space-2)">4 Kỹ năng Rèn luyện Cốt lõi</h3>
+                <div class="pro-mini-list">
+                  <a class="pro-mini-item" href="flashcard.html">
+                    <span class="pro-mini-icon">🗂️</span>
+                    <div>
+                      <strong>Smart Flashcards</strong>
+                      <span>384+ từ &amp; idioms IPA · Học tập trung 8 từ/lượt</span>
+                    </div>
+                    <span class="pro-arrow">→</span>
+                  </a>
+                  <a class="pro-mini-item" href="listening.html">
+                    <span class="pro-mini-icon">🎧</span>
+                    <div>
+                      <strong>Listening Center</strong>
+                      <span>10+ tình huống thực tế · Hội thoại, TOEIC &amp; IELTS</span>
+                    </div>
+                    <span class="pro-arrow">→</span>
+                  </a>
+                  <a class="pro-mini-item" href="shadowing.html">
+                    <span class="pro-mini-icon">🎙️</span>
+                    <div>
+                      <strong>Shadowing AI Studio</strong>
+                      <span>50+ câu mẫu Karaoke · Thu âm &amp; chấm điểm phát âm</span>
+                    </div>
+                    <span class="pro-arrow">→</span>
+                  </a>
+                  <a class="pro-mini-item" href="dictation.html">
+                    <span class="pro-mini-icon">✍️</span>
+                    <div>
+                      <strong>Dictation &amp; Cloze Lab</strong>
+                      <span>Chép chính tả từng câu &amp; điền từ bắt trọn nối âm</span>
+                    </div>
+                    <span class="pro-arrow">→</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-strip pro-kpi-strip">
+            <div class="stat-box"><b>384+</b><span>TỪ VỰNG &amp; IDIOMS CHUẨN IPA</span></div>
+            <div class="stat-box"><b>30+</b><span>CHUYÊN ĐỀ NGHE &amp; PHÁT ÂM</span></div>
+            <div class="stat-box"><b>A1 – C1</b><span>5 CẤP ĐỘ KHUNG CEFR</span></div>
+            <div class="stat-box"><b>100%</b><span>PHẢN HỒI &amp; CHẤM ĐIỂM TỨC THÌ</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">PHƯƠNG PHÁP ĐÀO TẠO HIỆN ĐẠI</span>
+            <h2>Thiết kế tối ưu cho người học lẫn giảng viên</h2>
+            <p>Mọi công cụ từ ghi nhớ từ vựng, rèn phản xạ nghe – nói đến kiểm tra đánh giá và chấm chữa bài luận đều được tích hợp liền mạch trong một không gian duy nhất.</p>
+          </div>
+
+          <div class="grid grid-3" style="margin-bottom:var(--space-7)">
+            <article class="card pro-pillar-card">
+              <div class="pro-pillar-head">
+                <span class="pro-pillar-icon">🎓</span>
+                <span class="tag tag-mint">Không gian Học viên</span>
+              </div>
+              <h3 class="card-title">Rèn phản xạ Nghe – Nói – Từ vựng mỗi ngày</h3>
+              <p class="small muted">Học từ mới theo cụm 8 từ không quá tải, luyện nghe đa giọng đọc, nhại giọng Shadowing chuẩn nhịp bản xứ và làm bài kiểm tra bấm giờ.</p>
+              <div class="row" style="margin-top:auto;padding-top:var(--space-3)">
+                <a class="btn btn-primary btn-sm" href="flashcard.html">Flashcard</a>
+                <a class="btn btn-mint btn-sm" href="shadowing.html">Shadowing</a>
+                <a class="btn btn-ghost btn-sm" href="dictation.html">Dictation</a>
+                <a class="btn btn-ghost btn-sm" href="listening.html">Luyện nghe</a>
+              </div>
+            </article>
+
+            <article class="card pro-pillar-card">
+              <div class="pro-pillar-head">
+                <span class="pro-pillar-icon">👩‍🏫</span>
+                <span class="tag tag-yellow">Không gian Giảng viên</span>
+              </div>
+              <h3 class="card-title">Biên soạn Học liệu &amp; Chấm chữa Chuyên sâu</h3>
+              <p class="small muted">Mở rộng ngân hàng từ vựng, xuất bản bài nghe mới, thiết kế đề thi trắc nghiệm và chấm bài viết học viên theo bộ tiêu chí chuẩn hóa.</p>
+              <div class="row" style="margin-top:auto;padding-top:var(--space-3)">
+                <a class="btn btn-primary btn-sm" href="grading.html">Chấm bài</a>
+                <a class="btn btn-ghost btn-sm" href="vocab-admin.html">Kho từ vựng</a>
+                <a class="btn btn-ghost btn-sm" href="listening-admin.html">Bài nghe</a>
+                <a class="btn btn-ghost btn-sm" href="quiz-admin.html">Thiết kế đề</a>
+              </div>
+            </article>
+
+            <article class="card pro-pillar-card">
+              <div class="pro-pillar-head">
+                <span class="pro-pillar-icon">📊</span>
+                <span class="tag tag-blue">Quản lý &amp; Phân tích</span>
+              </div>
+              <h3 class="card-title">Theo dõi Tiến độ &amp; Chất lượng Đào tạo</h3>
+              <p class="small muted">Trực quan hóa kết quả học tập qua biểu đồ phổ điểm, quản lý hồ sơ thành viên và đồng bộ học liệu tức thì trên toàn hệ thống.</p>
+              <div class="row" style="margin-top:auto;padding-top:var(--space-3)">
+                <a class="btn btn-primary btn-sm" href="dashboard.html">Thống kê</a>
+                <a class="btn btn-ghost btn-sm" href="submissions.html">Bài nộp</a>
+                <a class="btn btn-ghost btn-sm" href="users.html">Thành viên</a>
+              </div>
+            </article>
+          </div>
+
+          <div class="panel-card pro-roadmap-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow" style="margin-bottom:4px">LỘ TRÌNH THĂNG HẠNG NĂNG LỰC</span>
+                <h2>Khung năng lực ngoại ngữ quốc tế CEFR</h2>
+              </div>
+              <a class="btn btn-outline btn-sm" href="lessons.html">Xem tất cả bài học →</a>
+            </div>
+            <div class="grid grid-2">
+              <div>
+                <div class="progress-label"><span>A1 – A2 · Giao tiếp nền tảng &amp; Phản xạ đời sống</span><span>100%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div class="progress-label"><span>B1 – B2 · Tiếng Anh Học thuật &amp; Thương mại TOEIC</span><span>78%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:78%"></div></div>
+              </div>
+              <div>
+                <div class="progress-label"><span>C1 · Tranh biện Học thuật &amp; Viết luận chuẩn IELTS</span><span>54%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:54%"></div></div>
+              </div>
+              <div>
+                <div class="progress-label"><span>Phát âm &amp; Nghe sâu · Shadowing AI &amp; Dictation</span><span>85%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:85%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. KHÁM PHÁ BÀI HỌC (lessons.html) ==================== -->
+    <div class="spa-view" id="view-lessons" data-view="lessons" data-page="lessons.html" data-roles="guest,student,teacher,admin"
+         data-title="NQP English — Thư viện Bài học & Lộ trình CEFR" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">CHƯƠNG TRÌNH ĐÀO TẠO · CEFR A1 – C1</span>
+          <h1>Thư viện Bài học &amp; Chuyên đề</h1>
+          <p class="lead">Lựa chọn cấp độ phù hợp với mục tiêu của bạn để bắt đầu rèn từ vựng, luyện nghe tình huống, nhại giọng phát âm hoặc kiểm tra ngữ pháp.</p>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="row" style="justify-content:space-between;margin-bottom:var(--space-5)">
+            <input class="input" id="lessonSearch" type="search" placeholder="🔍 Tìm bài học, chủ đề..." style="max-width:340px">
+            <div class="row" id="levelFilters" style="gap:var(--space-2)">
+              <button type="button" class="tag tag-solid chip" data-level-filter="all">Tất cả</button>
+              <button type="button" class="tag tag-outline chip" data-level-filter="A1">A1</button>
+              <button type="button" class="tag tag-outline chip" data-level-filter="A2">A2</button>
+              <button type="button" class="tag tag-outline chip" data-level-filter="B1">B1</button>
+              <button type="button" class="tag tag-outline chip" data-level-filter="B2">B2</button>
+              <button type="button" class="tag tag-outline chip" data-level-filter="C1">C1</button>
+            </div>
+          </div>
+
+          <div class="grid grid-3" id="lessonGrid">
+            <article class="card" data-lesson-card data-level="A1">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-mint">A1 · CƠ BẢN</span>
+                <span>📘</span>
+              </div>
+              <h3 class="card-title">Daily Life, Greetings &amp; Shopping</h3>
+              <p class="small muted">Từ vựng giao tiếp hằng ngày, thói quen sinh hoạt, mua sắm siêu thị và làm quen bạn mới.</p>
+              <div class="card-meta"><span>24 từ vựng</span><span>·</span><span>2 bài nghe A1</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-outline btn-sm btn-block" href="flashcard.html">Mở bộ Flashcard →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="A2">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-blue">A2 · SƠ TRUNG CẤP</span>
+                <span>✈️</span>
+              </div>
+              <h3 class="card-title">Coffee Shop, Airport &amp; City Subway</h3>
+              <p class="small muted">Luyện nghe hội thoại gọi đồ uống, thông báo đổi cổng sân bay quốc tế và hỏi đường tàu điện ngầm.</p>
+              <div class="card-meta"><span>3 bài nghe tình huống</span><span>·</span><span>15 câu hỏi</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-outline btn-sm btn-block" href="listening.html">Vào Luyện nghe →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="B1">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-yellow">B1 · TRUNG CẤP</span>
+                <span>🩺</span>
+              </div>
+              <h3 class="card-title">Campus Clinic, Hotel &amp; University Lecture</h3>
+              <p class="small muted">Đặt lịch khám sức khỏe, nhận phòng khách sạn và nghe bài giảng đại học về phương pháp Spaced Repetition.</p>
+              <div class="card-meta"><span>24 từ học thuật</span><span>·</span><span>3 bài nghe B1</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-outline btn-sm btn-block" href="listening.html">Nghe bài giảng →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="B1">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-mint">A1 – C1 · PHÁT ÂM &amp; NGỮ ĐIỆU</span>
+                <span>🎙️</span>
+              </div>
+              <h3 class="card-title">Shadowing Speaking Studio (10 chủ đề)</h3>
+              <p class="small muted">50 mẫu câu karaoke từ giao tiếp, khám bệnh, điện thoại TOEIC, thành ngữ bản xứ đến tranh biện IELTS.</p>
+              <div class="card-meta"><span>10 bộ · 50 câu mẫu</span><span>·</span><span>Chấm phát âm AI</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-primary btn-sm btn-block" href="shadowing.html">Vào luyện Shadowing →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="A2">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-yellow">A1 – C1 · NGHE CHÉP CHÍNH TẢ</span>
+                <span>✍️</span>
+              </div>
+              <h3 class="card-title">Dictation &amp; Cloze Lab (10 bài nghe)</h3>
+              <p class="small muted">50 câu chép chính tả đa chủ đề (thư viện, siêu thị, sân bay, phòng khám, TOEIC, họp IT) kèm điền từ Cloze.</p>
+              <div class="card-meta"><span>10 bài · 2 chế độ</span><span>·</span><span>Đồng bộ đề GV</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-mint btn-sm btn-block" href="dictation.html">Vào chép Dictation →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="B2">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-mint">B2 · TOEIC &amp; CÔNG SỞ</span>
+                <span>💼</span>
+              </div>
+              <h3 class="card-title">TOEIC Business &amp; Tech Interviews</h3>
+              <p class="small muted">24 từ vựng TOEIC thương mại &amp; CNTT, tin nhắn thoại giao hàng công sở, phỏng vấn Frontend và Podcast AI.</p>
+              <div class="card-meta"><span>24 từ TOEIC &amp; IT</span><span>·</span><span>3 bài nghe B2</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-outline btn-sm btn-block" href="flashcard.html">Ôn từ TOEIC &amp; IT →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="B2">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-blue">B2 · PHẢN XẠ TỰ NHIÊN</span>
+                <span>🗣️</span>
+              </div>
+              <h3 class="card-title">Idioms &amp; Phrasal Verbs Master</h3>
+              <p class="small muted">Làm chủ 12 thành ngữ và cụm động từ thông dụng (break the ice, go the extra mile, figure out, catch up on).</p>
+              <div class="card-meta"><span>12 Idioms &amp; Phrasal Verbs</span><span>·</span><span>Shadowing B2/C1</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-outline btn-sm btn-block" href="flashcard.html">Học bộ Idioms →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="B1">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-yellow">B1/B2 · NGỮ PHÁP &amp; BÀI TẬP</span>
+                <span>⏱️</span>
+              </div>
+              <h3 class="card-title">Timed Grammar Quiz &amp; Writing</h3>
+              <p class="small muted">Kiểm tra trắc nghiệm bấm giờ ngữ pháp trọng tâm và nộp bài viết luận trực tiếp cho Giảng viên chấm điểm.</p>
+              <div class="card-meta"><span>Quiz bấm giờ 3 phút</span><span>·</span><span>Nộp bài tập</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-outline btn-sm btn-block" href="quiz.html">Làm Quiz ngay →</a>
+              </div>
+            </article>
+
+            <article class="card" data-lesson-card data-level="C1">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <span class="tag tag-coral">C1 · IELTS &amp; HỌC THUẬT</span>
+                <span>🌍</span>
+              </div>
+              <h3 class="card-title">IELTS Green Cities &amp; Academic Debate</h3>
+              <p class="small muted">Từ vựng IELTS C1 về môi trường – xã hội, bản tin khoa học Urban Green Roofs và lập luận viết học thuật.</p>
+              <div class="card-meta"><span>12 từ C1 chọn lọc</span><span>·</span><span>Bản tin IELTS</span></div>
+              <div style="margin-top:var(--space-4)">
+                <a class="btn btn-outline btn-sm btn-block" href="listening.html">Nghe bản tin C1 →</a>
+              </div>
+            </article>
+          </div>
+
+          <div class="state-box" id="lessonEmpty" hidden>
+            <div class="state-icon">🔎</div>
+            <h2>Không tìm thấy bài học phù hợp</h2>
+            <p>Thử đổi từ khóa tìm kiếm hoặc chọn lại cấp độ "Tất cả".</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. FLASHCARD LẬT (flashcard.html) ==================== -->
+    <div class="spa-view" id="view-flashcard" data-view="flashcard" data-page="flashcard.html" data-roles="guest,student,teacher,admin"
+         data-title="NQP English — Flashcard Từ vựng Thông minh" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">SMART VOCABULARY · 384+ TỪ VỰNG &amp; THÀNH NGỮ</span>
+          <h1 id="fcDeckTitle">Flashcard Từ vựng Thông minh</h1>
+          <p class="lead">Mỗi lượt hiển thị <strong>8 từ vựng</strong> để bạn ghi nhớ sâu mà không bị quá tải — hoàn thành xong 8 từ hệ thống tự động nạp <strong>8 từ mới tiếp theo</strong>.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="countKnown">0</b><span>ĐÃ THUỘC</span></div>
+            <div class="stat-box"><b id="countUnknown">0</b><span>CHƯA THUỘC</span></div>
+            <div class="stat-box"><b id="countLeft">0</b><span>CHƯA ĐÁNH DẤU</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="fc-deck-bar card">
+            <div class="fc-deck-select-wrap">
+              <label class="label" for="fcDeckSelect" style="margin:0">📚 Chủ đề:</label>
+              <select class="select" id="fcDeckSelect" aria-label="Chọn bộ thẻ từ vựng"></select>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-outline btn-sm" id="btnSpeakWord" title="Nghe phát âm từ hiện tại">🔊 Phát âm</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnShuffleDeck" title="Trộn ngẫu nhiên và lấy 8 từ mới">🔀 Trộn thẻ</button>
+              <button type="button" class="btn btn-mint btn-sm" id="btnNextBatch" title="Chuyển ngay sang đợt 8 từ mới tiếp theo">⏭ 8 từ mới</button>
+            </div>
+          </div>
+
+          <div class="study-stage" id="fcStage">
+            <div class="progress-label"><span id="fcStep">Thẻ 1/8</span><span id="fcMarkTag" class="tag tag-outline">○ Chưa đánh dấu</span></div>
+            <div class="progress" style="margin-bottom: var(--space-4)"><div class="progress-fill" id="fcBar"></div></div>
+
+            <button type="button" class="flashcard study-card" id="fcCard" aria-pressed="false" aria-label="Lật thẻ flashcard">
+              <span class="flashcard-inner">
+                <span class="flashcard-face flashcard-front">
+                  <div class="row" style="justify-content:center;gap:6px">
+                    <span class="tag tag-mint" id="fcTopicBadge">B1 · Học thuật</span>
+                    <span class="tag tag-yellow">Bấm để lật · Space</span>
+                  </div>
+                  <span class="study-word" id="fcWord"></span>
+                  <span class="study-phonetic" id="fcPhonetic"></span>
+                </span>
+                <span class="flashcard-face flashcard-back">
+                  <span class="study-answer" id="fcMeaning"></span>
+                  <span class="study-example" id="fcExample"></span>
+                </span>
+              </span>
+            </button>
+
+            <div class="study-controls">
+              <button type="button" class="btn btn-ghost" id="btnPrev" aria-label="Thẻ trước">← Trước</button>
+              <button type="button" class="btn btn-outline" id="btnFlip">↻ Lật thẻ</button>
+              <button type="button" class="btn btn-ghost" id="btnNext" aria-label="Thẻ sau">Sau →</button>
+            </div>
+            <div class="study-controls">
+              <button type="button" class="btn btn-danger" id="btnUnknown">✕ Chưa thuộc</button>
+              <button type="button" class="btn btn-mint" id="btnKnown">✓ Đã thuộc</button>
+            </div>
+
+            <div class="row" style="justify-content:center; margin-top: var(--space-5)">
+              <label class="check"><input type="checkbox" id="onlyUnknown"> Chỉ ôn thẻ chưa thuộc</label>
+              <button type="button" class="btn btn-outline btn-sm" id="btnResetMarks">Xóa toàn bộ đánh dấu</button>
+            </div>
+            <p class="hint" style="text-align:center; margin-top: var(--space-3)">
+              Phím tắt: &lt; &gt; (hoặc ← →) chuyển thẻ · Space lật thẻ
+            </p>
+          </div>
+
+          <div class="result-panel" id="fcEmpty" hidden>
+            <span class="eyebrow">Tuyệt vời!</span>
+            <div class="result-score">🎉</div>
+            <p class="muted">Bạn đã đánh dấu thuộc hết các thẻ trong bộ lọc hiện tại. Bỏ lọc để xem lại cả bộ, hoặc xóa đánh dấu để ôn từ đầu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. LUYỆN NGHE (listening.html) ==================== -->
+    <div class="spa-view" id="view-listening" data-view="listening" data-page="listening.html" data-roles="student,admin"
+         data-title="NQP English — Trung tâm Luyện nghe Đa ngữ cảnh" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">LISTENING CENTER · ĐA THỂ LOẠI A1 – C1</span>
+          <h1>Luyện nghe tiếng Anh theo tình huống thực tế</h1>
+          <p class="lead">Đa dạng thể loại từ hội thoại quán cà phê, thông báo sân bay, đặt lịch khám bệnh, bài giảng đại học, tin nhắn thoại công sở đến phỏng vấn IT và bản tin khoa học.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="lisStatTotal">10</b><span>BÀI NGHE ĐA DẠNG</span></div>
+            <div class="stat-box"><b id="lisStatDone">0</b><span>BÀI ĐÃ HOÀN THÀNH</span></div>
+            <div class="stat-box"><b id="lisStatBest">—</b><span>KẾT QUẢ TỐT NHẤT</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <!-- Bộ chọn bài nghe & tốc độ -->
+          <div class="card lis-toolbar" style="margin-bottom:var(--space-5)">
+            <div class="lis-toolbar-grid">
+              <div class="field" style="margin:0">
+                <label class="label" for="lisLessonSelect">🎧 Chọn bài luyện nghe</label>
+                <select class="select" id="lisLessonSelect"></select>
+              </div>
+              <div class="field" style="margin:0">
+                <label class="label" for="lisRateSelect">Tốc độ giọng đọc</label>
+                <select class="select" id="lisRateSelect">
+                  <option value="0.78">🐢 0.78× — Chậm, dễ bắt từ</option>
+                  <option value="0.9" selected>🚶 0.90× — Rõ ràng, chuẩn lớp học</option>
+                  <option value="1">🗣️ 1.00× — Tốc độ bản xứ</option>
+                  <option value="1.12">🏃 1.12× — Nhanh luyện thi</option>
+                </select>
+              </div>
+            </div>
+            <div class="lis-chip-list" id="lisLessonChips"></div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="justify-content:space-between;margin-bottom:var(--space-2)">
+              <div class="row" style="gap:var(--space-2)">
+                <span class="tag tag-blue" id="lisLevelBadge">A2 · EVERYDAY CONVERSATION</span>
+                <span class="tag tag-outline" id="lisGenreBadge">Hội thoại</span>
+              </div>
+              <span class="small muted" id="lisDurationText">⏱ 01:15 phút</span>
+            </div>
+            <h2 id="lisTitle">At the Coffee Shop</h2>
+            <p class="small muted" id="lisSummary">Một đoạn hội thoại ngắn khi gọi đồ uống tại quán cà phê.</p>
+
+            <div class="audio-box" aria-label="Trình phát bài nghe">
+              <button aria-label="Phát đoạn nghe" class="audio-play" type="button" data-audio-play>▶</button>
+              <div class="audio-info">
+                <strong data-audio-status>Phát bài nghe hiện tại</strong>
+                <span id="lisSpeakerNote">Giọng đọc tiếng Anh đa ngữ điệu trên trình duyệt (Speech Synthesis)</span>
+              </div>
+              <div class="row">
+                <button class="btn btn-ghost btn-sm" type="button" id="lisBtnPrevLesson">← Bài trước</button>
+                <button class="btn btn-outline btn-sm" type="button" data-audio-stop>⏹ Dừng</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="lisBtnNextLesson">Bài tiếp →</button>
+              </div>
+            </div>
+
+            <p class="small muted" data-audio-notice role="status" aria-live="polite">
+              Mẹo: Nghe 1–2 lượt không nhìn chữ, trả lời câu hỏi bên dưới rồi mới mở Transcript để đối chiếu từ mới.
+            </p>
+
+            <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+              <strong>Transcript đối chiếu &amp; Từ vựng trọng tâm</strong>
+              <button class="btn btn-outline btn-sm" type="button" data-transcript-toggle aria-expanded="false" aria-controls="listening-transcript">Hiện transcript</button>
+            </div>
+
+            <div class="listen-transcript" id="listening-transcript" data-listening-script hidden style="margin-bottom:var(--space-5);text-align:left"></div>
+
+            <section aria-labelledby="practice-title" style="margin-top:var(--space-5)">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-4)">
+                <div>
+                  <span class="eyebrow">LISTENING CHECK</span>
+                  <h3 id="practice-title" style="margin:0">Kiểm tra khả năng nghe hiểu</h3>
+                </div>
+                <span class="tag tag-mint" id="lisQuestionCountTag">5 câu hỏi · 5 điểm</span>
+              </div>
+
+              <form data-listening-form>
+                <div id="lisQuestionsBox"></div>
+
+                <div class="listening-actions">
+                  <button class="btn btn-primary" type="submit">✅ Kiểm tra đáp án</button>
+                  <button class="btn btn-outline" type="reset" data-listening-reset>↻ Làm lại bài này</button>
+                </div>
+                <div class="listening-result" data-listening-result role="status" aria-live="polite" hidden></div>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. QUIZ CÓ TÍNH GIỜ (quiz.html) ==================== -->
+    <div class="spa-view" id="view-quiz" data-view="quiz" data-page="quiz.html" data-roles="student,admin"
+         data-title="NQP English — Đánh giá Năng lực Ngữ pháp & Từ vựng" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">ASSESSMENT CENTER · ĐÁNH GIÁ NĂNG LỰC</span>
+          <h1>Bài kiểm tra Ngữ pháp &amp; Từ vựng</h1>
+          <p class="lead">8 câu hỏi trọng tâm kèm giải thích chi tiết ngay sau từng lượt chọn. Thời gian làm bài tiêu chuẩn 3 phút.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="qzTimer">⏱ 03:00</b><span>THỜI GIAN CÒN LẠI</span></div>
+            <div class="stat-box"><b id="qzBest">Chưa có kỷ lục</b><span>KỶ LỤC CỦA BẠN</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="quiz-box" id="quizBox">
+            <div class="progress-label"><span id="qzStep">Câu 1/8</span><span id="qzScore">Điểm: 0</span></div>
+            <div class="progress"><div class="progress-fill" id="qzBar"></div></div>
+            <p class="quiz-question" id="qzQuestion"></p>
+            <div class="quiz-options" id="qzOptions"></div>
+            <div class="quiz-explain" id="qzExplain"></div>
+            <div class="quiz-foot">
+              <span class="hint">Chọn một đáp án — chấm ngay và giải thích tại chỗ.</span>
+              <button type="button" class="btn btn-primary" id="qzNext" hidden>Câu tiếp →</button>
+            </div>
+          </div>
+
+          <div class="result-panel" id="qzResult" hidden>
+            <span class="eyebrow">Kết quả cuối</span>
+            <div class="result-score" id="qzFinal"></div>
+            <p class="muted" id="qzTimeUsed"></p>
+            <p class="muted" id="qzVerdict"></p>
+            <div id="qzReview" style="text-align:left; margin-top: var(--space-4)"></div>
+            <div class="row">
+              <button type="button" class="btn btn-primary" id="qzRestart">↻ Làm lại (đặt lại giờ)</button>
+              <a class="btn btn-mint" href="flashcard.html">Ôn flashcard →</a>
+              <a class="btn btn-ghost" href="submit.html">Nộp bài tập →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. NỘP BÀI TẬP (submit.html) ==================== -->
+    <div class="spa-view" id="view-submit" data-view="submit" data-page="submit.html" data-roles="student,admin"
+         data-title="NQP English — Nộp bài & Nhận Phản hồi Giảng viên" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">WRITING &amp; SPEAKING DESK · NỘP BÀI HỌC VIÊN</span>
+          <h1>Nộp bài tập &amp; Nhận chấm chữa</h1>
+          <p class="lead">Tải lên bài viết luận hoặc bản thu âm luyện nói để giảng viên chấm điểm theo tiêu chí chuẩn và gửi nhận xét chi tiết.</p>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="grid grid-2">
+            <form class="card" id="submitForm" novalidate>
+              <h2 style="font-size: var(--text-lg)">Bài nộp mới</h2>
+
+              <div class="field" id="f-task">
+                <label class="label" for="in-task">Chọn bài tập <span class="req">*</span></label>
+                <select class="select" id="in-task">
+                  <option value="" selected disabled>— Chọn bài tập cần nộp —</option>
+                  <option>Unit 2: Essay — My University Life (150 từ)</option>
+                  <option>Unit 3: Bài tập ngữ pháp thì (15 câu)</option>
+                  <option>Unit 4: Listening Report — Campus Announcements</option>
+                  <option>Essay giữa kỳ: Academic Writing (250 từ)</option>
+                </select>
+                <span class="error-text">Bạn chưa chọn bài tập để nộp.</span>
+              </div>
+
+              <div class="field" id="f-files">
+                <span class="label">File bài làm <span class="req">*</span></span>
+                <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file bài làm">
+                  <span class="dropzone-icon">📤</span>
+                  <b>Kéo thả file vào đây</b> hoặc bấm để chọn
+                  <span class="hint">Nhận .pdf, .doc, .docx, .mp3, .png, .jpg — tối đa 10MB mỗi file</span>
+                </div>
+                <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.mp3,.png,.jpg,.jpeg" hidden>
+                <div class="file-list" id="fileList"></div>
+                <span class="error-text">Chưa có file nào — hãy chọn hoặc kéo thả file bài làm.</span>
+              </div>
+
+              <div class="field">
+                <label class="label" for="in-note">Ghi chú cho giảng viên</label>
+                <textarea class="textarea" id="in-note" placeholder="VD: Em nộp bản sửa lần 2, đã bổ sung phần mở bài…" maxlength="300"></textarea>
+                <span class="hint"><span id="noteCount">0</span>/300 ký tự</span>
+              </div>
+
+              <div class="alert alert-warning" style="margin-bottom: var(--space-4)">
+                <span class="alert-icon">⚠</span>
+                <div><strong>Hạn nộp: 22:00 thứ 6 tuần này</strong>Nộp trễ hệ thống vẫn nhận nhưng bị đánh dấu trễ.</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnSubmit">📤 Nộp bài</button>
+            </form>
+
+            <div>
+              <div class="card">
+                <div class="row" style="justify-content:space-between; margin-bottom: var(--space-4)">
+                  <h2 style="font-size: var(--text-lg); margin:0">Lịch sử nộp bài</h2>
+                  <span class="tag tag-blue" id="historyCount">0 bài</span>
+                </div>
+                <div class="submit-history" id="historyList" aria-live="polite"></div>
+              </div>
+              <div class="alert alert-info" style="margin-top: var(--space-4)">
+                <span class="alert-icon">ℹ</span>
+                <div><strong>Quy trình chấm</strong>Giảng viên chấm bài ở màn hình Chấm bài; điểm và nhận xét đồng bộ ngay tại đây.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 7. QUẢN LÝ TỪ VỰNG (vocab-admin.html) ==================== -->
+    <div class="spa-view" id="view-vocab-admin" data-view="vocab-admin" data-page="vocab-admin.html" data-roles="teacher,admin"
+         data-title="NQP English — Quản trị Ngân hàng Từ vựng" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">CONTENT STUDIO · QUẢN TRỊ HỌC LIỆU</span>
+          <h1>Ngân hàng Từ vựng Hệ thống</h1>
+          <p class="lead">Biên soạn từ vựng mới kèm phiên âm IPA, nghĩa tiếng Việt và ngữ cảnh ví dụ; đồng bộ trực tiếp sang không gian Flashcard của học viên.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="statWords">0</b><span>TỪ TRONG KHO</span></div>
+            <div class="stat-box"><b id="statTopics">0</b><span>CHỦ ĐỀ</span></div>
+            <div class="stat-box"><b id="statNew">0</b><span>TỪ THÊM HÔM NAY</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="editor-layout">
+            <form class="editor-form card" id="vocabForm" novalidate>
+              <div class="field" id="f-vword">
+                <label class="label" for="v-word">Từ / cụm từ <span class="req">*</span></label>
+                <input class="input" id="v-word" type="text" placeholder="VD: scholarship">
+                <span class="error-text">Nhập từ cần thêm.</span>
+              </div>
+              <div class="field">
+                <label class="label" for="v-phonetic">Phiên âm</label>
+                <input class="input" id="v-phonetic" type="text" placeholder="VD: /ˈskɒləʃɪp/">
+              </div>
+              <div class="field" id="f-vmean">
+                <label class="label" for="v-meaning">Nghĩa tiếng Việt <span class="req">*</span></label>
+                <input class="input" id="v-meaning" type="text" placeholder="VD: học bổng">
+                <span class="error-text">Nhập nghĩa của từ.</span>
+              </div>
+              <div class="field">
+                <label class="label" for="v-example">Câu ví dụ (tiếng Anh)</label>
+                <textarea class="textarea" id="v-example" rows="2" placeholder="VD: She won a scholarship to study abroad."></textarea>
+              </div>
+              <div class="field">
+                <label class="label" for="v-topic">Chủ đề</label>
+                <select class="select" id="v-topic">
+                  <option value="daily">Giao tiếp &amp; Đời sống (A1–A2)</option>
+                  <option value="travel">Du lịch, Ẩm thực &amp; Mua sắm (A2)</option>
+                  <option value="academic" selected>Từ vựng học thuật (B1–B2)</option>
+                  <option value="campus">Đời sống campus (A2–B1)</option>
+                  <option value="toeic">Công sở &amp; Kinh doanh — TOEIC (B1–B2)</option>
+                  <option value="tech">Công nghệ thông tin &amp; AI (B2)</option>
+                  <option value="ielts">Môi trường &amp; Xã hội — IELTS (B2–C1)</option>
+                  <option value="idioms">Cụm động từ &amp; Thành ngữ (C1)</option>
+                </select>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn btn-mint" id="btnAddWord">➕ Thêm từ</button>
+                <button type="submit" class="btn btn-primary" id="btnUpdateWord" hidden>💾 Cập nhật từ</button>
+                <button type="button" class="btn btn-ghost" id="btnCancelWord" hidden>Hủy sửa</button>
+              </div>
+            </form>
+
+            <aside class="preview-box">
+              <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Xem trước thẻ từ</div>
+              <div class="card" style="padding:var(--space-5)">
+                <span class="tag tag-mint" id="pvTopic">Từ vựng học thuật</span>
+                <div class="pv-word" id="pvWord">scholarship</div>
+                <div class="pv-ph" id="pvPh">/ˈskɒləʃɪp/</div>
+                <div class="pv-mean" id="pvMean">học bổng</div>
+                <p class="pv-ex" id="pvEx">She won a scholarship to study abroad.</p>
+              </div>
+            </aside>
+          </div>
+
+          <section class="section" style="padding-bottom:0">
+            <div class="table-toolbar">
+              <input class="input table-search" id="vocabSearch" type="search" placeholder="🔍 Tìm theo từ, nghĩa hoặc ví dụ…">
+              <select class="select" id="vocabTopicFilter" aria-label="Lọc theo chủ đề" style="max-width:240px">
+                <option value="all">Tất cả chủ đề</option>
+                <option value="daily">Giao tiếp &amp; Đời sống</option>
+                <option value="travel">Du lịch &amp; Ẩm thực</option>
+                <option value="academic">Từ vựng học thuật</option>
+                <option value="campus">Đời sống campus</option>
+                <option value="toeic">Công sở &amp; TOEIC</option>
+                <option value="tech">Công nghệ &amp; AI</option>
+                <option value="ielts">Luyện thi IELTS</option>
+                <option value="idioms">Thành ngữ &amp; Phrasal Verbs</option>
+              </select>
+              <span class="tag tag-blue" id="vocabCount">0 từ</span>
+              <span class="hint">Bấm tiêu đề cột để sắp xếp.</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><button type="button" class="sort-btn" data-sort="word">Từ <span class="sort-arrow"></span></button></th>
+                    <th>Nghĩa</th>
+                    <th><button type="button" class="sort-btn" data-sort="topic">Chủ đề <span class="sort-arrow"></span></button></th>
+                    <th style="text-align:right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="vocabTbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. TẠO BÀI NGHE (listening-admin.html) ==================== -->
+    <div class="spa-view" id="view-listening-admin" data-view="listening-admin" data-page="listening-admin.html" data-roles="teacher,admin"
+         data-title="NQP English — Studio Biên soạn Bài nghe" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">AUDIO STUDIO · BIÊN SOẠN HỌC LIỆU NGHE</span>
+          <h1>Studio Biên soạn Bài nghe</h1>
+          <p class="lead">Soạn kịch bản bài nghe theo từng câu, kết hợp giọng đọc bản xứ Anh–Mỹ tự động hoặc tệp thu âm chất lượng cao để xuất bản cho lớp học.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="statItems">0</b><span>BÀI NGHE ĐÃ LƯU</span></div>
+            <div class="stat-box"><b id="statLines">0</b><span>TỔNG SỐ CÂU</span></div>
+            <div class="stat-box"><b id="statVoice">—</b><span>GIỌNG ĐỌC</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="editor-layout">
+            <form class="editor-form card" id="listenForm" novalidate>
+              <div class="field" id="f-lstitle">
+                <label class="label" for="ls-title">Tên bài nghe <span class="req">*</span></label>
+                <input class="input" id="ls-title" type="text" placeholder="VD: Unit 4 — Campus announcements">
+                <span class="error-text">Đặt tên bài nghe trước khi lưu.</span>
+              </div>
+              <div class="field">
+                <label class="label" for="ls-audio-type">Nguồn âm thanh</label>
+                <select class="select" id="ls-audio-type">
+                  <option value="tts">🗣️ Giọng đọc chuẩn Anh–Mỹ tự động (AI Voice)</option>
+                  <option value="url">🔗 Liên kết tệp âm thanh trực tuyến (.mp3 / .wav)</option>
+                  <option value="file">📁 Tải tệp âm thanh từ thiết bị (.mp3 / .wav)</option>
+                </select>
+              </div>
+              <div class="field" id="ls-audio-url-wrap" hidden>
+                <label class="label" for="ls-audio-url">Liên kết tệp âm thanh</label>
+                <input class="input" id="ls-audio-url" type="url" placeholder="https://example.com/audio/unit4.mp3">
+              </div>
+              <div class="field" id="ls-audio-file-wrap" hidden>
+                <label class="label" for="ls-audio-file">Chọn tệp âm thanh (.mp3, .wav, .ogg)</label>
+                <input class="input" id="ls-audio-file" type="file" accept="audio/*">
+                <span class="hint" id="ls-audio-note">Hỗ trợ định dạng âm thanh .mp3, .wav, .ogg chất lượng cao.</span>
+              </div>
+              <div class="field" id="f-lslines">
+                <label class="label" for="ls-transcript">Transcript — mỗi dòng một câu <span class="req">*</span></label>
+                <textarea class="textarea content-editor" id="ls-transcript" rows="7" placeholder="The library opens at eight in the morning.&#10;Please return your books before Friday.&#10;Your student card is required at the desk."></textarea>
+                <span class="error-text">Nhập ít nhất một câu tiếng Anh.</span>
+              </div>
+              <div class="field">
+                <span class="label">Tốc độ đọc &amp; nghe thử</span>
+                <div class="rate-row">
+                  <select class="select" id="ls-rate" style="max-width:220px" aria-label="Tốc độ đọc">
+                    <option value="0.8">🐢 Chậm (0.8×) — lớp mới bắt đầu</option>
+                    <option value="1" selected>🚶 Vừa (1.0×) — mặc định</option>
+                    <option value="1.2">🏃 Nhanh (1.2×) — luyện thi</option>
+                  </select>
+                  <button type="button" class="btn btn-mint" id="btnPlay">▶ Nghe thử</button>
+                  <button type="button" class="btn btn-outline" id="btnStop" disabled>⏹ Dừng</button>
+                </div>
+                <audio id="ls-audio-preview" controls hidden></audio>
+              </div>
+              <div class="alert alert-warning" id="ttsWarn" hidden>Trình duyệt này không có giọng đọc (speechSynthesis) — vẫn lưu và phát tệp âm thanh URL/IndexedDB được.</div>
+              <div class="row submit-row">
+                <button type="submit" class="btn btn-primary btn-lg" id="btnSaveListen" style="flex:1">💾 Lưu bài nghe</button>
+                <button type="button" class="btn btn-ghost btn-lg" id="btnCancelListen" hidden>Hủy sửa</button>
+              </div>
+            </form>
+
+            <aside class="preview-box">
+              <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Xem trước — câu đang đọc sẽ sáng lên</div>
+              <div class="card" style="padding:var(--space-5)">
+                <span class="tag tag-yellow" id="pvRate">1.0×</span>
+                <h3 id="pvTitle" style="margin:var(--space-2) 0 var(--space-4)">Bài nghe chưa đặt tên</h3>
+                <div class="line-list" id="pvLines"></div>
+              </div>
+            </aside>
+          </div>
+
+          <section class="section" style="padding-bottom:0">
+            <div class="table-toolbar">
+              <h2 style="margin:0">Bài nghe đã lưu</h2>
+              <span class="tag tag-blue" id="listenCount">0 bài</span>
+              <span class="hint">Bấm “Phát” để nghe lại hoặc “Sửa” để cập nhật.</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Bài nghe</th><th>Số câu</th><th>Nguồn âm thanh</th><th style="text-align:right">Thao tác</th></tr>
+                </thead>
+                <tbody id="listenTbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 9. TẠO QUIZ (quiz-admin.html) ==================== -->
+    <div class="spa-view" id="view-quiz-admin" data-view="quiz-admin" data-page="quiz-admin.html" data-roles="teacher,admin"
+         data-title="NQP English — Thiết kế Đề kiểm tra Trắc nghiệm" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">ASSESSMENT BUILDER · THIẾT KẾ ĐỀ THI</span>
+          <h1>Thiết kế Bộ đề Trắc nghiệm</h1>
+          <p class="lead">Xây dựng ngân hàng câu hỏi trắc nghiệm kèm lời giải chi tiết, kiểm thử trải nghiệm làm bài trực tiếp và xuất bản vào kho đề lớp học.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="statDraft">0</b><span>CÂU TRONG BẢN NHÁP</span></div>
+            <div class="stat-box"><b id="statSaved">0</b><span>QUIZ ĐÃ LƯU</span></div>
+            <div class="stat-box"><b id="statPreview">—</b><span>ĐIỂM XEM TRƯỚC</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="editor-layout">
+            <form class="editor-form card" id="quizForm" novalidate>
+              <div class="field" id="f-qtitle">
+                <label class="label" for="q-title">Tên quiz <span class="req">*</span></label>
+                <input class="input" id="q-title" type="text" placeholder="VD: Unit 4 — Academic Reading Quiz">
+                <span class="error-text">Đặt tên cho quiz trước khi lưu nhé.</span>
+              </div>
+              <div class="field">
+                <label class="label" for="q-desc">Mô tả ngắn</label>
+                <input class="input" id="q-desc" type="text" placeholder="VD: 10 câu ôn từ vựng học thuật trước giữa kỳ">
+              </div>
+
+              <div class="divider-label">Câu hỏi đang soạn</div>
+              <div class="field" id="f-qtext">
+                <label class="label" for="q-text">Nội dung câu hỏi <span class="req">*</span></label>
+                <textarea class="textarea" id="q-text" rows="2" placeholder="VD: Chọn nghĩa đúng của từ 'prerequisite'"></textarea>
+                <span class="error-text">Nhập nội dung câu hỏi.</span>
+              </div>
+              <div class="field" id="f-opts">
+                <span class="label">Các đáp án — tick chọn đáp án đúng <span class="req">*</span></span>
+                <div style="display:grid; gap:var(--space-2)">
+                  <label class="opt-row"><input type="radio" name="q-correct" value="0"><span class="opt-key">A</span><input class="input" id="opt-0" type="text" placeholder="Đáp án A"></label>
+                  <label class="opt-row"><input type="radio" name="q-correct" value="1"><span class="opt-key">B</span><input class="input" id="opt-1" type="text" placeholder="Đáp án B"></label>
+                  <label class="opt-row"><input type="radio" name="q-correct" value="2"><span class="opt-key">C</span><input class="input" id="opt-2" type="text" placeholder="Đáp án C (có thể bỏ trống)"></label>
+                  <label class="opt-row"><input type="radio" name="q-correct" value="3"><span class="opt-key">D</span><input class="input" id="opt-3" type="text" placeholder="Đáp án D (có thể bỏ trống)"></label>
+                </div>
+                <span class="error-text">Cần ít nhất 2 đáp án và phải tick chọn đáp án đúng (ô đang trống thì không tính).</span>
+              </div>
+              <div class="field">
+                <label class="label" for="q-explain">Giải thích sau khi trả lời</label>
+                <input class="input" id="q-explain" type="text" placeholder="VD: prerequisite = môn học tiên quyết phải hoàn thành trước">
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-mint" id="btnAdd">➕ Thêm câu hỏi</button>
+                <button type="button" class="btn btn-primary" id="btnUpdate" hidden>💾 Cập nhật câu</button>
+                <button type="button" class="btn btn-ghost" id="btnCancelEdit" hidden>Hủy sửa</button>
+              </div>
+
+              <div class="divider-label">Bản nháp (<span id="draftCount">0</span> câu)</div>
+              <div id="qList"></div>
+
+              <div class="submit-row" style="margin-top:var(--space-5)">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="btnSaveQuiz">💾 Lưu quiz vào kho đề</button>
+              </div>
+            </form>
+
+            <aside class="preview-box">
+              <div class="demo-label">Xem trước giao diện học viên</div>
+              <div class="quiz-box" id="pvBox">
+                <div class="pv-empty" id="pvEmpty">
+                  <div class="result-score">📝</div>
+                  <p>Thêm câu hỏi vào bản nháp,<br>quiz xem trước sẽ hiện ngay ở đây.</p>
+                </div>
+                <div id="pvPlay" hidden>
+                  <p class="small muted" id="pvStep" style="margin:0"></p>
+                  <p class="quiz-question" id="pvQuestion"></p>
+                  <div class="quiz-options" id="pvOptions"></div>
+                  <div class="quiz-explain alert alert-info" id="pvExplain" hidden></div>
+                  <div class="quiz-foot">
+                    <span class="tag tag-mint" id="pvScore">0 điểm</span>
+                    <button type="button" class="btn btn-primary" id="pvNext" disabled>Câu tiếp →</button>
+                  </div>
+                </div>
+                <div class="result-panel" id="pvResult" hidden>
+                  <div class="result-score" id="pvFinalScore">0/0</div>
+                  <p id="pvVerdict"></p>
+                  <div class="row"><button type="button" class="btn btn-mint" id="pvRestart">🔁 Chơi lại xem trước</button></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <section class="section" id="kho-de" style="padding-bottom:0">
+            <div class="table-toolbar">
+              <h2 style="margin:0">Kho đề đã lưu</h2>
+              <span class="tag tag-blue" id="savedCount">0 quiz</span>
+              <span class="hint">Bấm “Mở” để nạp quiz vào bản nháp và sửa tiếp.</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Quiz</th><th>Số câu</th><th>Cập nhật</th><th style="text-align:right">Thao tác</th></tr>
+                </thead>
+                <tbody id="savedTbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 10. DANH SÁCH BÀI NỘP (submissions.html) ==================== -->
+    <div class="spa-view" id="view-submissions" data-view="submissions" data-page="submissions.html" data-roles="teacher,admin"
+         data-title="NQP English — Quản lý Bài nộp Học viên" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">ACADEMIC PORTAL · QUẢN LÝ BÀI LÀM</span>
+          <h1>Danh sách Bài nộp Học viên</h1>
+          <p class="lead">Theo dõi tiến độ nộp bài của lớp học, lọc nhanh các bài chờ đánh giá và chuyển thẳng tới không gian chấm chữa chuyên sâu.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="subStatTotal">0</b><span>TỔNG BÀI NỘP</span></div>
+            <div class="stat-box"><b id="subStatPending">0</b><span>CHỜ CHẤM</span></div>
+            <div class="stat-box"><b id="subStatGraded">0</b><span>ĐÃ CHẤM</span></div>
+            <div class="stat-box"><b id="subStatAvg">—</b><span>ĐIỂM TRUNG BÌNH</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="table-toolbar">
+            <input class="input table-search" id="subSearch" type="search" placeholder="🔍 Tìm theo sinh viên, tên bài hoặc tệp…">
+            <span class="tag tag-blue" id="subCount">0 bài</span>
+            <div class="row" id="filterRow" style="gap:var(--space-2)">
+              <button type="button" class="tag tag-solid chip" data-f="">Tất cả</button>
+              <button type="button" class="tag tag-outline chip" data-f="submitted">● Chờ chấm</button>
+              <button type="button" class="tag tag-outline chip" data-f="graded">✓ Đã chấm</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnResetDemo" style="margin-left:auto">↻ Đặt lại mặc định</button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bài nộp &amp; Sinh viên</th>
+                  <th>Tệp đính kèm</th>
+                  <th><button type="button" class="sort-btn" data-sort="ts">Thời gian nộp <span class="sort-arrow">▼</span></button></th>
+                  <th>Trạng thái &amp; Điểm</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="subTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="card detail-card" id="detailCard" hidden>
+            <div class="row" style="justify-content:space-between; align-items:flex-start">
+              <div>
+                <span class="eyebrow" id="dStudent">—</span>
+                <h2 id="dTask" style="margin:0">—</h2>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="dClose">✕ Đóng</button>
+            </div>
+            <div class="detail-grid" style="margin-top:var(--space-4)">
+              <div class="submission-view">
+                <div id="dFiles" style="margin-bottom:var(--space-2)"></div>
+                <p class="small muted" id="dMeta" style="margin:0"></p>
+                <p class="small" id="dNote" style="margin:var(--space-2) 0 0"></p>
+              </div>
+              <div id="dGradeBox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 11. BÀN CHẤM BÀI (grading.html) ==================== -->
+    <div class="spa-view" id="view-grading" data-view="grading" data-page="grading.html" data-roles="teacher,admin"
+         data-title="NQP English — Chấm điểm & Nhận xét Chuyên sâu" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">EVALUATION STUDIO · ĐÁNH GIÁ HỌC THUẬT</span>
+          <h1>Chấm điểm &amp; Nhận xét Chuyên sâu</h1>
+          <p class="lead">Đánh giá bài làm dựa trên bộ tiêu chí học thuật chuẩn hóa và gửi nhận xét chi tiết giúp học viên cải thiện kỹ năng viết – nói.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="grdStatPending">0</b><span>BÀI CHỜ CHẤM</span></div>
+            <div class="stat-box"><b id="grdStatGraded">0</b><span>BÀI ĐÃ CHẤM</span></div>
+            <div class="stat-box"><b id="grdStatAvg">—</b><span>ĐIỂM TRUNG BÌNH</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="grade-layout">
+            <div>
+              <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-2)">Danh sách bài nộp</div>
+              <div class="queue-tabs" id="queueTabs">
+                <button type="button" class="tag tag-solid" data-qtab="submitted">Chờ chấm</button>
+                <button type="button" class="tag tag-outline" data-qtab="graded">Đã chấm</button>
+                <button type="button" class="tag tag-outline" data-qtab="all">Tất cả</button>
+              </div>
+              <div class="grade-queue" id="gradeQueue"></div>
+              <p class="small muted" style="margin-top:var(--space-4)">Quản lý dạng bảng đầy đủ tại <a href="submissions.html">trang Bài nộp</a>.</p>
+            </div>
+
+            <div class="grade-panel" id="gradePanel">
+              <div class="grade-done" id="gradeEmpty">
+                <div class="result-score">📭</div>
+                <p>Chọn một bài bên danh sách để bắt đầu chấm điểm hoặc chỉnh sửa nhận xét.<br>Bài sinh viên nộp ở trang Nộp bài sẽ tự xuất hiện tại đây.</p>
+              </div>
+
+              <form id="gradeForm" hidden novalidate>
+                <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:var(--space-2)">
+                  <span class="eyebrow" id="gStudent" style="margin:0">—</span>
+                  <span class="status-badge status-submitted" id="gStatusBadge">● Chờ chấm</span>
+                </div>
+                <h2 id="gTask">—</h2>
+
+                <div class="submission-view">
+                  <div id="gFiles" style="margin-bottom: var(--space-2)"></div>
+                  <p class="small muted" id="gMeta" style="margin:0"></p>
+                  <p class="small" id="gNote" style="margin: var(--space-2) 0 0"></p>
+                </div>
+
+                <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Tiêu chí chấm (rubric gợi ý điểm)</div>
+                <div class="rubric" id="rubric">
+                  <label class="rubric-item"><input type="checkbox" data-pts="3"> Đúng yêu cầu đề bài <span class="rubric-pts">+3đ</span></label>
+                  <label class="rubric-item"><input type="checkbox" data-pts="3"> Bố cục rõ ràng, mạch lạc <span class="rubric-pts">+3đ</span></label>
+                  <label class="rubric-item"><input type="checkbox" data-pts="2"> Ngữ pháp &amp; chính tả tốt <span class="rubric-pts">+2đ</span></label>
+                  <label class="rubric-item"><input type="checkbox" data-pts="2"> Từ vựng &amp; ý tưởng sáng tạo <span class="rubric-pts">+2đ</span></label>
+                </div>
+
+                <div class="field" id="f-score">
+                  <label class="label" for="g-score">Điểm cuối cùng <span class="req">*</span></label>
+                  <div class="score-field">
+                    <input class="score-input" id="g-score" type="number" min="0" max="10" step="0.5" placeholder="0">
+                    <span class="score-max">/ 10</span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnApplyRubric">Dùng điểm rubric</button>
+                  </div>
+                  <span class="hint" id="rubricSum">Rubric đang gợi ý: 0đ</span>
+                  <span class="error-text">Điểm phải nằm trong khoảng 0 đến 10 (bước 0.5).</span>
+                </div>
+
+                <div class="field" id="f-feedback">
+                  <label class="label" for="g-feedback">Nhận xét &amp; phản hồi cho sinh viên <span class="req">*</span></label>
+                  <textarea class="textarea" id="g-feedback" maxlength="600" placeholder="VD: Mở bài tốt, bố cục rõ ràng. Cần sửa thì hiện tại hoàn thành ở đoạn 2…"></textarea>
+                  <div class="feedback-meta-row">
+                    <span>Nhấp gợi ý nhanh bên dưới để thêm vào nhận xét:</span>
+                    <span><strong id="fbCharCount">0</strong>/600 ký tự</span>
+                  </div>
+                  <div class="quick-chips" id="quickChips">
+                    <button type="button" class="quick-chip" data-text="Bố cục bài làm rõ ràng, đúng trọng tâm yêu cầu.">+ Bố cục rõ ràng</button>
+                    <button type="button" class="quick-chip" data-text="Vận dụng từ vựng học thuật chính xác và tự nhiên.">+ Từ vựng tốt</button>
+                    <button type="button" class="quick-chip" data-text="Cần chú ý chia thì động từ và soát lỗi chính tả.">+ Lưu ý ngữ pháp</button>
+                    <button type="button" class="quick-chip" data-text="Phát âm rõ ràng, nên nhấn trọng âm tự nhiên hơn.">+ Góp ý phát âm</button>
+                  </div>
+                  <span class="error-text">Vui lòng nhập nhận xét cho sinh viên (tối thiểu 5 ký tự).</span>
+                </div>
+
+                <div class="row" style="justify-content:space-between">
+                  <button type="button" class="btn btn-ghost" id="btnCancelGrade">Bỏ chọn</button>
+                  <button type="submit" class="btn btn-primary btn-lg" id="btnSaveGrade" style="flex:1">✅ Lưu điểm &amp; phản hồi</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 12. DASHBOARD THỐNG KÊ (dashboard.html) ==================== -->
+    <div class="spa-view" id="view-dashboard" data-view="dashboard" data-page="dashboard.html" data-roles="teacher,admin"
+         data-title="NQP English — Trung tâm Phân tích Kết quả Đào tạo" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">LEARNING ANALYTICS · BÁO CÁO ĐÀO TẠO</span>
+          <h1>Trung tâm Phân tích Kết quả Đào tạo</h1>
+          <p class="lead">Tổng hợp chỉ số chuyên cần, tỷ lệ hoàn thành bài tập và biểu đồ phổ điểm trung bình theo từng học phần.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="stat-students">0</b><span>HỌC VIÊN</span></div>
+            <div class="stat-box"><b id="stat-submissions">0</b><span>BÀI NỘP</span></div>
+            <div class="stat-box"><b id="stat-graded">0</b><span>ĐÃ CHẤM ĐIỂM</span></div>
+            <div class="stat-box"><b id="stat-average-score">0.00 / 10</b><span>ĐIỂM TRUNG BÌNH</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="dash-toolbar">
+            <label class="sr-only" for="filter-lesson-select">Lọc theo bài học</label>
+            <select class="select" id="filter-lesson-select" aria-label="Lọc theo bài học">
+              <option value="all">Tất cả bài học</option>
+            </select>
+            <button type="button" id="refresh-dashboard-btn" class="btn btn-ghost btn-sm">↻ Làm mới thống kê</button>
+            <a href="submissions.html" class="btn btn-primary btn-sm" style="margin-left:auto">📥 Quản lý bài nộp</a>
+          </div>
+
+          <section class="card chart-card" aria-labelledby="chart-heading">
+            <div class="row" style="justify-content:space-between; align-items:baseline; margin-bottom:var(--space-3)">
+              <h2 id="chart-heading" style="margin:0">Biểu đồ điểm trung bình theo bài học</h2>
+              <span class="tag tag-mint" id="chart-badge">Thang điểm 0 – 10</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="score-chart" width="840" height="360" role="img" aria-label="Biểu đồ cột điểm trung bình theo bài học">
+                Trình duyệt của bạn không hỗ trợ hiển thị biểu đồ canvas.
+              </canvas>
+            </div>
+            <p class="small muted" id="chart-note" style="margin:var(--space-3) 0 0">
+              Biểu đồ tự động cập nhật khi thay đổi bộ lọc bài học.
+            </p>
+          </section>
+
+          <section class="card" aria-labelledby="detail-heading">
+            <div class="row" style="justify-content:space-between; align-items:baseline; margin-bottom:var(--space-4)">
+              <h2 id="detail-heading" style="margin:0">Chi tiết bài nộp</h2>
+              <span class="tag tag-blue" id="list-count">0 bản ghi</span>
+            </div>
+            <div id="submission-table-wrapper" class="submission-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 13. QUẢN LÝ NGƯỜI DÙNG (users.html) ==================== -->
+    <div class="spa-view" id="view-users" data-view="users" data-page="users.html" data-roles="admin"
+         data-title="NQP English — Quản trị Thành viên & Phân quyền" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">SYSTEM ADMINISTRATION · QUẢN TRỊ THÀNH VIÊN</span>
+          <h1>Quản lý Thành viên &amp; Phân quyền</h1>
+          <p class="lead">Quản trị danh sách tài khoản học viên và đội ngũ giảng dạy, theo dõi trình độ CEFR hiện tại và phân quyền truy cập bảo mật.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="usrStatTotal">0</b><span>TỔNG TÀI KHOẢN</span></div>
+            <div class="stat-box"><b id="usrStatActive">0</b><span>ĐANG HOẠT ĐỘNG</span></div>
+            <div class="stat-box"><b id="usrStatLocked">0</b><span>ĐANG BỊ KHÓA</span></div>
+            <div class="stat-box"><b id="usrStatStaff">0</b><span>GIẢNG VIÊN &amp; ADMIN</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <div class="table-toolbar">
+            <input class="input table-search" id="userSearch" type="search" placeholder="🔍 Tìm theo họ tên, email hoặc mã…">
+            <select class="select filter-select" id="roleFilter" aria-label="Lọc theo vai trò">
+              <option value="">Tất cả vai trò</option>
+              <option value="student">Sinh viên</option>
+              <option value="teacher">Giảng viên</option>
+              <option value="admin">Admin</option>
+            </select>
+            <select class="select filter-select" id="statusFilter" aria-label="Lọc theo trạng thái">
+              <option value="">Tất cả trạng thái</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="locked">Đã khóa</option>
+            </select>
+            <span class="tag tag-blue" id="userCount">0 tài khoản</span>
+            <div class="row" style="margin-left:auto;gap:var(--space-2)">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnResetUsers">↻ Đặt lại danh sách</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddUser">+ Thêm tài khoản</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><button type="button" class="sort-btn" data-sort="name">Người dùng <span class="sort-arrow">▲</span></button></th>
+                  <th>Trình độ &amp; Tiến độ</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="userTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal thêm / sửa tài khoản -->
+      <div class="modal-backdrop" id="userModal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+          <div class="modal-head">
+            <h2 id="userModalTitle">Thêm tài khoản mới</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnCloseModal">✕ Đóng</button>
+          </div>
+          <form id="userForm" novalidate>
+            <input type="hidden" id="u-id">
+            <div class="field" id="f-name">
+              <label class="label" for="u-name">Họ và tên <span class="req">*</span></label>
+              <input class="input" id="u-name" type="text" placeholder="VD: Nguyễn Văn An" required>
+              <span class="error-text">Vui lòng nhập họ tên (tối thiểu 2 ký tự).</span>
+            </div>
+            <div class="field" id="f-email">
+              <label class="label" for="u-email">Email <span class="req">*</span></label>
+              <input class="input" id="u-email" type="email" placeholder="VD: an.sv@e.tlu.edu.vn" required>
+              <span class="error-text" id="emailErrText">Email không hợp lệ hoặc đã tồn tại.</span>
+            </div>
+            <div class="grid grid-2">
+              <div class="field">
+                <label class="label" for="u-role">Vai trò</label>
+                <select class="select" id="u-role">
+                  <option value="student">Sinh viên</option>
+                  <option value="teacher">Giảng viên</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label" for="u-level">Trình độ CEFR</label>
+                <select class="select" id="u-level">
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="B1" selected>B1</option>
+                  <option value="B2">B2</option>
+                  <option value="C1">C1</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="justify-content:flex-end;margin-top:var(--space-2)">
+              <button type="button" class="btn btn-ghost" id="btnCancelModal">Hủy</button>
+              <button type="submit" class="btn btn-primary" id="btnSaveUser">Lưu tài khoản</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 14. SHADOWING — NGHE & NHẠI GIỌNG (shadowing.html) ==================== -->
+    <div class="spa-view" id="view-shadowing" data-view="shadowing" data-page="shadowing.html" data-roles="guest,student,teacher,admin"
+         data-title="NQP English — Shadowing AI Speaking Studio" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">SPEAKING &amp; PRONUNCIATION · SHADOWING STUDIO</span>
+          <h1>Shadowing — Nghe &amp; Nhại giọng chuẩn bản xứ</h1>
+          <p class="lead">Nghe câu mẫu với hiệu ứng tô sáng karaoke theo từng từ, thu âm nhại lại đúng nhịp để nghe đối chiếu và chấm điểm độ chính xác phát âm tức thì.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="shdStatDone">0</b><span>CÂU ĐÃ ĐẠT (≥80%)</span></div>
+            <div class="stat-box"><b id="shdStatAvg">—</b><span>ĐỘ CHÍNH XÁC TB</span></div>
+            <div class="stat-box"><b id="shdStatBest">—</b><span>ĐIỂM CAO NHẤT</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <!-- Thanh tùy chọn chủ đề, tốc độ, giọng đọc & chế độ -->
+          <div class="card shd-toolbar">
+            <div class="shd-toolbar-grid">
+              <div class="field" style="margin:0">
+                <label class="label" for="shdLessonSelect">Chủ đề luyện nói</label>
+                <select class="select" id="shdLessonSelect"></select>
+              </div>
+              <div class="field" style="margin:0">
+                <label class="label" for="shdRateSelect">Tốc độ giọng mẫu</label>
+                <select class="select" id="shdRateSelect">
+                  <option value="0.65">🐢 0.65× — Rất chậm (tập bắt âm)</option>
+                  <option value="0.82">🚶 0.82× — Chậm vừa</option>
+                  <option value="1" selected>🗣️ 1.0× — Tự nhiên</option>
+                  <option value="1.15">🏃 1.15× — Nhanh phản xạ</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0">
+                <label class="label" for="shdVoiceSelect">Giọng đọc tiếng Anh</label>
+                <select class="select" id="shdVoiceSelect">
+                  <option value="">Giọng tiếng Anh mặc định (en-US)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row shd-toggles">
+              <label class="check"><input type="checkbox" id="shdBlindMode"> 🙈 Blind Shadowing (ẩn chữ khi nghe mẫu)</label>
+              <label class="check"><input type="checkbox" id="shdLoopMode"> 🔁 Tự động lặp lại câu mẫu</label>
+              <span class="hint" style="margin-left:auto">💡 Mẹo: Bấm trực tiếp vào từng từ tiếng Anh bên dưới để nghe phát âm lẻ từ đó.</span>
+            </div>
+          </div>
+
+          <!-- Sân khấu luyện Shadowing -->
+          <div class="card shd-stage">
+            <div class="progress-label">
+              <span id="shdStepLabel">Câu 1 / 5</span>
+              <span class="tag tag-mint" id="shdLevelTag">B1 · Học thuật</span>
+            </div>
+            <div class="progress" style="margin-bottom:var(--space-5)">
+              <div class="progress-fill" id="shdProgressBar"></div>
+            </div>
+
+            <div class="shd-sentence-box" id="shdSentenceBox">
+              <div class="shd-blind-mask" id="shdBlindMask" hidden>
+                <span>🙈 Đang bật chế độ <strong>Blind Shadowing</strong> — tập trung lắng nghe ngữ điệu và nhại lại không nhìn kịch bản!</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="shdBtnPeek">👁 Xem nhanh câu</button>
+              </div>
+              <div class="shd-words-wrap" id="shdWordsWrap" aria-live="polite"></div>
+              <div class="shd-phonetic" id="shdPhonetic"></div>
+              <div class="shd-translation" id="shdTranslation"></div>
+            </div>
+
+            <!-- Bộ nút điều khiển chính -->
+            <div class="shd-controls">
+              <button type="button" class="btn btn-ghost" id="shdBtnPrev">← Câu trước</button>
+              <button type="button" class="btn btn-primary" id="shdBtnListen">🔊 Nghe câu mẫu</button>
+              <button type="button" class="btn btn-mint" id="shdBtnShadowCombo" title="Phát câu mẫu đồng thời mở mic để bạn nhại đuổi theo đúng nhịp bản xứ">🎧 Shadow đuổi theo mẫu</button>
+              <button type="button" class="btn btn-danger" id="shdBtnRecord">🎙️ Thu âm &amp; Chấm điểm</button>
+              <button type="button" class="btn btn-ghost" id="shdBtnNext">Câu tiếp →</button>
+            </div>
+
+            <!-- Hiệu ứng sóng âm khi đang thu âm / nhận diện giọng nói -->
+            <div class="shd-rec-banner" id="shdVisualizer" hidden>
+              <div class="shd-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <strong id="shdRecStatusText">Đang lắng nghe bạn đọc... Hãy nói to và rõ câu tiếng Anh trên!</strong>
+              <button type="button" class="btn btn-outline btn-sm" id="shdBtnStopRec">⏹ Dừng thu</button>
+            </div>
+
+            <!-- Khung nghe lại giọng người học & nghe đối chiếu -->
+            <div class="shd-playback-bar" id="shdUserAudioWrap" hidden>
+              <div class="shd-playback-label">🎧 <strong>Bản thu giọng của bạn:</strong></div>
+              <audio id="shdUserAudio" controls></audio>
+              <button type="button" class="btn btn-outline btn-sm" id="shdBtnCompare">🔀 Nghe đối chiếu (Mẫu → Bạn)</button>
+            </div>
+
+            <!-- Kết quả chấm điểm từng từ -->
+            <div class="shd-feedback" id="shdFeedbackBox" hidden>
+              <div class="shd-feedback-head">
+                <div>
+                  <span class="eyebrow" style="margin-bottom:2px">KẾT QUẢ ĐỐI CHIẾU PHÁT ÂM</span>
+                  <h3 id="shdScoreRank" style="margin:0">—</h3>
+                </div>
+                <div class="shd-score-circle" id="shdScoreVal">0%</div>
+              </div>
+              <p class="small" style="margin:var(--space-2) 0">
+                <strong>Hệ thống nghe được:</strong> <span id="shdRecognizedText" class="muted">—</span>
+              </p>
+              <div class="shd-legend">
+                <span class="tag tag-mint">Xanh: Phát âm chuẩn</span>
+                <span class="tag tag-yellow">Vàng: Gần đúng</span>
+                <span class="tag tag-coral">Đỏ: Thiếu / Cần sửa (bấm vào từ để nghe lại)</span>
+              </div>
+              <div id="shdMissHints" style="margin-top:var(--space-3)"></div>
+            </div>
+
+            <!-- Dự phòng cho trình duyệt không hỗ trợ Web Speech Recognition hoặc không có Micro -->
+            <details class="shd-fallback" id="shdFallbackDetails">
+              <summary>⌨️ Không có Micro hoặc trình duyệt không nhận giọng? Chấm thử bằng văn bản / Tự đánh giá</summary>
+              <div class="shd-fallback-body">
+                <p class="small muted" style="margin-bottom:var(--space-2)">Nếu thiết bị chưa gắn Micro hoặc mở trên trình duyệt không hỗ trợ Web Speech API, bạn vẫn có thể nhại to theo mẫu rồi nhập lại câu vừa đọc hoặc bấm tự đánh giá hoàn thành:</p>
+                <div class="row">
+                  <input type="text" class="input" id="shdManualInput" placeholder="Nhập câu bạn vừa đọc để kiểm tra khớp từ..." style="flex:1;min-width:220px">
+                  <button type="button" class="btn btn-outline btn-sm" id="shdBtnCheckManual">Chấm đối chiếu</button>
+                  <button type="button" class="btn btn-mint btn-sm" id="shdBtnSelfPass">✓ Đánh dấu đã nhại trôi chảy</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Danh sách toàn bộ câu trong chủ đề hiện tại -->
+          <div class="card" style="margin-top:var(--space-5)">
+            <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+              <h2 style="font-size:var(--text-lg);margin:0">Danh sách câu trong bài</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="shdBtnResetProgress">↻ Xóa điểm luyện tập</button>
+            </div>
+            <div class="shd-sentence-list" id="shdSentenceList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 15. DICTATION — NGHE CHÉP CHÍNH TẢ (dictation.html) ==================== -->
+    <div class="spa-view" id="view-dictation" data-view="dictation" data-page="dictation.html" data-roles="guest,student,teacher,admin"
+         data-title="NQP English — Dictation & Cloze Listening Lab" hidden>
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">LISTENING &amp; SPELLING · DICTATION LAB</span>
+          <h1>Dictation — Luyện nghe chép chính tả</h1>
+          <p class="lead">Rèn đôi tai bắt trọn từng từ nối âm và giới từ tiếng Anh qua 2 chế độ: Chép chính tả từng câu (có gợi ý từ thông minh) và Điền từ khuyết (Cloze Test), tự động đồng bộ bài nghe mới từ Giảng viên.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="dicStatSolved">0</b><span>CÂU CHÉP ĐÚNG</span></div>
+            <div class="stat-box"><b id="dicStatAcc">—</b><span>ĐỘ CHÍNH XÁC</span></div>
+            <div class="stat-box"><b id="dicStatStreak">0 🔥</b><span>CHUỖI ĐÚNG LIÊN TIẾP</span></div>
+            <div class="stat-box"><b id="dicStatDoneSets">0</b><span>BÀI HOÀN THÀNH</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="container">
+          <!-- Thanh chọn bài nghe, tốc độ & chuyển chế độ -->
+          <div class="card dic-toolbar">
+            <div class="dic-toolbar-grid">
+              <div class="field" style="margin:0">
+                <label class="label" for="dicLessonSelect">Chọn bài nghe chính tả</label>
+                <select class="select" id="dicLessonSelect"></select>
+              </div>
+              <div class="field" style="margin:0">
+                <label class="label" for="dicRateSelect">Tốc độ đọc</label>
+                <select class="select" id="dicRateSelect">
+                  <option value="0.7">🐢 0.7× — Chậm, tách rõ từ</option>
+                  <option value="0.88" selected>🚶 0.88× — Vừa phải (khuyên dùng)</option>
+                  <option value="1">🗣️ 1.0× — Tốc độ bản xứ</option>
+                  <option value="1.15">🏃 1.15× — Nhanh luyện phản xạ</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tabs" id="dicModeTabs" role="tablist" style="margin:var(--space-4) 0 0">
+              <button type="button" class="tab active" data-dic-mode="sentence" role="tab" aria-selected="true">✍️ Chế độ 1: Chép từng câu</button>
+              <button type="button" class="tab" data-dic-mode="cloze" role="tab" aria-selected="false">🧩 Chế độ 2: Điền từ khuyết (Cloze)</button>
+            </div>
+          </div>
+
+          <!-- ===== PANEL 1: CHÉP CHÍNH TẢ TỪNG CÂU ===== -->
+          <div class="tab-panel active" id="dicPanelSentence" role="tabpanel">
+            <div class="card dic-stage">
+              <div class="progress-label">
+                <span id="dicStepLabel">Câu 1 / 5</span>
+                <span class="tag tag-blue" id="dicTopicTag">A2 · Giao tiếp</span>
+              </div>
+              <div class="progress" style="margin-bottom:var(--space-5)">
+                <div class="progress-fill" id="dicProgressBar"></div>
+              </div>
+
+              <!-- Trình phát câu -->
+              <div class="dic-audio-bar">
+                <button type="button" class="play-btn dic-play-btn" id="dicBtnPlay" aria-label="Phát câu hiện tại">▶</button>
+                <div class="dic-audio-meta">
+                  <strong id="dicAudioStatus">Bấm ▶ hoặc nhấn Ctrl + Space để nghe câu hiện tại</strong>
+                  <span class="small muted">Nghe kỹ từng từ và gõ lại vào ô bên dưới — không phân biệt hoa/thường khi chấm.</span>
+                </div>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost btn-sm" id="dicBtnSlow">🐢 Nghe chậm 0.65×</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="dicBtnStop">⏹ Dừng</button>
+                </div>
+              </div>
+              <audio id="dicCustomAudio" controls hidden style="width:100%;margin-bottom:var(--space-4)"></audio>
+
+              <!-- Dải ô từ gợi ý trực quan -->
+              <div class="dic-slots-label">Khung từ của câu (<span id="dicWordCountHint">0 từ</span> — từ gõ đúng sẽ hiện xanh):</div>
+              <div class="dic-word-slots" id="dicWordSlots" aria-live="polite"></div>
+
+              <!-- Ô gõ câu chính tả -->
+              <form id="dicForm" novalidate>
+                <label class="sr-only" for="dicInput">Nhập câu tiếng Anh bạn nghe được</label>
+                <textarea class="textarea dic-input" id="dicInput" rows="2" placeholder="Gõ câu tiếng Anh bạn nghe được tại đây… (Nhấn Enter để kiểm tra · Ctrl + Space để nghe lại)" autocomplete="off" spellcheck="false"></textarea>
+
+                <div class="row dic-actions">
+                  <button type="submit" class="btn btn-primary" id="dicBtnCheck">✅ Kiểm tra (Enter)</button>
+                  <button type="button" class="btn btn-mint" id="dicBtnNext" hidden>Câu tiếp theo (Enter) →</button>
+                  <button type="button" class="btn btn-ghost" id="dicBtnHint">💡 Gợi ý từ tiếp</button>
+                  <button type="button" class="btn btn-outline" id="dicBtnReveal">👁 Hiện đáp án</button>
+                  <div class="row" style="margin-left:auto">
+                    <button type="button" class="btn btn-ghost btn-sm" id="dicBtnPrevSent">← Câu trước</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="dicBtnSkipSent">Câu sau →</button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Phản hồi chấm từng từ & bản dịch -->
+              <div class="dic-feedback" id="dicFeedback" hidden aria-live="polite"></div>
+            </div>
+
+            <!-- Danh sách câu trong bài -->
+            <div class="card" style="margin-top:var(--space-5)">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-3)">
+                <h2 style="font-size:var(--text-lg);margin:0">Tiến độ các câu trong bài</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="dicBtnResetProgress">↻ Làm lại từ đầu</button>
+              </div>
+              <div class="dic-history-list" id="dicSentenceList"></div>
+            </div>
+          </div>
+
+          <!-- ===== PANEL 2: ĐIỀN TỪ KHUYẾT (CLOZE DICTATION) ===== -->
+          <div class="tab-panel" id="dicPanelCloze" role="tabpanel">
+            <div class="card">
+              <div class="row" style="justify-content:space-between;margin-bottom:var(--space-4)">
+                <div class="row">
+                  <button type="button" class="btn btn-primary btn-sm" id="dicBtnClozePlay">🔊 Nghe toàn bộ đoạn văn</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="dicBtnClozeStop">⏹ Dừng</button>
+                </div>
+                <div class="row">
+                  <label class="small muted" for="dicClozeDifficulty">Mức độ khuyết từ:</label>
+                  <select class="select" id="dicClozeDifficulty" style="width:auto;min-height:36px;padding:4px 32px 4px 12px">
+                    <option value="0.28">Dễ (~25% từ khóa)</option>
+                    <option value="0.45" selected>Vừa (~45% từ khóa)</option>
+                    <option value="0.65">Khó (~65% từ khóa)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="dic-cloze-passage" id="dicClozePassage"></div>
+
+              <div class="row" style="margin-top:var(--space-5)">
+                <button type="button" class="btn btn-primary" id="dicBtnClozeCheck">✅ Chấm điểm đoạn văn</button>
+                <button type="button" class="btn btn-ghost" id="dicBtnClozeReveal">👁 Điền hộ đáp án</button>
+                <button type="button" class="btn btn-outline" id="dicBtnClozeReset">↻ Đổi vị trí ô trống</button>
+              </div>
+
+              <div class="dic-feedback" id="dicClozeResult" hidden style="margin-top:var(--space-4)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== FOOTER CHUYÊN NGHIỆP & TOAST DÙNG CHUNG ==================== -->
+  <footer class="site-footer pro-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark"><img src="assets/avatar.png" onerror="this.onerror=null;this.src='cse122-linguaflow-team07-dev/cse122-linguaflow-team07-dev/assets/avatar.png'" alt="NQP English"></span>
+            NQP English
+          </a>
+          <p>Nền tảng rèn luyện tiếng Anh học thuật &amp; giao tiếp thực chiến chuẩn khung tham chiếu châu Âu CEFR A1 – C1.</p>
+          <div class="pro-footer-badges">
+            <span class="tag tag-mint">CEFR A1 – C1</span>
+            <span class="tag tag-outline">IELTS &amp; TOEIC Ready</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Kỹ năng cốt lõi</h4>
+          <ul class="footer-links">
+            <li><a href="flashcard.html">Flashcard Từ vựng IPA</a></li>
+            <li><a href="listening.html">Luyện nghe Đa ngữ cảnh</a></li>
+            <li><a href="shadowing.html">Shadowing Phát âm AI</a></li>
+            <li><a href="dictation.html">Chép chính tả Dictation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Lộ trình &amp; Đánh giá</h4>
+          <ul class="footer-links">
+            <li><a href="lessons.html">Thư viện Chuyên đề A1–C1</a></li>
+            <li><a href="quiz.html">Kiểm tra Ngữ pháp &amp; Từ vựng</a></li>
+            <li><a href="submit.html">Nộp bài Viết &amp; Nói</a></li>
+            <li><a href="dashboard.html">Báo cáo Kết quả Học tập</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Giảng dạy &amp; Học liệu</h4>
+          <ul class="footer-links">
+            <li><a href="vocab-admin.html">Ngân hàng Từ vựng</a></li>
+            <li><a href="listening-admin.html">Studio Biên soạn Bài nghe</a></li>
+            <li><a href="quiz-admin.html">Thiết kế Đề kiểm tra</a></li>
+            <li><a href="grading.html">Chấm điểm &amp; Nhận xét</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 NQP English Academy. All rights reserved.</span>
+        <div class="pro-footer-legal">
+          <a href="lessons.html">Chương trình đào tạo</a>
+          <span>·</span>
+          <a href="flashcard.html">Kho từ vựng 384+</a>
+          <span>·</span>
+          <a href="shadowing.html">AI Speaking Lab</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="jstienganh.js"></script>
+</body>
+</html>
