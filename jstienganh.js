@@ -1467,15 +1467,19 @@
     const dd = hostEl ? hostEl.querySelector('.nav-dropdown') : null;
     if (!dd) return;
     const vw = global.innerWidth || document.documentElement.clientWidth || 1280;
+    const vh = global.innerHeight || document.documentElement.clientHeight || 720;
+    const navEl = document.querySelector('.navbar');
+    const navBottom = navEl ? Math.round(navEl.getBoundingClientRect().bottom) : 72;
+    const availH = Math.max(180, vh - navBottom - 20);
     if (vw <= 1024 && vw > 768) {
-      /* Tablet: căn ngay sát bên dưới thanh navbar 2 tầng */
-      const navEl = document.querySelector('.navbar');
-      const navBottom = navEl ? Math.round(navEl.getBoundingClientRect().bottom) : 108;
+      /* Tablet & điện thoại xoay ngang: căn sát dưới navbar và giới hạn chiều cao theo viewport để cuộn dọc mượt */
       dd.style.top = (navBottom + 8) + 'px';
+      dd.style.maxHeight = availH + 'px';
       dd.style.removeProperty('--dd-shift-x');
       return;
     }
     dd.style.removeProperty('top');
+    dd.style.maxHeight = Math.min(540, availH) + 'px';
     dd.style.setProperty('--dd-shift-x', '0px');
     const rect = dd.getBoundingClientRect();
     const pad = 14;

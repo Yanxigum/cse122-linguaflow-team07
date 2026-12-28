@@ -718,15 +718,27 @@ textarea:focus-visible,
   top: 0;
   z-index: 70;
   width: 100%;
+  background: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+  transition: border-color var(--med) var(--ease), box-shadow var(--med) var(--ease);
+}
+.site-header::before,
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: color-mix(in srgb, var(--surface) 84%, transparent);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
-  transition: background-color var(--med) var(--ease), border-color var(--med) var(--ease), box-shadow var(--med) var(--ease);
+  transition: background-color var(--med) var(--ease);
 }
 .navbar.is-scrolled {
-  background: color-mix(in srgb, var(--surface) 93%, transparent);
   box-shadow: 0 6px 24px -8px rgba(6, 55, 49, 0.12);
+}
+.navbar.is-scrolled::before {
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
 }
 [data-theme="dark"] .navbar.is-scrolled {
   box-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.52);
@@ -814,6 +826,7 @@ textarea:focus-visible,
   position: relative;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .nav-links > li > a,
@@ -905,6 +918,8 @@ textarea:focus-visible,
   max-width: calc(100vw - 28px);
   max-height: min(72dvh, 540px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   overscroll-behavior: contain;
   padding: 8px;
   background: var(--surface);
@@ -1301,35 +1316,46 @@ textarea:focus-visible,
   .nav-profile-meta { display: none; }
   .nav-profile-btn { padding: 4px 8px 4px 4px; gap: 5px; }
 
-  /* Dải menu cấp 1 tinh gọn trên Tablet (dễ chạm bằng ngón tay) */
+  /* Dải menu cấp 1 tinh gọn trên Tablet & điện thoại xoay ngang (kéo trượt ngang mượt) */
   .nav-links {
     order: 3;
     flex: 1 1 100%;
     width: 100%;
-    justify-content: center;
+    justify-content: flex-start;
     flex-wrap: nowrap;
     gap: 6px;
-    padding: 7px 2px 2px;
+    padding: 7px 12px 4px;
     border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 12px;
     scrollbar-width: none;
   }
   .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links > li:first-child { margin-left: auto; }
+  .nav-links > li:last-child { margin-right: auto; }
   .nav-links > li > a,
   .nav-group-trigger {
     min-height: 38px;
     padding: 6px 13px;
     font-size: 0.84rem;
+    white-space: nowrap;
   }
-  /* Dropdown trên Tablet hiển thị dạng floating sheet căn giữa màn hình, không bị cắt bởi overflow */
+  /* Dropdown trên Tablet / Mobile ngang hiển thị dạng floating sheet căn giữa màn hình, cuộn dọc mượt */
   .nav-dropdown,
   .nav-dropdown.is-mega {
     position: fixed;
     top: 112px;
     left: 50%;
     right: auto;
-    width: min(620px, calc(100vw - 28px));
+    width: min(620px, calc(100vw - 24px));
     max-height: calc(100dvh - 130px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     transform: translate(-50%, 6px);
   }
@@ -1507,7 +1533,10 @@ body.is-guest-nav .nav-drawer-btn {
 
 .mnd-body {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   overscroll-behavior: contain;
   padding: 10px 12px 18px;
   display: flex;
