@@ -828,7 +828,7 @@
       code: 'student',
       label: 'Sinh viên',
       badgeClass: 'tag-mint',
-      home: 'flashcard.html'
+      home: 'lessons.html'
     },
     teacher: {
       code: 'teacher',
@@ -872,7 +872,7 @@
   };
 
   const PAGE_PERMISSIONS = {
-    'index.html':          ['guest', 'student', 'teacher', 'admin'],
+    'index.html':          ['guest', 'teacher', 'admin'],
     'lessons.html':        ['student', 'teacher', 'admin'],
     'flashcard.html':      ['student', 'teacher', 'admin'],
     'shadowing.html':      ['student', 'teacher', 'admin'],
@@ -889,7 +889,7 @@
     'vocab-lookup.html':   ['student', 'teacher', 'admin'],
     'ipa-chart.html':      ['student', 'teacher', 'admin'],
     'listening.html':      ['student', 'admin'],
-    'quiz.html':           ['student', 'admin'],
+    'quiz.html':           ['student', 'teacher', 'admin'],
     'submit.html':         ['student', 'admin'],
     'dashboard.html':      ['teacher', 'admin'],
     'vocab-admin.html':    ['teacher', 'admin'],
@@ -1226,7 +1226,6 @@
   const ROLE_MENUS = {
     guest: [],
     student: [
-      { label: 'Trang chủ',  href: 'index.html',     icon: '🏠' },
       { label: 'Lộ trình',   href: 'lessons.html',   icon: '📘' },
       { label: 'Flashcard',  href: 'flashcard.html', icon: '🗂️' },
       { label: 'Luyện nghe', href: 'listening.html', icon: '🎧' },
@@ -1262,7 +1261,6 @@
   const ROLE_NAV_GROUPS = {
     guest: [],
     student: [
-      { label: 'Trang chủ', href: 'index.html' },
       { label: 'Lộ trình',  href: 'lessons.html' },
       { label: 'Flashcard', href: 'flashcard.html' },
       {
@@ -1274,6 +1272,7 @@
           { label: 'Luyện nghe thực tế',       href: 'listening.html',    icon: '🎧', desc: '18+ bài nghe A1–C2: hội thoại, podcast AI, TED Talk & IELTS' },
           { label: 'Shadowing AI Studio',      href: 'shadowing.html',    icon: '🎙️', desc: 'Thu âm nhại giọng & chấm phát âm AI' },
           { label: 'Dictation & Cloze',        href: 'dictation.html',    icon: '✍️', desc: 'Chép chính tả từng câu bắt trọn nối âm' },
+          { label: 'Quiz Ngữ pháp & Từ vựng CBT', href: 'quiz.html',      icon: '⏱️', desc: '45+ câu tiếng Anh chuẩn CBT · Đếm giờ, Review & CEFR' },
           { label: 'Smart PDF / Paper Reader', href: 'smart-reader.html',  icon: '📖', desc: 'Tải PDF/bài báo, tra từ đúng ngành & tóm tắt' },
           { label: 'Podcast Từ vựng Rảnh tay', href: 'vocab-podcast.html', icon: '🎧', desc: 'Nghe ôn từ SRS rảnh tay Anh–Anh & hẹn giờ tắt' },
           { label: 'Chế độ "Học nhẹ đầu"',     href: 'chill-mode.html',    icon: '🌿', desc: 'Ghép từ Zen & điền khuyết nhạc/clip không áp lực' }
@@ -1321,6 +1320,7 @@
         label: 'Phòng luyện & Thi',
         children: [
           { label: 'Phòng thi thử CBT',        href: 'mock-exam.html',      icon: '🏛️', desc: 'Trải nghiệm đề thi áp lực thời gian IELTS/TOEIC' },
+          { label: 'Quiz Ngữ pháp & Từ vựng CBT', href: 'quiz.html',        icon: '⏱️', desc: '45+ câu tiếng Anh chuẩn CBT & đề trắc nghiệm lớp' },
           { label: 'Thi Nói IELTS 3 Parts',    href: 'ielts-speaking.html', icon: '🗣️', desc: 'Giám khảo Anh–Anh, Part 1–2–3 & mẫu Band 8.0' },
           { label: 'Live Quiz Showdown Lớp',   href: 'live-quiz.html',      icon: '🏆', desc: 'Tổ chức thi đấu lớp bằng mã PIN từ kho Quiz GV' },
           { label: 'Podcast Từ vựng Rảnh tay', href: 'vocab-podcast.html',  icon: '🎧', desc: 'Playlist Audio SRS tự phát rảnh tay' },
@@ -1359,6 +1359,7 @@
         label: 'Phòng luyện & Thi',
         children: [
           { label: 'Phòng thi thử CBT',        href: 'mock-exam.html',      icon: '🏛️', desc: 'Đề thi thử IELTS/TOEIC áp lực thời gian' },
+          { label: 'Quiz Ngữ pháp & Từ vựng CBT', href: 'quiz.html',        icon: '⏱️', desc: '45+ câu tiếng Anh chuẩn CBT & đề trắc nghiệm lớp' },
           { label: 'Thi Nói IELTS 3 Parts',    href: 'ielts-speaking.html', icon: '🗣️', desc: 'Giám khảo Anh–Anh & đối chiếu Band 8.0' },
           { label: 'Live Quiz Showdown Lớp',   href: 'live-quiz.html',      icon: '🏆', desc: 'Mở phòng thi lớp mã PIN 6 số kiểu Kahoot' },
           { label: 'Podcast Từ vựng Rảnh tay', href: 'vocab-podcast.html',  icon: '🎧', desc: 'Playlist Audio SRS rảnh tay Anh–Anh' },
@@ -1718,10 +1719,11 @@
     });
   }
 
-  function updateBrandLink() {
-    /* Logo thương hiệu luôn đưa người dùng về Trang chủ chính như các nền tảng SaaS thực tế */
-    const brand = document.querySelector('.navbar .brand');
-    if (brand) brand.setAttribute('href', 'index.html');
+  function updateBrandLink(role) {
+    const href = role === 'student' ? 'lessons.html' : 'index.html';
+    document.querySelectorAll('.brand').forEach(brand => {
+      brand.setAttribute('href', href);
+    });
   }
 
   let adminPassCallbacks = { onSuccess: null, onCancel: null };
@@ -2352,10 +2354,10 @@
         { label: 'Đăng nhập', action: 'login', icon: '🔐' }
       ],
       student: [
-        { label: 'Trang chủ', href: 'index.html',     icon: '🏠' },
         { label: 'Lộ trình',  href: 'lessons.html',   icon: '🗺️' },
         { label: 'Flashcard', href: 'flashcard.html', icon: '🗂️' },
         { label: 'Luyện nghe',href: 'listening.html', icon: '🎧' },
+        { label: 'Kiểm tra',  href: 'quiz.html',      icon: '⏱️' },
         { label: 'Tất cả',    action: 'drawer',       icon: '☰' }
       ],
       teacher: [
@@ -2435,7 +2437,15 @@
 
     closeAllPopovers(null);
     closeMobileDrawer(false);
-    updateBrandLink();
+    if (role === 'student' && currentPage === 'index.html') {
+      if (global.FlashRouter && typeof global.FlashRouter.navigate === 'function') {
+        global.FlashRouter.navigate('lessons.html');
+      } else {
+        global.location.href = 'lessons.html';
+      }
+      return;
+    }
+    updateBrandLink(role);
     renderTopMenu(role, currentPage);
     renderAuthControls(role, user);
     const searchInput = document.getElementById('mobileNavSearch');
@@ -5439,144 +5449,477 @@
 
 
 /* ============================================================
-   MODULE 7: QUIZ ĐẾM GIỜ (từ js/quiz.js — bọc IIFE & chỉ đếm giờ khi mở màn Quiz)
+   MODULE 7: COMPUTER-BASED TIMED QUIZ (100% ENGLISH · 3 OFFICIAL PACKS + TEACHER SYNC)
    ============================================================ */
 (function (global) {
   'use strict';
 
+  const viewQuiz = document.getElementById('view-quiz');
   const quizBox = document.getElementById('quizBox');
-  if (!quizBox) return;
+  if (!viewQuiz || !quizBox) return;
 
-  const QUESTIONS = [
-    { q: 'She ___ at this university since 2023.', clue: 'since 2023', grammar: 'Hiện tại hoàn thành',
-      opts: ['studies', 'has studied', 'studied', 'is studying'], ans: 1,
-      ex: 'Since + mốc thời gian → hiện tại hoàn thành: has studied.',
-      whyWrong: 'Các thì đơn/tiếp diễn không diễn tả hành động kéo dài từ mốc 2023 đến tận hiện tại.' },
-    { q: '"Deadline" trong câu "The deadline is Friday" nghĩa là gì?', clue: 'The deadline', grammar: 'Từ vựng Đại học',
-      opts: ['Đường kẻ chết', 'Hạn chót', 'Thời khóa biểu', 'Bài kiểm tra'], ans: 1,
-      ex: 'Deadline = hạn chót phải nộp bài hoặc hoàn thành việc gì đó.',
-      whyWrong: 'Tránh dịch sát nghĩa từng từ (dead + line); trong học thuật đây là mốc thời hạn cuối.' },
-    { q: 'The report ___ by the students last week.', clue: 'by the students last week', grammar: 'Bị động Quá khứ đơn',
-      opts: ['completed', 'was completed', 'has completed', 'completes'], ans: 1,
-      ex: 'Bị động quá khứ đơn: was + V3 — báo cáo ĐƯỢC hoàn thành.',
-      whyWrong: 'Chủ ngữ "The report" là vật + có "by the students" và "last week" nên bắt buộc chia bị động quá khứ.' },
-    { q: 'Từ nào là "môn học tiên quyết"?', clue: 'môn học tiên quyết', grammar: 'Từ vựng Học thuật',
-      opts: ['assignment', 'curriculum', 'prerequisite', 'plagiarism'], ans: 2,
-      ex: 'Prerequisite = môn phải học trước khi được đăng ký môn khác.',
-      whyWrong: 'assignment = bài tập, curriculum = chương trình học, plagiarism = đạo văn.' },
-    { q: 'If I ___ harder last term, I would have passed.', clue: 'last term ... would have passed', grammar: 'Câu điều kiện loại 3',
-      opts: ['worked', 'had worked', 'have worked', 'work'], ans: 1,
-      ex: 'Câu điều kiện loại 3 (trái quá khứ): If + had + V3, would have + V3.',
-      whyWrong: 'Mệnh đề chính dùng "would have passed" (loại 3) nên mệnh đề If không thể chia quá khứ đơn hay hiện tại.' },
-    { q: '"Transcript" trong ngữ cảnh đại học nghĩa là gì?', clue: 'ngữ cảnh đại học', grammar: 'Từ đa nghĩa Học thuật',
-      opts: ['Bản ghi âm', 'Bảng điểm', 'Bài phát biểu', 'Giáo trình'], ans: 1,
-      ex: 'Transcript = bảng điểm chính thức của sinh viên.',
-      whyWrong: 'Trong kỹ năng Nghe, transcript là lời thoại; nhưng trong hồ sơ đại học nó có nghĩa là bảng điểm chính thức.' },
-    { q: 'You ___ wear a helmet in the lab. It is required.', clue: 'It is required', grammar: 'Động từ khuyết thiếu',
-      opts: ['might', 'can', 'must', 'would'], ans: 2,
-      ex: 'Must = bắt buộc theo quy định; might/can/would không diễn tả nghĩa vụ.',
-      whyWrong: 'Cụm từ khóa "It is required" (bắt buộc) chỉ đi với động từ khuyết thiếu mang tính nghĩa vụ mạnh là "must".' },
-    { q: 'The lecture was postponed ___ the heavy rain.', clue: 'the heavy rain (cụm danh từ)', grammar: 'Because vs Because of',
-      opts: ['because', 'because of', 'although', 'so that'], ans: 1,
-      ex: 'Because of + danh từ/cụm danh từ (the heavy rain); because + mệnh đề.',
-      whyWrong: 'Sau chỗ trống chỉ là cụm danh từ "the heavy rain" (không có động từ chia thì) nên không thể dùng "because" hay "although".' }
+  const BEST_KEY = 'fs-quiz-best-v2';
+  const DONE_KEY = 'fs-quiz-done-count-v1';
+
+  const BUILTIN_PACKS = [
+    {
+      id: 'core',
+      badge: 'B1–B2 · ACADEMIC CORE',
+      tagCls: 'tag-mint',
+      title: 'Academic Grammar & University Vocabulary',
+      desc: '15 essential university English questions covering tenses, passive voice, conditionals, modals, connectors, and academic terms.',
+      durationSec: 600,
+      questions: [
+        { q: 'She _________ at this university since 2023.', clue: 'since 2023', grammar: 'Present Perfect',
+          opts: ['studies', 'has studied', 'studied', 'is studying'], ans: 1,
+          ex: 'Use the present perfect ("has studied") with "since + starting point" for actions continuing to the present.',
+          whyWrong: 'Simple and continuous forms do not connect a past starting point ("since 2023") to the present.' },
+        { q: 'In the sentence "The deadline for the essay is Friday", what does "deadline" mean?', clue: 'The deadline', grammar: 'Academic Vocabulary',
+          opts: ['A broken wire', 'The final date or time by which work must be submitted', 'A weekly timetable', 'A written examination'], ans: 1,
+          ex: '"Deadline" refers to the strict cut-off time for submitting an assignment or completing a task.',
+          whyWrong: 'Avoid translating "dead + line" literally; in academic and workplace English it means the due date.' },
+        { q: 'The laboratory report _________ by the research team last week.', clue: 'by the research team last week', grammar: 'Past Simple Passive',
+          opts: ['completed', 'was completed', 'has completed', 'completes'], ans: 1,
+          ex: 'Use past simple passive ("was + past participle") when the subject receives the action at a finished past time.',
+          whyWrong: 'Because "the report" cannot complete itself and "last week" marks finished past time, active and present perfect forms are incorrect.' },
+        { q: 'Which word refers to a course that must be passed BEFORE enrolling in an advanced subject?', clue: 'BEFORE enrolling', grammar: 'Academic Vocabulary',
+          opts: ['assignment', 'curriculum', 'prerequisite', 'plagiarism'], ans: 2,
+          ex: 'A "prerequisite" is a required foundational course taken prior to an advanced module.',
+          whyWrong: 'assignment = homework task; curriculum = full programme of study; plagiarism = copying others’ work.' },
+        { q: 'If I _________ more thoroughly last term, I would have passed the exam easily.', clue: 'last term ... would have passed', grammar: 'Third Conditional',
+          opts: ['revised', 'had revised', 'have revised', 'revise'], ans: 1,
+          ex: 'Third conditional (unreal past): "If + past perfect (had + V3), would have + V3".',
+          whyWrong: 'The main clause "would have passed" signals an unreal past situation, which requires "had revised".' },
+        { q: 'In university administration, what is an "official transcript"?', clue: 'official transcript', grammar: 'Academic Vocabulary',
+          opts: ['An audio recording of a lecture', 'An official record of a student’s courses and grades', 'A graduation speech', 'A printed textbook'], ans: 1,
+          ex: 'In higher education, a "transcript" is the formal academic record listing grades and credits.',
+          whyWrong: 'In listening exercises, "transcript" means written dialogue, but in university admissions it means grade record.' },
+        { q: 'All students _________ wear protective goggles inside the chemistry lab. It is mandatory.', clue: 'It is mandatory', grammar: 'Modal Verbs of Obligation',
+          opts: ['might', 'could', 'must', 'would'], ans: 2,
+          ex: '"Must" expresses strict obligation or institutional safety rules ("mandatory").',
+          whyWrong: '"might", "could", and "would" express possibility or politeness rather than mandatory duty.' },
+        { q: 'The outdoor keynote lecture was postponed _________ the sudden thunderstorm.', clue: 'the sudden thunderstorm', grammar: 'Prepositions of Cause',
+          opts: ['because', 'because of', 'although', 'so that'], ans: 1,
+          ex: '"Because of" is followed by a noun phrase ("the sudden thunderstorm"); "because" requires a full clause.',
+          whyWrong: 'There is no finite verb after the blank, so conjunctions like "because" or "although" are ungrammatical.' },
+        { q: 'Not only _________ the software bug, but she also documented the fix for her teammates.', clue: 'Not only', grammar: 'Negative Inversion',
+          opts: ['she resolved', 'did she resolve', 'resolved she', 'she did resolve'], ans: 1,
+          ex: 'Starting a sentence with "Not only" triggers subject–auxiliary inversion: "Not only did she resolve…".',
+          whyWrong: 'Standard subject-verb word order ("she resolved") violates inversion rules after an initial negative adverbial.' },
+        { q: 'Dr. Patel, _________ research focuses on renewable grids, will chair tomorrow’s symposium.', clue: 'research focuses on', grammar: 'Relative Pronouns',
+          opts: ['who', 'whom', 'whose', 'which'], ans: 2,
+          ex: 'Use the possessive relative pronoun "whose" before a noun ("whose research").',
+          whyWrong: '"who/whom/which" cannot express possession directly before the noun "research".' },
+        { q: 'By the time the conference opens next month, the committee _________ over 200 papers.', clue: 'By the time ... next month', grammar: 'Future Perfect',
+          opts: ['reviews', 'reviewed', 'will have reviewed', 'is reviewing'], ans: 2,
+          ex: '"By the time + present simple (future)" pairs with the future perfect ("will have + V3").',
+          whyWrong: 'The action will be completed BEFORE a future milestone, so simple tenses do not fit.' },
+        { q: '_________ having a limited budget, the student robotics club built an award-winning prototype.', clue: 'having a limited budget', grammar: 'Concession (Despite vs Although)',
+          opts: ['Although', 'Despite', 'Even though', 'However'], ans: 1,
+          ex: '"Despite" takes a noun or gerund ("despite having…"); "although/even though" require a full subject + verb clause.',
+          whyWrong: '"having a limited budget" is a gerund phrase, not a finite clause.' },
+        { q: 'Copying passages from an online article without citation is considered serious _________.', clue: 'without citation', grammar: 'Academic Integrity',
+          opts: ['scholarship', 'plagiarism', 'orientation', 'syllabus'], ans: 1,
+          ex: '"Plagiarism" is presenting someone else’s words or ideas as your own without proper credit.',
+          whyWrong: 'scholarship = financial grant; orientation = welcome session; syllabus = course outline.' },
+        { q: 'Neither the professor nor the teaching assistants _________ notified about the room change.', clue: 'Neither ... nor the teaching assistants', grammar: 'Subject–Verb Agreement',
+          opts: ['was', 'were', 'has been', 'is'], ans: 1,
+          ex: 'With "Neither A nor B", the verb agrees with the closer subject ("the teaching assistants" → plural "were").',
+          whyWrong: 'Singular verbs ("was / has been / is") do not agree with the plural nearer subject "assistants".' },
+        { q: 'I wish I _________ spoken English earlier during my first year at university.', clue: 'earlier during my first year', grammar: 'Wish + Past Perfect',
+          opts: ['practise', 'practised', 'had practised', 'would practise'], ans: 2,
+          ex: 'Use "wish + past perfect (had + V3)" to express regret about a past situation.',
+          whyWrong: 'Past simple ("practised") expresses a present wish, whereas "earlier during my first year" refers to the past.' }
+      ]
+    },
+    {
+      id: 'toeic',
+      badge: 'B1–C1 · ETS TOEIC PART 5',
+      tagCls: 'tag-blue',
+      title: 'TOEIC Part 5 Rapid Grammar & Business Collocations',
+      desc: '15 official-style ETS incomplete sentences testing word forms, business prepositions, verb tenses, and workplace vocabulary.',
+      durationSec: 480,
+      questions: [
+        { q: 'The regional director praised the team for delivering a _________ presentation to the client.', clue: 'a ___ presentation', grammar: 'Word Forms (Adjective)',
+          opts: ['persuade', 'persuasion', 'persuasive', 'persuasively'], ans: 2,
+          ex: 'An adjective ("persuasive") is required between the article "a" and the noun "presentation".',
+          whyWrong: 'Verb ("persuade"), noun ("persuasion"), and adverb ("persuasively") cannot modify the noun directly here.' },
+        { q: 'All staff members must comply _________ the updated data-security policy effective Monday.', clue: 'comply ___', grammar: 'Business Prepositions',
+          opts: ['with', 'for', 'to', 'upon'], ans: 0,
+          ex: 'Fixed ETS collocation: "comply with" (follow a rule, policy, or regulation).',
+          whyWrong: '"comply" always pairs with "with", never "to" or "for".' },
+        { q: 'Quarterly shipping costs fell _________ after the company renegotiated its freight contract.', clue: 'fell ___', grammar: 'Word Forms (Adverb)',
+          opts: ['consider', 'considerable', 'considerably', 'consideration'], ans: 2,
+          ex: 'An adverb ("considerably") is needed to modify the verb "fell".',
+          whyWrong: 'Adjectives and nouns cannot modify how a verb occurred.' },
+        { q: 'Ms. Watanabe requested that every department head _________ their budget forecast by Thursday.', clue: 'requested that', grammar: 'Mandative Subjunctive',
+          opts: ['submits', 'submitted', 'submit', 'submitting'], ans: 2,
+          ex: 'After "request / recommend / insist + that", formal business English uses the base verb ("submit").',
+          whyWrong: 'Inflected forms ("submits / submitted") break the formal mandative subjunctive structure.' },
+        { q: 'The newly renovated training centre can _________ up to 350 conference attendees comfortably.', clue: 'up to 350 conference attendees', grammar: 'Business Vocabulary',
+          opts: ['accommodate', 'accumulate', 'accomplish', 'accompany'], ans: 0,
+          ex: '"Accommodate" means to have enough space to hold a specific number of people.',
+          whyWrong: 'accumulate = gather; accomplish = achieve; accompany = go with someone.' },
+        { q: 'Customers who renew their annual subscription early are _________ for a 20% loyalty discount.', clue: '___ for a 20% loyalty discount', grammar: 'Fixed Collocation',
+          opts: ['eligible', 'reliable', 'capable', 'available'], ans: 0,
+          ex: 'Fixed phrase: "be eligible for" (meet the conditions to receive a benefit or discount).',
+          whyWrong: '"capable" takes "of"; "reliable" and "available" do not match the meaning of qualifying for a discount.' },
+        { q: '_________ the merger is finalised, both airlines will continue operating under separate booking portals.', clue: 'continue operating', grammar: 'Conjunctions of Time',
+          opts: ['Until', 'During', 'Within', 'Across'], ans: 0,
+          ex: '"Until" is a conjunction that can introduce a full clause ("Until the merger is finalised").',
+          whyWrong: '"During", "Within", and "Across" are prepositions and cannot precede a subject + verb clause.' },
+        { q: 'The accounting department is currently conducting a thorough _________ of last quarter’s invoices.', clue: 'a thorough ___ of', grammar: 'Word Forms (Noun)',
+          opts: ['examine', 'examined', 'examination', 'examiner'], ans: 2,
+          ex: 'After "a thorough" we need the abstract noun "examination" (an inspection/audit).',
+          whyWrong: '"examiner" refers to a person, not the process of reviewing invoices.' },
+        { q: 'Employees travelling overseas should retain all hotel receipts to claim travel _________.', clue: 'claim travel ___', grammar: 'Workplace Finance',
+          opts: ['reimbursement', 'reservation', 'recruitment', 'requirement'], ans: 0,
+          ex: '"Reimbursement" means repayment of business expenses already paid by an employee.',
+          whyWrong: 'reservation = booking; recruitment = hiring; requirement = mandatory condition.' },
+        { q: 'Please contact IT support _________ you experience any difficulty accessing the cloud drive.', clue: 'you experience any difficulty', grammar: 'Conditional Conjunctions',
+          opts: ['should', 'in case of', 'despite', 'whether'], ans: 0,
+          ex: 'Inverted first conditional: "should you experience…" = "if you should experience…".',
+          whyWrong: '"in case of" and "despite" take nouns, not clauses; "whether" does not express a condition here.' },
+        { q: 'The revised assembly line operates far more _________ than the machinery installed in 2016.', clue: 'operates far more ___', grammar: 'Comparative Adverbs',
+          opts: ['efficient', 'efficiency', 'efficiently', 'efficiencies'], ans: 2,
+          ex: 'Modify the verb "operates" with the adverb "efficiently" ("far more efficiently").',
+          whyWrong: '"efficient" is an adjective and "efficiency" is a noun.' },
+        { q: 'Because Mr. Morales will be on leave next week, Ms. Chen will oversee the client account in his _________.', clue: 'in his ___', grammar: 'Business Expressions',
+          opts: ['absent', 'absence', 'absently', 'absences'], ans: 1,
+          ex: 'Standard workplace idiom: "in someone’s absence" (while someone is away).',
+          whyWrong: 'Possessive determiner "his" requires the singular uncountable noun "absence".' },
+        { q: 'The vendor apologised for the shipping delay and offered to _________ the express delivery fee.', clue: '___ the express delivery fee', grammar: 'Commercial Vocabulary',
+          opts: ['waive', 'wave', 'weigh', 'warn'], ans: 0,
+          ex: '"Waive a fee" means officially deciding not to charge a fee.',
+          whyWrong: 'Watch out for homophones: "wave" = move hand / ocean wave, whereas "waive" = cancel a charge.' },
+        { q: 'Every workstation in the design studio has been equipped _________ dual 4K monitors.', clue: 'equipped ___', grammar: 'Prepositions',
+          opts: ['by', 'with', 'in', 'for'], ans: 1,
+          ex: 'Fixed passive collocation: "be equipped with" (supplied with tools or hardware).',
+          whyWrong: 'Use "equipped with" for hardware/features, not "by" or "for".' },
+        { q: 'The board unanimously approved the proposal, _________ paved the way for immediate construction.', clue: ', ___ paved the way', grammar: 'Non-defining Relative Clause',
+          opts: ['that', 'what', 'which', 'who'], ans: 2,
+          ex: 'Use ", which" to refer back to an entire preceding clause; "that" cannot be used after a comma.',
+          whyWrong: 'Never place "that" after a comma in a non-defining relative clause.' }
+      ]
+    },
+    {
+      id: 'ielts',
+      badge: 'C1–C2 · IELTS BAND 8.0+ LEXIS',
+      tagCls: 'tag-coral',
+      title: 'IELTS Academic Band 8.0+ Collocations & Precision',
+      desc: '15 high-band academic items testing collocations, non-gradable adjectives, intransitive verbs, and Task 1/Task 2 precision.',
+      durationSec: 600,
+      questions: [
+        { q: 'Expanding urban green corridors can significantly _________ the adverse effects of summer heatwaves.', clue: 'the adverse effects', grammar: 'C1 Academic Verbs',
+          opts: ['mitigate', 'exacerbate', 'fluctuate', 'proliferate'], ans: 0,
+          ex: '"Mitigate" means to make negative impacts or risks less severe ("mitigate adverse effects").',
+          whyWrong: '"exacerbate" means make worse; "fluctuate" and "proliferate" are intransitive verbs.' },
+        { q: 'Chronic sleep deprivation can prove profoundly detrimental _________ adolescents’ memory consolidation.', clue: 'detrimental ___', grammar: 'C1 Adjective + Preposition',
+          opts: ['for', 'to', 'with', 'against'], ans: 1,
+          ex: 'Mandatory collocation: "detrimental TO something" (harmful to).',
+          whyWrong: 'A frequent IELTS mistake is writing "detrimental for"; always use "detrimental to".' },
+        { q: 'Between 2018 and 2024, global crude oil prices _________ sharply between $60 and $95 per barrel.', clue: 'between $60 and $95', grammar: 'Task 1 Intransitive Verbs',
+          opts: ['were fluctuated', 'fluctuated', 'have been fluctuated', 'fluctuating'], ans: 1,
+          ex: '"Fluctuate" is an intransitive verb — never use it in the passive voice ("were fluctuated").',
+          whyWrong: 'Passive constructions with "fluctuate", "deteriorate", or "emerge" are major IELTS Task 1 grammar errors.' },
+        { q: 'The landmark court ruling _________ an important precedent for protecting digital privacy.', clue: 'an important precedent', grammar: 'C1 Verb–Noun Collocation',
+          opts: ['made', 'did', 'set', 'put'], ans: 2,
+          ex: 'Academic collocation: "set / establish a precedent".',
+          whyWrong: '"make / do / put a precedent" are unnatural collocations in formal English.' },
+        { q: 'Transparent peer review is _________ crucial to maintaining public confidence in scientific journals.', clue: '___ crucial', grammar: 'Non-gradable Adjectives',
+          opts: ['very', 'absolutely', 'slightly', 'fairly'], ans: 1,
+          ex: '"Crucial" is an extreme (non-gradable) adjective → pair with "absolutely / utterly", not "very".',
+          whyWrong: 'Gradable intensifiers ("very / slightly / fairly") clash with extreme adjectives like "crucial" or "essential".' },
+        { q: 'The municipality _________ nearly one-third of its annual infrastructure budget to electric buses.', clue: 'budget to electric buses', grammar: 'Task 1/2 Policy Verbs',
+          opts: ['allocated', 'alleviated', 'advocated', 'adjudicated'], ans: 0,
+          ex: '"Allocate funds/resources to" means formally designating a share of a budget for a specific purpose.',
+          whyWrong: 'alleviate = ease pain/poverty; advocate = publicly support; adjudicate = judge a dispute.' },
+        { q: 'Cutting funding for affordable housing would only _________ existing socio-economic disparities.', clue: 'existing socio-economic disparities', grammar: 'C1 Cause–Effect Verbs',
+          opts: ['alleviate', 'exacerbate', 'rectify', 'mitigate'], ans: 1,
+          ex: '"Exacerbate" means to make an already negative problem or disparity significantly worse.',
+          whyWrong: '"alleviate", "rectify", and "mitigate" all mean to improve or reduce a problem.' },
+        { q: 'Low-lying coastal provinces remain acutely vulnerable _________ saltwater intrusion and storm surges.', clue: 'vulnerable ___', grammar: 'C1 Adjective + Preposition',
+          opts: ['with', 'for', 'to', 'by'], ans: 2,
+          ex: 'Fixed collocation: "vulnerable TO" (exposed to harm or risk).',
+          whyWrong: '"vulnerable" always requires the preposition "to".' },
+        { q: 'Affordable high-speed rail often acts as a powerful catalyst _________ regional economic revitalisation.', clue: 'a powerful catalyst ___', grammar: 'C1 Noun + Preposition',
+          opts: ['of', 'for', 'to', 'with'], ans: 1,
+          ex: 'Fixed academic phrase: "act / serve as a catalyst FOR change/growth".',
+          whyWrong: 'Avoid "catalyst of" when introducing the resulting change; use "catalyst for".' },
+        { q: 'The ministry published a _________ review covering transport, healthcare, and clean energy through 2040.', clue: 'covering transport, healthcare, and clean energy', grammar: 'Confusable C1 Adjectives',
+          opts: ['comprehensible', 'comprehensive', 'complimentary', 'compulsory'], ans: 1,
+          ex: '"Comprehensive" means thorough and covering all major aspects.',
+          whyWrong: 'Do not confuse "comprehensive" (thorough) with "comprehensible" (easy to understand).' },
+        { q: 'The bar chart reveals a stark _________ between rural and metropolitan broadband speeds.', clue: 'between rural and metropolitan', grammar: 'Task 1 Precision Nouns',
+          opts: ['discrepancy', 'consensus', 'trajectory', 'incentive'], ans: 0,
+          ex: '"A stark discrepancy between A and B" is a Band 8.5 upgrade for "a big difference".',
+          whyWrong: 'consensus = agreement; trajectory = path over time; incentive = motivating reward.' },
+        { q: 'Without reliable schedules, public buses are not a commercially _________ alternative to private cars.', clue: '___ alternative', grammar: 'C1 Academic Collocations',
+          opts: ['viable', 'ubiquitous', 'sedentary', 'impartial'], ans: 0,
+          ex: '"A viable alternative" means a practical option capable of succeeding in the long term.',
+          whyWrong: 'ubiquitous = everywhere; sedentary = inactive; impartial = unbiased.' },
+        { q: 'Generative AI assistants have _________ rapidly across university campuses since 2023.', clue: 'across university campuses', grammar: 'C1 Intransitive Verbs',
+          opts: ['proliferated', 'enacted', 'repealed', 'ratified'], ans: 0,
+          ex: '"Proliferate" (intransitive) means to multiply and spread rapidly across an area or sector.',
+          whyWrong: 'enact / repeal / ratify are transitive legal verbs used with laws or treaties.' },
+        { q: 'By 2025, offshore wind power had _________ as Britain’s leading source of clean electricity.', clue: '___ as Britain’s leading source', grammar: 'Task 1/2 Academic Verbs',
+          opts: ['been emerged', 'emerged', 'emerging', 'emerge'], ans: 1,
+          ex: '"Emerge as" is an intransitive verb phrase — use active past perfect ("had emerged"), never passive.',
+          whyWrong: '"been emerged" is ungrammatical because "emerge" cannot take a passive form.' },
+        { q: 'Policymakers should adopt a _________ approach that balances economic growth with realistic climate targets.', clue: 'balances ... with realistic targets', grammar: 'C1 Critical Thinking Lexis',
+          opts: ['pragmatic', 'precarious', 'ambiguous', 'arbitrary'], ans: 0,
+          ex: '"Pragmatic" means practical, realistic, and focused on workable results.',
+          whyWrong: 'precarious = unstable; ambiguous = unclear; arbitrary = random/unfair.' }
+      ]
+    }
   ];
 
-  const QUIZ_SECONDS = 180;
-  const BEST_KEY = 'fs-quiz-best-v1';
+  const lobbyHeadEl   = document.getElementById('qzLobbyHead');
+  const lobbyEl       = document.getElementById('qzLobby');
+  const packGridEl    = document.getElementById('qzPackGrid');
+  const elStatBank    = document.getElementById('qzStatBank');
+  const elStatDone    = document.getElementById('qzStatCompleted');
+  const elBest        = document.getElementById('qzBest');
+  const elPackCount   = document.getElementById('qzPackCountMeta');
+  const elHistList    = document.getElementById('qzHistoryList');
+  const btnClearHist  = document.getElementById('qzClearHistBtn');
+  const chkShuffle    = document.getElementById('qzShuffleChk');
+  const chkSound      = document.getElementById('qzSoundChk');
 
+  const elCand        = document.getElementById('qzCandLabel');
+  const elPackTitle   = document.getElementById('qzPackTitle');
+  const elTimerBtn    = document.getElementById('qzTimerBtn');
+  const elTimer       = document.getElementById('qzTimer');
+  const elTimerSub    = document.getElementById('qzTimerSub');
+  const elTimeRail    = document.getElementById('qzTimeRail');
+  const elStep        = document.getElementById('qzStep');
+  const elCatTag      = document.getElementById('qzCatTag');
+  const elModePill    = document.getElementById('qzModePill');
+  const elScore       = document.getElementById('qzScore');
+  const elBar         = document.getElementById('qzBar');
+  const elQNum        = document.getElementById('qzQNum');
+  const elQuestion    = document.getElementById('qzQuestion');
+  const elOptions     = document.getElementById('qzOptions');
+  const elExplain     = document.getElementById('qzExplain');
+  const btnSpeak      = document.getElementById('qzSpeakBtn');
+  const btnFlag       = document.getElementById('qzFlagBtn');
+  const btnNotes      = document.getElementById('qzNotesBtn');
+  const btnNotesClose = document.getElementById('qzNotesClose');
+  const elScratchpad  = document.getElementById('qzScratchpad');
+  const elNotesArea   = document.getElementById('qzNotesArea');
+  const elRailSummary = document.getElementById('qzRailSummary');
+  const elRailFilters = document.getElementById('qzRailFilters');
+  const elPalette     = document.getElementById('qzPalette');
+  const btnPrev       = document.getElementById('qzPrev');
+  const btnNext       = document.getElementById('qzNext');
+  const btnSubmit     = document.getElementById('qzSubmitBtn');
+  const btnRailSubmit = document.getElementById('qzRailSubmitBtn');
+  const btnExit       = document.getElementById('qzExitBtn');
+
+  const confirmModal  = document.getElementById('qzConfirmModal');
+  const confirmStats  = document.getElementById('qzConfirmStats');
+  const confirmDesc   = document.getElementById('qzConfirmDesc');
+  const confirmJump   = document.getElementById('qzConfirmJump');
+  const confirmOk     = document.getElementById('qzConfirmOk');
+  const confirmCancel = document.getElementById('qzConfirmCancel');
+  const confirmClose  = document.getElementById('qzConfirmClose');
+
+  const resultBox     = document.getElementById('qzResult');
+  const elResTitle    = document.getElementById('qzResTitle');
+  const elGaugeArc    = document.getElementById('qzGaugeArc');
+  const elGaugePct    = document.getElementById('qzGaugePct');
+  const elCefrLbl     = document.getElementById('qzCefrLabel');
+  const elTimeUsed    = document.getElementById('qzTimeUsed');
+  const elSubScores   = document.getElementById('qzSubScores');
+  const elVerdict     = document.getElementById('qzVerdict');
+  const elMastery     = document.getElementById('qzMasteryGrid');
+  const elRevFilters  = document.getElementById('qzRevFilters');
+  const elReview      = document.getElementById('qzReview');
+
+  const PACK_BEST_KEY = 'fs-quiz-pack-best-v1';
+  const HIST_KEY      = 'fs-quiz-history-v1';
+
+  let activePack = null;
+  let sessionQuestions = [];
+  let selectedMode = 'exam';
+  let activeMode = 'exam';
+  let railFilter = 'all';
+  let revFilter = 'all';
   let idx = 0;
-  let points = 0;
-  let answers = [];
-  let secondsLeft = QUIZ_SECONDS;
+  let answers = {};
+  let flags = {};
+  let struck = {};
+  let secondsLeft = 600;
   let timerId = null;
+  let hideClock = false;
   let finished = false;
+  let audioCtx = null;
 
-  const elStep     = document.getElementById('qzStep');
-  const elScore    = document.getElementById('qzScore');
-  const elBar      = document.getElementById('qzBar');
-  const elTimer    = document.getElementById('qzTimer');
-  const elQuestion = document.getElementById('qzQuestion');
-  const elOptions  = document.getElementById('qzOptions');
-  const elExplain  = document.getElementById('qzExplain');
-  const btnNext    = document.getElementById('qzNext');
-  const resultBox  = document.getElementById('qzResult');
-  const elFinal    = document.getElementById('qzFinal');
-  const elVerdict  = document.getElementById('qzVerdict');
-  const elReview   = document.getElementById('qzReview');
-  const elBest     = document.getElementById('qzBest');
-  const elTimeUsed = document.getElementById('qzTimeUsed');
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
   function fmtTime(s) {
-    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    const v = Math.max(0, s);
+    return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
   }
 
-  function showBest() {
-    const best = Number(global.localStorage.getItem(BEST_KEY) || 0);
-    elBest.textContent = best ? 'Kỷ lục: ' + best + '/' + QUESTIONS.length * 2 + ' điểm' : 'Chưa có kỷ lục';
+  function playChime(type) {
+    if (chkSound && !chkSound.checked) return;
+    try {
+      const AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      if (type === 'select') {
+        osc.frequency.setValueAtTime(520, now);
+        g.gain.setValueAtTime(0.035, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.065);
+      } else if (type === 'submit') {
+        osc.frequency.setValueAtTime(587.3, now);
+        osc.frequency.setValueAtTime(880, now + 0.09);
+        g.gain.setValueAtTime(0.06, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+      }
+    } catch {}
   }
 
-  function pauseTimer() {
-    if (timerId) {
-      clearInterval(timerId);
-      timerId = null;
+  function readJson(key, fallback) {
+    try {
+      const v = JSON.parse(global.localStorage.getItem(key));
+      return v == null ? fallback : v;
+    } catch { return fallback; }
+  }
+
+  function writeJson(key, val) {
+    try { global.localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  /* Kết hợp 3 bộ đề chuẩn + đề trắc nghiệm do Giảng viên biên soạn trong fs-quizzes-v1 */
+  function getAllPacks() {
+    const packs = BUILTIN_PACKS.slice();
+    try {
+      const custom = JSON.parse(global.localStorage.getItem('fs-quizzes-v1')) || [];
+      if (Array.isArray(custom)) {
+        custom.forEach((qz, i) => {
+          if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) return;
+          packs.push({
+            id: 'teacher_' + (qz.id || i),
+            badge: 'Teacher Module · ' + (qz.level || 'B1'),
+            tagCls: 'tag-yellow',
+            title: qz.title || 'Class Assessment',
+            desc: qz.desc || 'Custom assessment published by instructor.',
+            durationSec: Math.max(120, Number(qz.durationSec) || qz.questions.length * 45),
+            questions: qz.questions.map(q => ({
+              q: q.text || q.q || '',
+              clue: '',
+              grammar: qz.level || 'Class Quiz',
+              opts: Array.isArray(q.options) ? q.options : [],
+              ans: Number(q.correct) || 0,
+              ex: q.explain || 'Review the official answer key.',
+              whyWrong: 'Compare this option with the official answer key.'
+            }))
+          });
+        });
+      }
+    } catch {}
+    return packs;
+  }
+
+  function renderLobbyStats() {
+    const packs = getAllPacks();
+    const packBest = readJson(PACK_BEST_KEY, {});
+    const hist = readJson(HIST_KEY, []);
+    const totalQs = packs.reduce((acc, p) => acc + p.questions.length, 0);
+
+    if (elStatBank) elStatBank.textContent = totalQs + '+';
+    if (elPackCount) elPackCount.textContent = packs.length + ' modules available';
+    const bestPct = Number(global.localStorage.getItem(BEST_KEY) || 0);
+    if (elBest) elBest.textContent = bestPct ? bestPct + '%' : '—';
+    const doneCnt = Number(global.localStorage.getItem(DONE_KEY) || 0);
+    if (elStatDone) elStatDone.textContent = String(doneCnt);
+
+    if (packGridEl) {
+      packGridEl.innerHTML = packs.map(p => {
+        const pb = packBest[p.id];
+        return '<article class="qz-pack-card">' +
+          '<div style="min-width:0">' +
+            '<span class="tag ' + esc(p.tagCls) + '">' + esc(p.badge) + '</span>' +
+            '<h3>' + esc(p.title) + '</h3>' +
+            '<p>' + esc(p.desc) + '</p>' +
+            '<div class="qz-pack-specs">' +
+              '<span>' + p.questions.length + ' questions</span>' +
+              '<span>' + fmtTime(p.durationSec) + ' duration</span>' +
+              '<span>' + (p.questions.length * 2) + ' points max</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="qz-pack-cta-col">' +
+            (pb != null ? '<span class="qz-pack-best">Best: ' + pb + '%</span>' : '<span class="small muted">Not attempted</span>') +
+            '<button type="button" class="btn btn-primary" data-qz-start="' + esc(p.id) + '">Start test</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    if (elHistList) {
+      if (!hist.length) {
+        elHistList.innerHTML = '<p class="small muted" style="margin:0">No attempts recorded yet. Choose an assessment module on the left to begin.</p>';
+      } else {
+        elHistList.innerHTML = hist.slice(0, 5).map(h =>
+          '<div class="qz-hist-item">' +
+            '<div style="min-width:0">' +
+              '<div style="font-size:0.82rem;font-weight:700;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(h.title) + '</div>' +
+              '<div class="small muted">' + esc(h.cefr) + ' · ' + esc(h.timeUsed) + ' · ' + new Date(h.ts).toLocaleDateString('en-GB') + '</div>' +
+            '</div>' +
+            '<span class="tag ' + (h.pct >= 80 ? 'tag-mint' : h.pct >= 60 ? 'tag-yellow' : 'tag-coral') + '">' + h.pct + '%</span>' +
+          '</div>'
+        ).join('');
+      }
     }
   }
 
-  function tick() {
-    secondsLeft--;
-    elTimer.textContent = '⏱ ' + fmtTime(Math.max(0, secondsLeft));
-    elTimer.classList.toggle('timer-low', secondsLeft <= 30);
-    if (secondsLeft <= 0) finish(true);
+  function pauseTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  function renderClock() {
+    if (!elTimer || !elTimerBtn || !activePack) return;
+    if (hideClock) {
+      elTimer.textContent = '••:••';
+      if (elTimerSub) elTimerSub.textContent = 'hidden';
+    } else {
+      elTimer.textContent = fmtTime(secondsLeft);
+      if (elTimerSub) elTimerSub.textContent = 'left';
+    }
+    elTimerBtn.classList.toggle('timer-low', secondsLeft <= 60);
+    if (elTimeRail) {
+      const ratio = Math.max(0, Math.min(100, (secondsLeft / Math.max(1, activePack.durationSec)) * 100));
+      elTimeRail.style.width = ratio + '%';
+      elTimeRail.className = 'qz-time-rail-fill' + (secondsLeft <= 60 ? ' is-urgent' : secondsLeft <= activePack.durationSec * 0.25 ? ' is-warn' : '');
+    }
   }
 
   function startTimer() {
-    if (finished) return;
+    if (finished || !activePack) return;
     pauseTimer();
-    timerId = setInterval(tick, 1000);
-  }
-
-  function renderQuestion() {
-    const item = QUESTIONS[idx];
-    elExplain.textContent = '';
-    btnNext.hidden = true;
-    elStep.textContent = 'Câu ' + (idx + 1) + '/' + QUESTIONS.length;
-    elScore.textContent = 'Điểm: ' + points;
-    elBar.style.width = (idx / QUESTIONS.length * 100) + '%';
-    elQuestion.textContent = item.q;
-    elOptions.textContent = '';
-    item.opts.forEach((opt, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'quiz-option';
-      const key = document.createElement('span');
-      key.className = 'opt-key';
-      key.textContent = 'ABCD'[i];
-      const txt = document.createElement('span');
-      txt.textContent = opt;
-      btn.append(key, txt);
-      btn.addEventListener('click', () => answer(i));
-      elOptions.appendChild(btn);
-    });
-  }
-
-  function alertBox(kind, title, msg) {
-    const div = document.createElement('div');
-    div.className = 'alert alert-' + kind;
-    const icon = document.createElement('span');
-    icon.className = 'alert-icon';
-    icon.textContent = { success: '✓', danger: '✕', warning: '⚠', info: 'ℹ' }[kind];
-    const body = document.createElement('div');
-    const b = document.createElement('strong');
-    b.textContent = title;
-    body.appendChild(b);
-    body.appendChild(document.createTextNode(msg));
-    div.append(icon, body);
-    return div;
+    timerId = setInterval(() => {
+      secondsLeft -= 1;
+      renderClock();
+      if (secondsLeft <= 0) finish(true);
+    }, 1000);
   }
 
   function highlightClueHtml(text, clue) {
-    const safe = String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safe = esc(text);
     if (!clue) return safe;
     const rawClue = clue.replace(/\s*\(.*?\)\s*/g, '').trim();
     const parts = rawClue.split(/\s*\.\.\.\s*/).filter(Boolean);
@@ -5588,115 +5931,563 @@
     return out;
   }
 
-  function detailedExplainBox(kind, title, item, pickedIdx) {
-    const div = document.createElement('div');
-    div.className = 'alert alert-' + kind;
-    const icon = document.createElement('span');
-    icon.className = 'alert-icon';
-    icon.textContent = { success: '✓', danger: '✕', warning: '⚠', info: 'ℹ' }[kind];
-    const body = document.createElement('div');
-    const safe = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    body.innerHTML =
-      '<strong>' + safe(title) + '</strong>' +
-      '<div class="nqp-err-detail">' +
-        '<div>🔎 <strong>Dấu hiệu từ khóa (<span style="color:var(--mint)">' + safe(item.grammar || 'Ngữ pháp') + '</span>):</strong> ' + highlightClueHtml(item.q, item.clue) + '</div>' +
-        (pickedIdx !== undefined && pickedIdx !== item.ans
-          ? '<div>❌ <strong>Vì sao "' + safe(item.opts[pickedIdx]) + '" chưa đúng:</strong> ' + safe(item.whyWrong || '') + '</div>'
-          : '') +
-        '<div>✅ <strong>Quy tắc chuẩn (' + safe(item.opts[item.ans]) + '):</strong> ' + safe(item.ex) + '</div>' +
-      '</div>';
-    div.append(icon, body);
-    return div;
+  function formatStemHtml(item, pickedIdx, showClue) {
+    let html = showClue ? highlightClueHtml(item.q, item.clue) : esc(item.q);
+    if (/_{3,}/.test(html)) {
+      const fillText = (pickedIdx !== undefined && item.opts[pickedIdx])
+        ? esc(item.opts[pickedIdx])
+        : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+      html = html.replace(/_{3,}/, '<span class="qz-blank-slot">' + fillText + '</span>');
+    }
+    return html;
   }
 
-  function answer(i) {
-    if (finished || answers[idx] !== undefined) return;
-    answers[idx] = i;
-    const item = QUESTIONS[idx];
-    const btns = [...elOptions.children];
-    btns.forEach(b => { b.disabled = true; });
-    btns[item.ans].classList.add('correct');
-    elQuestion.innerHTML = highlightClueHtml(item.q, item.clue);
-    if (i === item.ans) {
-      points += 2;
-      elExplain.appendChild(detailedExplainBox('success', 'Chính xác! +2 điểm.', item, i));
-    } else {
-      btns[i].classList.add('wrong');
-      elExplain.appendChild(detailedExplainBox('danger', 'Chưa chính xác — xem phân tích từ khóa bên dưới:', item, i));
+  function getSpeakableSentence(item, optIdx) {
+    let text = String(item.q || '');
+    if (/_{3,}/.test(text)) {
+      const chosen = (optIdx !== undefined && item.opts[optIdx]) ? item.opts[optIdx] : 'blank';
+      text = text.replace(/_{3,}/g, chosen);
     }
-    if (global.NQP_HABIT) global.NQP_HABIT.logProgress(25);
-    elScore.textContent = 'Điểm: ' + points;
-    btnNext.hidden = false;
-    btnNext.textContent = idx === QUESTIONS.length - 1 ? 'Xem kết quả →' : 'Câu tiếp →';
+    return text;
+  }
+
+  function buildExplainHtml(kind, title, item, pickedIdx, qNumber) {
+    const icon = { success: '✓', danger: '✕', warning: '⚠', info: 'ℹ' }[kind] || 'ℹ';
+    return '<div class="alert alert-' + kind + '">' +
+      '<span class="alert-icon">' + icon + '</span>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<strong>' + esc(title) + '</strong>' +
+          (qNumber != null ? '<button type="button" class="btn btn-ghost btn-sm" data-qz-rev-speak="' + qNumber + '">🔊 Listen</button>' : '') +
+        '</div>' +
+        '<div class="nqp-err-detail">' +
+          '<div>🔎 <strong>Key clue (<span style="color:var(--mint)">' + esc(item.grammar || 'Grammar') + '</span>):</strong> ' + highlightClueHtml(item.q, item.clue) + '</div>' +
+          (pickedIdx !== undefined && pickedIdx !== item.ans && item.opts[pickedIdx]
+            ? '<div>❌ <strong>Why “' + esc(item.opts[pickedIdx]) + '” is incorrect:</strong> ' + esc(item.whyWrong || '') + '</div>'
+            : '') +
+          '<div>✅ <strong>Correct answer (“' + esc(item.opts[item.ans] || '') + '”):</strong> ' + esc(item.ex) + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderPalette() {
+    if (!activePack || !elPalette) return;
+    const qs = sessionQuestions;
+    const answeredCount = Object.keys(answers).length;
+    const flaggedCount = Object.values(flags).filter(Boolean).length;
+    if (elRailSummary) {
+      elRailSummary.textContent = answeredCount + '/' + qs.length + (flaggedCount ? ' · ' + flaggedCount + ' flagged' : '');
+    }
+
+    const visibleIndices = qs.map((_, i) => i).filter(i => {
+      if (railFilter === 'unanswered') return answers[i] === undefined;
+      if (railFilter === 'flagged') return Boolean(flags[i]);
+      return true;
+    });
+
+    if (!visibleIndices.length) {
+      elPalette.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:0.75rem;color:var(--cbt-muted);padding:12px 4px">No items match this filter.</div>';
+      return;
+    }
+
+    elPalette.innerHTML = visibleIndices.map(i => {
+      const ans = answers[i] !== undefined;
+      const flg = Boolean(flags[i]);
+      const cls = 'qz-p-btn' + (i === idx ? ' is-current' : (ans ? ' is-answered' : '')) + (flg ? ' is-flagged' : '');
+      return '<button type="button" class="' + cls + '" data-qz-jump="' + i + '" aria-label="Question ' + (i + 1) + '">' + (i + 1) + '</button>';
+    }).join('');
+  }
+
+  function renderQuestion() {
+    if (!activePack) return;
+    const qs = sessionQuestions;
+    const item = qs[idx];
+    const picked = answers[idx];
+    const answeredCount = Object.keys(answers).length;
+    const struckSet = struck[idx] || {};
+
+    elStep.textContent = 'Question ' + (idx + 1) + ' of ' + qs.length;
+    if (elCatTag) elCatTag.textContent = item.grammar || 'Grammar & Lexis';
+    if (elModePill) elModePill.textContent = activeMode === 'exam' ? 'Exam Simulation' : 'Guided Practice';
+    elScore.textContent = answeredCount + ' / ' + qs.length + ' answered';
+    elBar.style.width = Math.round((answeredCount / Math.max(1, qs.length)) * 100) + '%';
+    if (elQNum) elQNum.textContent = String(idx + 1).padStart(2, '0');
+    if (btnFlag) {
+      const isFl = Boolean(flags[idx]);
+      btnFlag.setAttribute('aria-pressed', String(isFl));
+      btnFlag.textContent = isFl ? '🚩 Flagged' : '🚩 Flag';
+    }
+
+    const showInstant = activeMode === 'practice' && picked !== undefined;
+    elQuestion.innerHTML = formatStemHtml(item, picked, showInstant);
+
+    elOptions.innerHTML = item.opts.map((opt, i) => {
+      const isStruck = Boolean(struckSet[i]);
+      let cls = 'qz-cbt-opt';
+      if (showInstant) {
+        if (i === item.ans) cls += ' correct';
+        else if (i === picked) cls += ' wrong';
+      } else {
+        if (picked === i) cls += ' is-selected';
+        if (isStruck && picked !== i) cls += ' is-struck';
+      }
+      return '<div class="qz-opt-row">' +
+        '<button type="button" class="' + cls + '" data-qz-opt="' + i + '"' + (showInstant ? ' disabled' : '') + ' role="radio" aria-checked="' + String(picked === i) + '">' +
+          '<span class="qz-opt-radio" aria-hidden="true"></span>' +
+          '<span class="qz-opt-keycap">' + 'ABCD'[i] + '</span>' +
+          '<span style="flex:1;min-width:0">' + esc(opt) + '</span>' +
+        '</button>' +
+        (!showInstant
+          ? '<button type="button" class="qz-strike-btn" data-qz-strike="' + i + '" aria-pressed="' + String(isStruck) + '" aria-label="Cross out option ' + 'ABCD'[i] + '" title="Cross out option ' + 'ABCD'[i] + '">⊘</button>'
+          : '') +
+      '</div>';
+    }).join('');
+
+    if (showInstant) {
+      elExplain.innerHTML = picked === item.ans
+        ? buildExplainHtml('success', 'Correct! (+2 pts)', item, picked, null)
+        : buildExplainHtml('danger', 'Incorrect — review the clue and rule below:', item, picked, null);
+    } else {
+      elExplain.innerHTML = '';
+    }
+
+    if (btnPrev) btnPrev.disabled = idx <= 0;
+    if (btnNext) btnNext.textContent = idx >= qs.length - 1 ? 'Review & submit →' : 'Next →';
+    renderPalette();
+  }
+
+  function selectOption(optIdx) {
+    if (finished || !activePack) return;
+    if (activeMode === 'practice' && answers[idx] !== undefined) return;
+    answers[idx] = optIdx;
+    if (struck[idx] && struck[idx][optIdx]) delete struck[idx][optIdx];
+    playChime('select');
+    if (global.NQP_HABIT) global.NQP_HABIT.logProgress(15);
+    renderQuestion();
+  }
+
+  function toggleStrike(optIdx) {
+    if (finished || !activePack) return;
+    if (!struck[idx]) struck[idx] = {};
+    struck[idx][optIdx] = !struck[idx][optIdx];
+    renderQuestion();
+  }
+
+  function toggleFlagCurrent() {
+    if (finished || !activePack) return;
+    flags[idx] = !flags[idx];
+    renderQuestion();
+  }
+
+  function openConfirmModal() {
+    if (!activePack || finished || !confirmModal) { finish(false); return; }
+    const total = sessionQuestions.length;
+    const ansCnt = Object.keys(answers).length;
+    const unansCnt = total - ansCnt;
+    const flagCnt = Object.values(flags).filter(Boolean).length;
+
+    if (confirmStats) {
+      confirmStats.innerHTML =
+        '<div class="qz-cstat"><b>' + ansCnt + '</b><span>Answered</span></div>' +
+        '<div class="qz-cstat"><b style="color:' + (unansCnt ? 'var(--danger)' : 'var(--success)') + '">' + unansCnt + '</b><span>Unanswered</span></div>' +
+        '<div class="qz-cstat"><b style="color:' + (flagCnt ? 'var(--warning)' : 'var(--heading)') + '">' + flagCnt + '</b><span>Flagged</span></div>';
+    }
+    if (confirmDesc) {
+      confirmDesc.textContent = unansCnt > 0
+        ? ('You still have ' + unansCnt + ' unanswered item(s). You can jump back to complete them or submit now for immediate scoring.')
+        : flagCnt > 0
+          ? ('All questions are answered, with ' + flagCnt + ' item(s) flagged for review. Ready to submit?')
+          : 'All questions are answered. Confirm below to generate your official score report.';
+    }
+    if (confirmJump) {
+      confirmJump.hidden = !(unansCnt > 0 || flagCnt > 0);
+    }
+    confirmModal.hidden = false;
+  }
+
+  function closeConfirmModal() {
+    if (confirmModal) confirmModal.hidden = true;
+  }
+
+  function renderReviewList() {
+    if (!elReview || !sessionQuestions.length) return;
+    const rows = sessionQuestions.map((item, i) => {
+      const picked = answers[i];
+      const ok = picked === item.ans;
+      const flg = Boolean(flags[i]);
+      if (revFilter === 'wrong' && ok) return '';
+      if (revFilter === 'right' && !ok) return '';
+      if (revFilter === 'flagged' && !flg) return '';
+      const statusTxt = 'Q' + (i + 1) + (flg ? ' · 🚩 Flagged' : '') + ' — ' + (ok ? '✓ Correct' : (picked === undefined ? 'Unanswered' : '✕ Incorrect'));
+      return buildExplainHtml(ok ? 'success' : 'warning', statusTxt, item, picked, i);
+    }).filter(Boolean);
+
+    elReview.innerHTML = rows.length
+      ? rows.join('')
+      : '<p class="small muted" style="margin:0;text-align:center;padding:18px">No questions match this filter.</p>';
   }
 
   function finish(timeout) {
-    if (finished) return;
+    if (finished || !activePack) return;
+    closeConfirmModal();
     finished = true;
     pauseTimer();
-    quizBox.hidden = true;
-    resultBox.hidden = false;
+    playChime('submit');
 
-    const max = QUESTIONS.length * 2;
-    elFinal.textContent = points + '/' + max + ' điểm';
-    const used = QUIZ_SECONDS - secondsLeft;
-    elTimeUsed.textContent = 'Thời gian làm bài: ' + fmtTime(Math.max(0, used)) +
-      (timeout ? ' (hết giờ, tự nộp)' : '');
-    elVerdict.textContent =
-      timeout && answers.length < QUESTIONS.length ? 'Hết giờ! Các câu chưa làm tính 0 điểm — lần sau canh giờ nhé.' :
-      points >= max * 0.8 ? 'Xuất sắc — sẵn sàng cho bài thi thật!' :
-      points >= max * 0.6 ? 'Khá tốt — xem lại câu sai rồi thử lại.' :
-      'Cần ôn thêm — đọc kỹ giải thích các câu sai bên dưới.';
-
-    const best = Number(global.localStorage.getItem(BEST_KEY) || 0);
-    if (points > best) global.localStorage.setItem(BEST_KEY, String(points));
-    showBest();
-
-    elReview.textContent = '';
-    QUESTIONS.forEach((item, i) => {
-      const picked = answers[i];
-      if (picked === item.ans) return;
-      const box = detailedExplainBox('warning', 'Câu ' + (i + 1) + ' — ' + (picked === undefined ? 'Bỏ trống' : 'Chọn sai'), item, picked);
-      box.style.marginBottom = 'var(--space-2)';
-      elReview.appendChild(box);
+    const qs = sessionQuestions;
+    let correct = 0;
+    const catStats = {};
+    qs.forEach((item, i) => {
+      const ok = answers[i] === item.ans;
+      if (ok) correct += 1;
+      const g = item.grammar || 'General';
+      if (!catStats[g]) catStats[g] = { name: g, right: 0, total: 0 };
+      catStats[g].total += 1;
+      if (ok) catStats[g].right += 1;
     });
-    if (!elReview.children.length) {
-      elReview.appendChild(alertBox('success', 'Trọn vẹn! ', 'Bạn trả lời đúng toàn bộ câu hỏi.'));
+
+    const pts = correct * 2;
+    const max = qs.length * 2;
+    const pct = Math.round((correct / Math.max(1, qs.length)) * 100);
+    const cefr = pct >= 90 ? 'C1+' : pct >= 75 ? 'B2' : pct >= 55 ? 'B1' : 'A2';
+    const used = Math.max(1, activePack.durationSec - secondsLeft);
+    const avgSec = Math.max(1, Math.round(used / Math.max(1, qs.length)));
+
+    const prevBest = Number(global.localStorage.getItem(BEST_KEY) || 0);
+    if (pct > prevBest) global.localStorage.setItem(BEST_KEY, String(pct));
+    const packBest = readJson(PACK_BEST_KEY, {});
+    if (packBest[activePack.id] == null || pct > packBest[activePack.id]) {
+      packBest[activePack.id] = pct;
+      writeJson(PACK_BEST_KEY, packBest);
     }
+    const prevDone = Number(global.localStorage.getItem(DONE_KEY) || 0);
+    global.localStorage.setItem(DONE_KEY, String(prevDone + 1));
+
+    const hist = readJson(HIST_KEY, []);
+    hist.unshift({ title: activePack.title, pct, cefr: 'CEFR ' + cefr, timeUsed: fmtTime(used), ts: Date.now() });
+    writeJson(HIST_KEY, hist.slice(0, 12));
+
+    if (global.NQP_HABIT) global.NQP_HABIT.logProgress(60);
+
+    if (elResTitle) elResTitle.textContent = activePack.title;
+    if (elGaugePct) elGaugePct.textContent = pct + '%';
+    if (elCefrLbl) elCefrLbl.textContent = 'CEFR ' + cefr;
+    if (elGaugeArc) {
+      const circ = 314.16;
+      elGaugeArc.style.strokeDashoffset = String((circ * (1 - pct / 100)).toFixed(1));
+      elGaugeArc.style.stroke = pct >= 80 ? 'var(--success)' : pct >= 60 ? 'var(--warning)' : 'var(--danger)';
+    }
+    elTimeUsed.textContent =
+      (activeMode === 'exam' ? 'Exam Simulation' : 'Guided Practice') +
+      ' · Elapsed ' + fmtTime(used) +
+      (timeout ? ' (Time expired — auto-submitted)' : '');
+
+    if (elSubScores) {
+      elSubScores.innerHTML =
+        '<div class="qz-kpi-pill"><span>Score</span><strong>' + pts + ' / ' + max + ' pts</strong></div>' +
+        '<div class="qz-kpi-pill"><span>Correct items</span><strong>' + correct + ' / ' + qs.length + '</strong></div>' +
+        '<div class="qz-kpi-pill"><span>Average pace</span><strong>' + avgSec + 's / item</strong></div>' +
+        '<div class="qz-kpi-pill"><span>Estimated band</span><strong>CEFR ' + cefr + '</strong></div>';
+    }
+
+    elVerdict.textContent =
+      timeout && Object.keys(answers).length < qs.length ? 'Time expired before all items were completed. Use the Flag tool to skip tough items and return later.' :
+      pct >= 85 ? 'Strong mastery across grammar and academic lexis. Ready for full IELTS / TOEIC computer-delivered simulations.' :
+      pct >= 65 ? 'Solid intermediate–upper-intermediate accuracy. Focus on the lowest-scoring topics below to push past 85%.' :
+      'Diagnostic baseline established. Filter by "Incorrect" below, listen to each correct sentence, and retake the module.';
+
+    if (elMastery) {
+      const sortedCats = Object.values(catStats)
+        .map(c => Object.assign({}, c, { pct: Math.round((c.right / Math.max(1, c.total)) * 100) }))
+        .sort((a, b) => a.pct - b.pct);
+      elMastery.innerHTML = sortedCats.map(c =>
+        '<div class="qz-m-row">' +
+          '<div class="row" style="justify-content:space-between;margin-bottom:5px;font-size:0.8rem">' +
+            '<strong>' + esc(c.name) + '</strong>' +
+            '<span class="muted" style="font-variant-numeric:tabular-nums">' + c.right + '/' + c.total + ' (' + c.pct + '%)</span>' +
+          '</div>' +
+          '<div class="progress progress-sm"><div class="progress-fill" style="width:' + c.pct + '%"></div></div>' +
+        '</div>'
+      ).join('');
+    }
+
+    revFilter = 'all';
+    if (elRevFilters) {
+      elRevFilters.querySelectorAll('[data-qz-rev]').forEach(t => {
+        const on = t.dataset.qzRev === 'all';
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+    }
+    renderReviewList();
+
+    if (lobbyHeadEl) lobbyHeadEl.hidden = false;
+    quizBox.hidden = true;
+    lobbyEl.hidden = true;
+    resultBox.hidden = false;
+    renderLobbyStats();
+    global.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  btnNext.addEventListener('click', () => {
-    idx++;
-    if (idx >= QUESTIONS.length) { finish(false); return; }
+  function startPack(packId) {
+    const packs = getAllPacks();
+    const pack = packs.find(p => p.id === packId) || packs[0];
+    if (!pack) return;
+    activePack = pack;
+    activeMode = selectedMode;
+    sessionQuestions = pack.questions.slice();
+    if (chkShuffle && chkShuffle.checked) {
+      for (let i = sessionQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = sessionQuestions[i]; sessionQuestions[i] = sessionQuestions[j]; sessionQuestions[j] = tmp;
+      }
+    }
+    idx = 0;
+    railFilter = 'all';
+    answers = {};
+    flags = {};
+    struck = {};
+    secondsLeft = pack.durationSec;
+    hideClock = false;
+    finished = false;
+    if (elNotesArea) elNotesArea.value = '';
+    if (elScratchpad) elScratchpad.hidden = true;
+    if (btnNotes) btnNotes.setAttribute('aria-expanded', 'false');
+    if (elRailFilters) {
+      elRailFilters.querySelectorAll('[data-qz-filter]').forEach(b => {
+        const on = b.dataset.qzFilter === 'all';
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+    }
+
+    if (elCand) {
+      const user = global.FlashAuth ? global.FlashAuth.getCurrentUser() : null;
+      elCand.textContent = (user ? user.name : 'Candidate') + ' · ID: NQP-2026-0148';
+    }
+    if (elPackTitle) elPackTitle.textContent = pack.title;
+
+    if (lobbyHeadEl) lobbyHeadEl.hidden = true;
+    lobbyEl.hidden = true;
+    resultBox.hidden = true;
+    quizBox.hidden = false;
+    renderClock();
     renderQuestion();
+    startTimer();
+    global.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function exitToLobby() {
+    closeConfirmModal();
+    pauseTimer();
+    activePack = null;
+    finished = false;
+    if (lobbyHeadEl) lobbyHeadEl.hidden = false;
+    quizBox.hidden = true;
+    resultBox.hidden = true;
+    lobbyEl.hidden = false;
+    renderLobbyStats();
+  }
+
+  /* Segmented Delivery Mode switch in Lobby */
+  viewQuiz.querySelectorAll('[data-qz-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedMode = btn.dataset.qzMode || 'exam';
+      viewQuiz.querySelectorAll('[data-qz-mode]').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+    });
+  });
+
+  if (btnClearHist) {
+    btnClearHist.addEventListener('click', () => {
+      writeJson(HIST_KEY, []);
+      renderLobbyStats();
+      global.showToast('↻ Recent attempts cleared.');
+    });
+  }
+
+  if (packGridEl) {
+    packGridEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-qz-start]');
+      if (btn) startPack(btn.dataset.qzStart);
+    });
+  }
+
+  elOptions.addEventListener('click', e => {
+    const strikeBtn = e.target.closest('[data-qz-strike]');
+    if (strikeBtn) {
+      toggleStrike(parseInt(strikeBtn.dataset.qzStrike, 10));
+      return;
+    }
+    const optBtn = e.target.closest('[data-qz-opt]');
+    if (optBtn) selectOption(parseInt(optBtn.dataset.qzOpt, 10));
+  });
+
+  /* Right-click an option to cross out distractors just like real GRE/IELTS CBT */
+  elOptions.addEventListener('contextmenu', e => {
+    const optBtn = e.target.closest('[data-qz-opt]');
+    if (!optBtn || optBtn.disabled) return;
+    e.preventDefault();
+    toggleStrike(parseInt(optBtn.dataset.qzOpt, 10));
+  });
+
+  if (elRailFilters) {
+    elRailFilters.addEventListener('click', e => {
+      const btn = e.target.closest('[data-qz-filter]');
+      if (!btn) return;
+      railFilter = btn.dataset.qzFilter || 'all';
+      elRailFilters.querySelectorAll('[data-qz-filter]').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      renderPalette();
+    });
+  }
+
+  if (elPalette) {
+    elPalette.addEventListener('click', e => {
+      const btn = e.target.closest('[data-qz-jump]');
+      if (!btn || !activePack) return;
+      idx = parseInt(btn.dataset.qzJump, 10) || 0;
+      renderQuestion();
+    });
+  }
+
+  if (btnFlag) btnFlag.addEventListener('click', toggleFlagCurrent);
+  if (btnSpeak) {
+    btnSpeak.addEventListener('click', () => {
+      if (!activePack || !global.NQPSpeech) return;
+      const item = sessionQuestions[idx];
+      global.NQPSpeech.speak(getSpeakableSentence(item, answers[idx]), { lang: 'en-GB', rate: 0.85 });
+    });
+  }
+
+  function toggleScratchpad() {
+    if (!elScratchpad) return;
+    const willOpen = elScratchpad.hidden;
+    elScratchpad.hidden = !willOpen;
+    if (btnNotes) btnNotes.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen && elNotesArea) elNotesArea.focus();
+  }
+  if (btnNotes) btnNotes.addEventListener('click', toggleScratchpad);
+  if (btnNotesClose) btnNotesClose.addEventListener('click', toggleScratchpad);
+
+  if (btnPrev) btnPrev.addEventListener('click', () => { if (activePack && idx > 0) { idx -= 1; renderQuestion(); } });
+  if (btnNext) btnNext.addEventListener('click', () => {
+    if (!activePack) return;
+    if (idx >= sessionQuestions.length - 1) openConfirmModal();
+    else { idx += 1; renderQuestion(); }
+  });
+  if (btnSubmit) btnSubmit.addEventListener('click', openConfirmModal);
+  if (btnRailSubmit) btnRailSubmit.addEventListener('click', openConfirmModal);
+  if (btnExit) btnExit.addEventListener('click', exitToLobby);
+
+  if (confirmOk) confirmOk.addEventListener('click', () => finish(false));
+  if (confirmCancel) confirmCancel.addEventListener('click', closeConfirmModal);
+  if (confirmClose) confirmClose.addEventListener('click', closeConfirmModal);
+  if (confirmModal) confirmModal.addEventListener('click', e => { if (e.target === confirmModal) closeConfirmModal(); });
+  if (confirmJump) {
+    confirmJump.addEventListener('click', () => {
+      const firstUnans = sessionQuestions.findIndex((_, i) => answers[i] === undefined);
+      const firstFlag = sessionQuestions.findIndex((_, i) => Boolean(flags[i]));
+      const target = firstUnans >= 0 ? firstUnans : firstFlag;
+      closeConfirmModal();
+      if (target >= 0) { idx = target; renderQuestion(); }
+    });
+  }
+
+  if (elRevFilters) {
+    elRevFilters.addEventListener('click', e => {
+      const btn = e.target.closest('[data-qz-rev]');
+      if (!btn) return;
+      revFilter = btn.dataset.qzRev || 'all';
+      elRevFilters.querySelectorAll('[data-qz-rev]').forEach(t => {
+        const on = t === btn;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      renderReviewList();
+    });
+  }
+  if (elReview) {
+    elReview.addEventListener('click', e => {
+      const btn = e.target.closest('[data-qz-rev-speak]');
+      if (!btn || !global.NQPSpeech) return;
+      const i = parseInt(btn.dataset.qzRevSpeak, 10);
+      const item = sessionQuestions[i];
+      if (item) global.NQPSpeech.speak(getSpeakableSentence(item, item.ans), { lang: 'en-GB', rate: 0.85 });
+    });
+  }
+
+  if (elTimerBtn) {
+    elTimerBtn.addEventListener('click', () => {
+      hideClock = !hideClock;
+      renderClock();
+    });
+  }
+
+  viewQuiz.querySelectorAll('[data-qz-size]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      quizBox.dataset.cbtSize = btn.dataset.qzSize;
+      viewQuiz.querySelectorAll('[data-qz-size]').forEach(b => b.classList.toggle('is-active', b === btn));
+    });
+  });
+  viewQuiz.querySelectorAll('[data-qz-contrast]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      quizBox.dataset.cbtContrast = btn.dataset.qzContrast;
+      viewQuiz.querySelectorAll('[data-qz-contrast]').forEach(b => b.classList.toggle('is-active', b === btn));
+    });
   });
 
   document.getElementById('qzRestart').addEventListener('click', () => {
-    idx = 0; points = 0; answers = [];
-    secondsLeft = QUIZ_SECONDS; finished = false;
-    elTimer.textContent = '⏱ ' + fmtTime(secondsLeft);
-    elTimer.classList.remove('timer-low');
-    resultBox.hidden = true;
-    quizBox.hidden = false;
-    renderQuestion();
-    startTimer();
+    if (activePack) startPack(activePack.id);
+    else exitToLobby();
+  });
+  const backLobbyBtn = document.getElementById('qzBackLobby');
+  if (backLobbyBtn) backLobbyBtn.addEventListener('click', exitToLobby);
+
+  /* Keyboard shortcuts in test room: 1-4 / A-D select, ← → navigate, F flag, N notes, Escape close modal */
+  document.addEventListener('keydown', e => {
+    if (viewQuiz.hidden || quizBox.hidden || finished || !activePack) return;
+    if (e.key === 'Escape' && confirmModal && !confirmModal.hidden) { closeConfirmModal(); return; }
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName)) return;
+    const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+    const k = e.key.toLowerCase();
+    if (k in keyMap && keyMap[k] < sessionQuestions[idx].opts.length) {
+      selectOption(keyMap[k]);
+    } else if (k === 'f') {
+      toggleFlagCurrent();
+    } else if (k === 'n') {
+      e.preventDefault();
+      toggleScratchpad();
+    } else if (e.key === 'ArrowRight' && idx < sessionQuestions.length - 1) {
+      idx += 1; renderQuestion();
+    } else if (e.key === 'ArrowLeft' && idx > 0) {
+      idx -= 1; renderQuestion();
+    }
   });
 
-  showBest();
-  elTimer.textContent = '⏱ ' + fmtTime(secondsLeft);
-  renderQuestion();
+  renderLobbyStats();
 
-  /* Fix xung đột đồng hồ chạy ngầm: chỉ đếm giờ khi màn Quiz đang mở và đủ quyền */
   if (global.FlashRouter) {
-    global.FlashRouter.onEnter('quiz', () => startTimer());
+    global.FlashRouter.onEnter('quiz', () => {
+      renderLobbyStats();
+      if (activePack && !finished) startTimer();
+    });
     global.FlashRouter.onLeave('quiz', () => pauseTimer());
   }
-  global.addEventListener('fs:view-authorized', e => {
-    if (e.detail && e.detail.slug === 'quiz') startTimer();
+  global.addEventListener('fs:data-change', e => {
+    if (!e.detail || e.detail.collection === 'quizzes' || e.detail.collection === 'all') {
+      renderLobbyStats();
+    }
   });
   global.addEventListener('fs:auth-change', () => {
-    const view = document.getElementById('view-quiz');
-    if (!view || view.hidden) pauseTimer();
+    if (viewQuiz.hidden) pauseTimer();
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -13841,7 +14632,7 @@
     '</svg>';
 
   const HEAVY_SVG =
-    '<svg viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dr. Lexicon Titan — WBA Heavyweight Champion">' +
+    '<svg viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HENRYTC — WBA Heavyweight Champion">' +
       '<rect x="62" y="132" width="20" height="36" rx="8" fill="#18181b"/><rect x="98" y="132" width="20" height="36" rx="8" fill="#18181b"/>' +
       '<rect x="54" y="160" width="30" height="13" rx="6" fill="#facc15"/><rect x="94" y="160" width="30" height="13" rx="6" fill="#facc15"/>' +
       '<path d="M54 104 h74 l8 32 h-90 z" fill="#18181b" stroke="#facc15" stroke-width="2"/>' +
@@ -14190,7 +14981,7 @@
       wbaWeight: '200+ lbs · 90.7+ kg',
       tier: 'heavy',
       isChampion: true,
-      name: 'Dr. Lexicon Titan',
+      name: 'HENRYTC',
       viName: '👑 Hạng Nặng WBA · Trùm Cuối Học Thuật',
       theme: 'theme-heavy',
       difficulty: 'Cực khó · C2',
@@ -14198,14 +14989,15 @@
       focus: 'Từ vựng C2, Luận văn Khoa học & Bẫy Ngữ pháp Khó',
       maxHp: 155,
       maxArmor: 45,
-      timeSec: 9.5,
+      timeSec: 5.0,
+      strictTime: true,
       defenseChance: 0.45,
       atkDmg: 16,
       svg: HEAVY_SVG,
       traits: [
-        'Đai Vô địch Hạng Nặng WBA 200+ lbs — 9.5 giây/lượt (+3s phòng thủ).',
+        'Đai Vô địch Hạng Nặng WBA 200+ lbs — Siêu tốc độ chuẩn 5.0 giây/câu.',
         'HP 155 + 🛡️ 45 Giáp Vàng — kích hoạt Knockout Combo để xuyên giáp & hồi +10 HP!',
-        'Đánh bại Dr. Lexicon Titan để sưu tập trọn bộ 8 đai WBA!'
+        'Đánh bại HENRYTC để sưu tập trọn bộ 8 đai WBA!'
       ],
       attacks: [
         { skill: 'C2 Academic', prompt: 'The treaty aims to ______ decades of cross-border trade friction.', answer: 'ameliorate', options: ['ameliorate', 'deteriorate', 'proliferate', 'evaporate'], speak: 'ameliorate trade friction', explain: '"ameliorate" (C2) = cải thiện, làm dịu đi tình trạng xấu kéo dài.' },
@@ -14421,6 +15213,33 @@
     });
   }
 
+  function sfxLightning() {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    /* Sub-bass impact drop */
+    const sub = ctx.createOscillator();
+    const subG = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(160, t0);
+    sub.frequency.exponentialRampToValueAtTime(28, t0 + 0.42);
+    subG.gain.setValueAtTime(0.45, t0);
+    subG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+    sub.connect(subG); subG.connect(ctx.destination);
+    sub.start(t0); sub.stop(t0 + 0.46);
+    /* Electric crackle arpeggio */
+    [1320, 1760, 2349, 3136].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, t0 + i * 0.032);
+      g.gain.setValueAtTime(0.08, t0 + i * 0.032);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.032 + 0.14);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0 + i * 0.032); osc.stop(t0 + i * 0.032 + 0.16);
+    });
+  }
+
   function speakAcademic(text) {
     if (!ttsEnabled || !global.NQPSpeech || !text) return;
     try {
@@ -14437,7 +15256,12 @@
   const reviewScreenEl = $('bxReviewScreen');
   const ringStageEl    = $('bxRingStage');
   const fxCanvas       = $('bxFxCanvas');
+  const speedlinesEl   = $('bxSpeedlines');
   const vignetteEl     = $('bxVignette');
+  const flashOverlayEl = $('bxFlashOverlay');
+  const skillCutinEl   = $('bxSkillCutin');
+  const cutinTagEl     = $('bxCutinTag');
+  const cutinTitleEl   = $('bxCutinTitle');
   const floatLayerEl   = $('bxFloatLayer');
   const playerHpText   = $('bxPlayerHpText');
   const playerHpFill   = $('bxPlayerHpFill');
@@ -14475,10 +15299,17 @@
   const koHintTextEl   = $('bxKoHintText');
   const feedBannerEl   = $('bxFeedBanner');
 
-  /* ---------- Canvas 2D Particle Engine (Sparks, Shockwaves, Confetti) ---------- */
+  /* ---------- Canvas 2D Cinematic Skill VFX Engine (Slashes, Lightning, Shields, Shards, Starbursts, Sparks) ---------- */
   let particles = [];
   let shockwaves = [];
+  let slashes = [];
+  let bolts = [];
+  let shields = [];
+  let shards = [];
+  let starbursts = [];
   let fxRaf = null;
+  let cutinTimer = null;
+  let speedlineTimer = null;
 
   function resizeFxCanvas() {
     if (!fxCanvas || !ringStageEl) return;
@@ -14489,6 +15320,43 @@
     }
   }
 
+  function ensureFxLoop() {
+    if (!fxRaf) fxRaf = requestAnimationFrame(tickFx);
+  }
+
+  function triggerFlash(kind) {
+    if (!flashOverlayEl) return;
+    flashOverlayEl.className = 'bx-flash-overlay';
+    void flashOverlayEl.offsetWidth;
+    flashOverlayEl.classList.add('is-' + kind);
+  }
+
+  function triggerSpeedlines(ms, isKo) {
+    if (!speedlinesEl) return;
+    clearTimeout(speedlineTimer);
+    speedlinesEl.className = 'bx-speedlines ' + (isKo ? 'is-ko-lines' : 'is-active');
+    speedlineTimer = setTimeout(() => {
+      if (state && state.phase === 'ko') {
+        speedlinesEl.className = 'bx-speedlines is-ko-lines';
+      } else {
+        speedlinesEl.className = 'bx-speedlines';
+      }
+    }, ms || 520);
+  }
+
+  function triggerSkillCutin(tag, title, variant) {
+    if (!skillCutinEl || !cutinTagEl || !cutinTitleEl) return;
+    clearTimeout(cutinTimer);
+    cutinTagEl.textContent = tag;
+    cutinTitleEl.textContent = title;
+    skillCutinEl.className = 'bx-skill-cutin';
+    void skillCutinEl.offsetWidth;
+    skillCutinEl.classList.add('cutin-' + variant);
+    cutinTimer = setTimeout(() => {
+      skillCutinEl.className = 'bx-skill-cutin';
+    }, variant === 'ko' ? 1100 : 850);
+  }
+
   function spawnBurst(normX, normY, colors, count, withRing) {
     resizeFxCanvas();
     const w = fxCanvas.width || 800;
@@ -14496,58 +15364,290 @@
     const cx = w * normX;
     const cy = h * normY;
     for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const spd = 2.6 + Math.random() * 6.4;
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const spd = 3.4 + Math.random() * 9.2;
       particles.push({
         x: cx, y: cy,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 1.5,
-        size: 3 + Math.random() * 5,
+        vy: Math.sin(ang) * spd - 1.8,
+        size: 2.5 + Math.random() * 4.5,
+        streak: 1.6 + Math.random() * 2.4,
         color: colors[i % colors.length],
         life: 1,
-        decay: 0.022 + Math.random() * 0.025
+        decay: 0.02 + Math.random() * 0.024
       });
     }
     if (withRing) {
-      shockwaves.push({ x: cx, y: cy, r: 10, maxR: 92, color: colors[0], life: 1 });
+      shockwaves.push({ x: cx, y: cy, r: 12, maxR: 125, color: colors[0], lw: 6, life: 1 });
+      shockwaves.push({ x: cx, y: cy, r: 4, maxR: 82, color: '#ffffff', lw: 3, life: 0.92 });
+      starbursts.push({ x: cx, y: cy, r: 16, maxR: 78, color: colors[0], rot: Math.random() * Math.PI, life: 1 });
     }
-    if (!fxRaf) fxRaf = requestAnimationFrame(tickFx);
+    ensureFxLoop();
+  }
+
+  /* Energy Fist Slash Arc (Jab / Hook / Dragon Uppercut / Boss Counter) */
+  function spawnEnergySlash(type) {
+    resizeFxCanvas();
+    const w = fxCanvas.width || 800;
+    const h = fxCanvas.height || 300;
+    if (type === 'jab') {
+      slashes.push({ cx: w * 0.54, cy: h * 0.62, rx: 125, ry: 44, start: -0.95, end: 0.55, color: '#2dd4bf', glow: '#5eead4', lw: 10, life: 1, decay: 0.065 });
+    } else if (type === 'hook') {
+      slashes.push({ cx: w * 0.56, cy: h * 0.58, rx: 175, ry: 68, start: -1.35, end: 0.85, color: '#fb923c', glow: '#fde047', lw: 16, life: 1, decay: 0.048 });
+      slashes.push({ cx: w * 0.58, cy: h * 0.58, rx: 145, ry: 52, start: -1.2, end: 0.75, color: '#ffffff', glow: '#fde047', lw: 6, life: 1, decay: 0.055 });
+    } else if (type === 'uppercut') {
+      slashes.push({ cx: w * 0.64, cy: h * 0.68, rx: 155, ry: 185, start: 0.55, end: -1.75, ccw: true, color: '#f43f5e', glow: '#f59e0b', lw: 22, life: 1, decay: 0.034 });
+      slashes.push({ cx: w * 0.64, cy: h * 0.68, rx: 132, ry: 164, start: 0.45, end: -1.65, ccw: true, color: '#fde047', glow: '#ffffff', lw: 11, life: 1, decay: 0.04 });
+      slashes.push({ cx: w * 0.64, cy: h * 0.68, rx: 114, ry: 145, start: 0.35, end: -1.55, ccw: true, color: '#ffffff', glow: '#fde047', lw: 4, life: 1, decay: 0.048 });
+    } else if (type === 'boss') {
+      slashes.push({ cx: w * 0.46, cy: h * 0.58, rx: 165, ry: 62, start: 2.35, end: 4.25, color: '#f43f5e', glow: '#fb7185', lw: 15, life: 1, decay: 0.052 });
+    }
+    ensureFxLoop();
+  }
+
+  /* Procedural Jagged Lightning Bolts */
+  function spawnLightning(x1n, y1n, x2n, y2n, color, count) {
+    resizeFxCanvas();
+    const w = fxCanvas.width || 800;
+    const h = fxCanvas.height || 300;
+    const n = count || 2;
+    for (let k = 0; k < n; k++) {
+      const pts = [];
+      const steps = 8;
+      const sx = w * x1n, sy = h * y1n, ex = w * x2n, ey = h * y2n;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const jitter = (i === 0 || i === steps) ? 0 : (Math.random() - 0.5) * 44;
+        pts.push({ x: sx + (ex - sx) * t + jitter * 0.55, y: sy + (ey - sy) * t + jitter });
+      }
+      bolts.push({ pts, color: color || '#fde047', life: 1, decay: 0.06 + Math.random() * 0.03 });
+    }
+    ensureFxLoop();
+  }
+
+  /* Hexagonal Energy Block Shield + Counter Beam */
+  function spawnAegisShield() {
+    resizeFxCanvas();
+    const w = fxCanvas.width || 800;
+    const h = fxCanvas.height || 300;
+    shields.push({ x: w * 0.36, y: h * 0.60, r: 24, maxR: 86, life: 1, decay: 0.036 });
+    spawnLightning(0.38, 0.58, 0.70, 0.54, '#38bdf8', 3);
+    ensureFxLoop();
+  }
+
+  /* Shattering Armor Crystal Shards */
+  function spawnArmorShatter() {
+    resizeFxCanvas();
+    const w = fxCanvas.width || 800;
+    const h = fxCanvas.height || 300;
+    const cx = w * 0.71, cy = h * 0.52;
+    const cols = ['#38bdf8', '#7dd3fc', '#fde047', '#ffffff'];
+    for (let i = 0; i < 18; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 3.5 + Math.random() * 8.5;
+      shards.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 3.2,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.35,
+        size: 6 + Math.random() * 9,
+        color: cols[i % cols.length],
+        life: 1,
+        decay: 0.018 + Math.random() * 0.015
+      });
+    }
+    spawnLightning(0.71, 0.14, 0.71, 0.64, '#38bdf8', 3);
+    ensureFxLoop();
   }
 
   function tickFx() {
     if (!fxCanvas) { fxRaf = null; return; }
     const ctx = fxCanvas.getContext('2d');
-    ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    const w = fxCanvas.width || 800;
+    const h = fxCanvas.height || 300;
+    ctx.clearRect(0, 0, w, h);
 
+    /* Ambient rising golden embers while KO Ready */
+    if (state && !arenaScreenEl.hidden && state.phase === 'ko' && Math.random() < 0.45) {
+      particles.push({
+        x: w * (0.20 + Math.random() * 0.24),
+        y: h * (0.78 + Math.random() * 0.14),
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -2.2 - Math.random() * 3.2,
+        size: 2 + Math.random() * 3.2,
+        streak: 1.4,
+        color: Math.random() < 0.5 ? '#fde047' : '#fb923c',
+        life: 0.9,
+        decay: 0.022
+      });
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    /* 1. Energy Slashes */
+    for (let i = slashes.length - 1; i >= 0; i--) {
+      const s = slashes[i];
+      s.life -= s.decay;
+      if (s.life <= 0) { slashes.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.life);
+      ctx.strokeStyle = s.color;
+      ctx.shadowColor = s.glow;
+      ctx.shadowBlur = 22;
+      ctx.lineWidth = s.lw * s.life;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(s.cx, s.cy, s.rx * (1.15 - s.life * 0.15), s.ry * (1.15 - s.life * 0.15), 0, s.start, s.end, Boolean(s.ccw));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 2. Hexagonal Energy Shields */
+    for (let i = shields.length - 1; i >= 0; i--) {
+      const sh = shields[i];
+      sh.r += (sh.maxR - sh.r) * 0.18;
+      sh.life -= sh.decay;
+      if (sh.life <= 0) { shields.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sh.life * 0.9);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.shadowColor = '#2dd4bf';
+      ctx.shadowBlur = 24;
+      ctx.lineWidth = 4 * sh.life;
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI / 3) * k - Math.PI / 6;
+        const px = sh.x + Math.cos(a) * sh.r;
+        const py = sh.y + Math.sin(a) * sh.r;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 3. Lightning Bolts */
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i];
+      b.life -= b.decay;
+      if (b.life <= 0) { bolts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, b.life);
+      ctx.strokeStyle = b.color;
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 4.5 * b.life;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      b.pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8 * b.life;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 4. Anime 4-Point Impact Starbursts */
+    for (let i = starbursts.length - 1; i >= 0; i--) {
+      const st = starbursts[i];
+      st.r += (st.maxR - st.r) * 0.22;
+      st.rot += 0.08;
+      st.life -= 0.065;
+      if (st.life <= 0) { starbursts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(st.x, st.y);
+      ctx.rotate(st.rot);
+      ctx.globalAlpha = Math.max(0, st.life);
+      ctx.fillStyle = st.color;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const rad = k % 2 === 0 ? st.r : st.r * 0.22;
+        const a = (Math.PI / 4) * k;
+        if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* 5. Shockwaves */
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const s = shockwaves[i];
+      s.r += (s.maxR - s.r) * 0.17;
+      s.life -= 0.048;
+      if (s.life <= 0) { shockwaves.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.life * 0.85);
+      ctx.strokeStyle = s.color;
+      ctx.shadowColor = s.color;
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = (s.lw || 4) * s.life;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 6. Velocity-Stretched Glowing Laser Sparks */
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.16;
+      p.vy += 0.15;
+      p.vx *= 0.97;
       p.life -= p.decay;
       if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.save();
       ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
+      ctx.strokeStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = p.size * p.life;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (let i = shockwaves.length - 1; i >= 0; i--) {
-      const s = shockwaves[i];
-      s.r += (s.maxR - s.r) * 0.16;
-      s.life -= 0.055;
-      if (s.life <= 0) { shockwaves.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.max(0, s.life * 0.8);
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 4 * s.life;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * (p.streak || 2), p.y - p.vy * (p.streak || 2));
       ctx.stroke();
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
 
-    if (particles.length || shockwaves.length) {
+    /* 7. Crystal Armor Shards */
+    for (let i = shards.length - 1; i >= 0; i--) {
+      const sh = shards[i];
+      sh.x += sh.vx;
+      sh.y += sh.vy;
+      sh.vy += 0.28;
+      sh.rot += sh.vrot;
+      sh.life -= sh.decay;
+      if (sh.life <= 0) { shards.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(sh.x, sh.y);
+      ctx.rotate(sh.rot);
+      ctx.globalAlpha = Math.max(0, sh.life);
+      ctx.fillStyle = sh.color;
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(0, -sh.size);
+      ctx.lineTo(sh.size * 0.6, 0);
+      ctx.lineTo(0, sh.size * 0.85);
+      ctx.lineTo(-sh.size * 0.55, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    const keepRunning = particles.length || shockwaves.length || slashes.length || bolts.length || shields.length || shards.length || starbursts.length || (state && !arenaScreenEl.hidden && state.phase === 'ko');
+    if (keepRunning) {
       fxRaf = requestAnimationFrame(tickFx);
     } else {
       fxRaf = null;
@@ -14628,10 +15728,10 @@
     if (nextTurnTimer) { clearTimeout(nextTurnTimer); nextTurnTimer = null; }
   }
 
-  function triggerShake(big) {
-    ringStageEl.classList.remove('is-shake-sm', 'is-shake-lg');
+  function triggerShake(big, isKoZoom) {
+    ringStageEl.classList.remove('is-shake-sm', 'is-shake-lg', 'is-zoom-ko');
     void ringStageEl.offsetWidth;
-    ringStageEl.classList.add(big ? 'is-shake-lg' : 'is-shake-sm');
+    ringStageEl.classList.add(isKoZoom ? 'is-zoom-ko' : (big ? 'is-shake-lg' : 'is-shake-sm'));
   }
 
   function flashVignette(cls) {
@@ -14686,6 +15786,9 @@
     segs.forEach((seg, idx) => seg.classList.toggle('is-lit', idx < state.comboCharge));
     streakBadgeEl.textContent = '🔥 x' + state.streak;
     turnBadgeEl.textContent = 'TURN ' + state.turn;
+    playerSpriteEl.classList.toggle('is-aura-charged', state.streak >= 2 && state.phase !== 'ko');
+    playerSpriteEl.classList.toggle('is-aura-ko', state.phase === 'ko' || state.comboCharge >= 3);
+    bossSpriteEl.classList.toggle('is-champ-aura', Boolean(state.boss.isChampion));
   }
 
   function showFeed(msg, isGood) {
@@ -14716,8 +15819,11 @@
 
     if (brokeArmor) {
       sfxArmorBreak();
-      spawnPopup('💥 ARMOR BREAK!', 0.72, 0.22, 'pop-block');
-      spawnBurst(0.72, 0.48, ['#38bdf8', '#fde047', '#ffffff'], 22, true);
+      triggerFlash('cyan');
+      triggerSkillCutin('GUARD SHATTERED', '💎 ARMOR BREAK!', 'armor');
+      spawnArmorShatter();
+      spawnPopup('💥 ARMOR BREAK!', 0.72, 0.20, 'pop-block');
+      spawnBurst(0.72, 0.48, ['#38bdf8', '#fde047', '#ffffff'], 28, true);
     }
     return { dmg, brokeArmor };
   }
@@ -14727,6 +15833,13 @@
     clearLoops();
     particles = [];
     shockwaves = [];
+    slashes = [];
+    bolts = [];
+    shields = [];
+    shards = [];
+    starbursts = [];
+    if (speedlinesEl) speedlinesEl.className = 'bx-speedlines';
+    if (skillCutinEl) skillCutinEl.className = 'bx-skill-cutin';
 
     state = {
       boss,
@@ -14802,13 +15915,16 @@
       state.phase = 'ko';
       state.turnDurationMs = 16000;
       koHintStage = 0;
+      if (speedlinesEl) speedlinesEl.className = 'bx-speedlines is-ko-lines';
+      ensureFxLoop();
       renderKoTurn();
     } else {
+      if (speedlinesEl) speedlinesEl.className = 'bx-speedlines';
       /* Lượt 1 luôn là Tấn công để vào nhịp hào hứng; từ lượt 2 theo tỷ lệ của Boss */
       const isDefense = state.turn > 1 && Math.random() < state.boss.defenseChance;
       state.phase = isDefense ? 'defense' : 'attack';
-      /* Lượt phòng thủ được cộng thêm 3 giây để đọc kỹ câu và bắt lỗi dễ dàng hơn */
-      state.turnDurationMs = (state.boss.timeSec + (isDefense ? 3.0 : 0)) * 1000;
+      /* Lượt phòng thủ được cộng thêm 3 giây để đọc kỹ câu và bắt lỗi dễ dàng hơn (trừ boss khóa giờ chuẩn) */
+      state.turnDurationMs = (state.boss.timeSec + (isDefense && !state.boss.strictTime ? 3.0 : 0)) * 1000;
       if (isDefense) renderDefenseTurn();
       else renderAttackTurn();
     }
@@ -14903,9 +16019,20 @@
       setSpriteAnim(playerSpriteEl, isCrit ? 'is-hook' : 'is-jab');
       setSpriteAnim(bossSpriteEl, 'is-hit');
       triggerShake(isCrit);
-      sfxPunch(isCrit);
-      spawnBurst(0.70, 0.50, isCrit ? ['#fb923c', '#fde047', '#ffffff'] : ['#2dd4bf', '#fde047'], isCrit ? 22 : 13, isCrit);
-      spawnPopup((isCrit ? '⚡ CRIT ' : '') + '-' + dmg + ' HP', 0.72, 0.34, isCrit ? 'pop-crit' : 'pop-dmg');
+      if (isCrit) {
+        sfxPunch(true);
+        sfxLightning();
+        triggerFlash('white');
+        triggerSpeedlines(540, false);
+        triggerSkillCutin('SPEED CRITICAL · ' + (elapsedMs / 1000).toFixed(2) + 's', '⚡ THUNDER HOOK!', 'crit');
+        spawnEnergySlash('hook');
+        spawnLightning(0.42, 0.56, 0.72, 0.48, '#fde047', 3);
+      } else {
+        sfxPunch(false);
+        spawnEnergySlash('jab');
+      }
+      spawnBurst(0.70, 0.50, isCrit ? ['#fb923c', '#fde047', '#f43f5e', '#ffffff'] : ['#2dd4bf', '#38bdf8', '#fde047'], isCrit ? 30 : 18, true);
+      spawnPopup((isCrit ? '⚡ CRIT ' : '🥊 ') + '-' + dmg + ' HP', 0.72, 0.34, isCrit ? 'pop-crit' : 'pop-dmg');
       speakAcademic(item.speak || item.answer);
       showFeed('✓ Đòn trúng đích (' + (elapsedMs / 1000).toFixed(2) + 's · -' + dmg + ' HP)! ' + item.explain, true);
 
@@ -14933,6 +16060,9 @@
       setSpriteAnim(playerSpriteEl, 'is-hit');
       triggerShake(false);
       flashVignette('flash-hit');
+      triggerFlash('red');
+      spawnEnergySlash('boss');
+      spawnBurst(0.28, 0.50, ['#f43f5e', '#fb923c', '#ffffff'], 16, true);
       sfxMiss();
       spawnPopup('COUNTER -' + recoil + ' HP', 0.28, 0.36, 'pop-hurt');
       showFeed('✕ Đánh trượt! Đáp án đúng là "' + item.answer + '". ' + item.explain, false);
@@ -15000,8 +16130,13 @@
       setSpriteAnim(playerSpriteEl, 'is-block');
       setSpriteAnim(bossSpriteEl, 'is-hit');
       flashVignette('flash-block');
+      triggerFlash('cyan');
+      triggerSpeedlines(500, false);
+      triggerSkillCutin('PERFECT GUARD & COUNTER', '🛡️ AEGIS PARRY!', 'block');
+      spawnAegisShield();
       sfxBlock();
-      spawnBurst(0.35, 0.50, ['#38bdf8', '#e0f2fe', '#2dd4bf'], 16, true);
+      spawnBurst(0.35, 0.50, ['#38bdf8', '#e0f2fe', '#2dd4bf'], 22, true);
+      spawnBurst(0.70, 0.50, ['#38bdf8', '#fde047', '#ffffff'], 18, true);
       spawnPopup('🛡️ BLOCK! -' + dmg + (healed > 0 ? ' (+' + healed + ' HP)' : ''), 0.34, 0.30, 'pop-block');
       const fixedSentence = item.tokens.map((t, i) => i === item.errIdx ? item.fix.replace(/\(.*\)/g, '') : t).join(' ').replace(/\s+/g, ' ').trim();
       speakAcademic(fixedSentence);
@@ -15031,8 +16166,13 @@
       setSpriteAnim(playerSpriteEl, 'is-hit');
       triggerShake(true);
       flashVignette('flash-hit');
+      triggerFlash('red');
+      triggerSpeedlines(500, false);
+      triggerSkillCutin(state.boss.name.toUpperCase() + ' STRIKE', '💥 HEAVY COUNTER!', 'boss');
+      spawnEnergySlash('boss');
+      spawnLightning(0.68, 0.46, 0.28, 0.54, '#f43f5e', 3);
       sfxPunch(true);
-      spawnBurst(0.28, 0.52, ['#fb7185', '#ef4444', '#fde047'], 16, true);
+      spawnBurst(0.28, 0.52, ['#fb7185', '#ef4444', '#fde047'], 24, true);
       spawnPopup('💥 TRÚNG ĐÒN -' + dmgTaken + ' HP', 0.28, 0.34, 'pop-hurt');
       showFeed('✕ Đỡ trượt (-' + dmgTaken + ' HP)! Lỗi sai nằm ở "' + item.tokens[item.errIdx] + '" → ' + item.fix + '. ' + item.explain, false);
     }
@@ -15094,12 +16234,19 @@
 
       setSpriteAnim(playerSpriteEl, 'is-uppercut');
       setSpriteAnim(bossSpriteEl, 'is-hit');
-      triggerShake(true);
+      triggerShake(true, true);
       flashVignette('flash-ko');
+      triggerFlash('gold');
+      triggerSpeedlines(950, true);
+      triggerSkillCutin('ACADEMIC C1/C2 ULTIMATE · "' + matchedWord.toUpperCase() + '"', '🔥 DRAGON UPPERCUT K.O.!', 'ko');
       sfxPunch(true);
+      sfxLightning();
       sfxBell(1);
-      spawnBurst(0.70, 0.44, ['#fde047', '#fb923c', '#f43f5e', '#ffffff'], 34, true);
-      spawnPopup('💥 KNOCKOUT -' + dmg + ' HP!', 0.68, 0.26, 'pop-ko');
+      spawnEnergySlash('uppercut');
+      spawnLightning(0.68, 0.08, 0.70, 0.62, '#fde047', 4);
+      spawnLightning(0.34, 0.58, 0.72, 0.40, '#fb923c', 3);
+      spawnBurst(0.70, 0.44, ['#fde047', '#fb923c', '#f43f5e', '#ffffff'], 48, true);
+      spawnPopup('💥 KNOCKOUT -' + dmg + ' HP!', 0.68, 0.24, 'pop-ko');
       speakAcademic(matchedWord);
       showFeed('🔥 TUYỆT ĐỈNH! "' + item.base + '" → "' + matchedWord + '" (C1) tung đòn Knockout phá giáp -' + dmg + ' HP' + (healed > 0 ? ' & hồi +' + healed + ' HP' : '') + '!', true);
     } else {
@@ -15139,7 +16286,13 @@
       if (won) {
         setSpriteAnim(bossSpriteEl, 'is-ko', true);
         sfxBell(3);
-        spawnBurst(0.50, 0.35, ['#fde047', '#2dd4bf', '#38bdf8', '#fb7185', '#a78bfa'], 45, true);
+        sfxLightning();
+        triggerFlash('gold');
+        triggerSpeedlines(1200, true);
+        triggerSkillCutin('WBA CHAMPIONSHIP FINISH', '🏆 KNOCKOUT VICTORY!', 'ko');
+        spawnLightning(0.72, 0.05, 0.72, 0.70, '#fde047', 5);
+        spawnBurst(0.50, 0.35, ['#fde047', '#2dd4bf', '#38bdf8', '#fb7185', '#a78bfa'], 62, true);
+        spawnBurst(0.72, 0.48, ['#fde047', '#fb923c', '#ffffff'], 36, true);
         centerCueEl.textContent = '🏆 K.O.!';
       } else {
         setSpriteAnim(playerSpriteEl, 'is-ko', true);

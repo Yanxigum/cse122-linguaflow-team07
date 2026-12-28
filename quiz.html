@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f8faf9">
-  <title>NQP English — Đánh giá Năng lực Ngữ pháp & Từ vựng</title>
+  <title>NQP English — Official Computer-Based Grammar &amp; Vocabulary Assessment</title>
   <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,45 +114,281 @@
   <!-- ==================== NỘI DUNG TRANG: quiz.html ==================== -->
   <main id="main-content" class="spa-views">
 
-<!-- ==================== 5. QUIZ CÓ TÍNH GIỜ (quiz.html) ==================== -->
-    <div class="spa-view" id="view-quiz" data-view="quiz" data-page="quiz.html" data-roles="student,admin"
-         data-title="NQP English — Đánh giá Năng lực Ngữ pháp & Từ vựng">
-      <header class="page-head">
+<!-- ==================== 5. PRO COMPUTER-BASED TIMED QUIZ STUDIO (quiz.html) ==================== -->
+    <div class="spa-view" id="view-quiz" data-view="quiz" data-page="quiz.html" data-roles="student,teacher,admin"
+         data-title="NQP English — Official Computer-Based Grammar &amp; Vocabulary Assessment">
+      <header class="page-head qz-hero" id="qzLobbyHead">
         <div class="container">
-          <span class="eyebrow">ASSESSMENT CENTER · ĐÁNH GIÁ NĂNG LỰC</span>
-          <h1>Bài kiểm tra Ngữ pháp &amp; Từ vựng</h1>
-          <p class="lead">8 câu hỏi trọng tâm kèm giải thích chi tiết ngay sau từng lượt chọn. Thời gian làm bài tiêu chuẩn 3 phút.</p>
-          <div class="stat-strip">
-            <div class="stat-box"><b id="qzTimer">⏱ 03:00</b><span>THỜI GIAN CÒN LẠI</span></div>
-            <div class="stat-box"><b id="qzBest">Chưa có kỷ lục</b><span>KỶ LỤC CỦA BẠN</span></div>
+          <div class="qz-hero-row">
+            <div class="qz-hero-copy">
+              <span class="qz-board-kicker">NQP Assessment Centre · Computer-Based Testing</span>
+              <h1>Timed Grammar &amp; Vocabulary Assessment</h1>
+              <p class="lead">Practise under authentic computer-delivered examination conditions with distractor strike-out, review flags, scratchpad notes, live pace tracking, and topic-by-topic diagnostics.</p>
+            </div>
+            <div class="qz-hero-metrics" aria-label="Assessment statistics">
+              <div class="qz-metric-cell">
+                <b id="qzStatBank">45+</b>
+                <span>Items in bank</span>
+              </div>
+              <div class="qz-metric-cell">
+                <b id="qzBest">—</b>
+                <span>Best accuracy</span>
+              </div>
+              <div class="qz-metric-cell">
+                <b id="qzStatCompleted">0</b>
+                <span>Tests completed</span>
+              </div>
+            </div>
           </div>
         </div>
       </header>
 
-      <div class="section">
+      <div class="section qz-main-section">
         <div class="container">
-          <div class="quiz-box" id="quizBox">
-            <div class="progress-label"><span id="qzStep">Câu 1/8</span><span id="qzScore">Điểm: 0</span></div>
-            <div class="progress"><div class="progress-fill" id="qzBar"></div></div>
-            <p class="quiz-question" id="qzQuestion"></p>
-            <div class="quiz-options" id="qzOptions"></div>
-            <div class="quiz-explain" id="qzExplain"></div>
-            <div class="quiz-foot">
-              <span class="hint">Chọn một đáp án — chấm ngay và giải thích tại chỗ.</span>
-              <button type="button" class="btn btn-primary" id="qzNext" hidden>Câu tiếp →</button>
+          <!-- SCREEN 1: EDITORIAL ASSESSMENT LOBBY -->
+          <div id="qzLobby" class="qz-lobby-layout">
+            <div class="qz-lobby-main">
+              <div class="qz-section-bar">
+                <h2 style="margin:0;font-size:1.15rem">Available assessment modules</h2>
+                <span class="small muted" id="qzPackCountMeta">3 official modules</span>
+              </div>
+              <div class="qz-pack-list" id="qzPackGrid"></div>
+            </div>
+
+            <aside class="qz-lobby-desk">
+              <div class="card qz-desk-card">
+                <h3 style="margin:0 0 12px;font-size:0.98rem">Test session settings</h3>
+
+                <div class="field" style="margin-bottom:14px">
+                  <span class="label" style="margin-bottom:6px;display:block">Delivery mode</span>
+                  <div class="qz-seg-control" id="qzModeSeg" role="radiogroup" aria-label="Delivery mode">
+                    <button type="button" class="qz-seg-btn is-active" data-qz-mode="exam" role="radio" aria-checked="true">
+                      <strong>Exam simulation</strong>
+                      <span>Flag &amp; grade at end</span>
+                    </button>
+                    <button type="button" class="qz-seg-btn" data-qz-mode="practice" role="radio" aria-checked="false">
+                      <strong>Guided practice</strong>
+                      <span>Instant clue feedback</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="qz-desk-toggles">
+                  <label class="qz-toggle-row">
+                    <span>Randomise question order</span>
+                    <input type="checkbox" id="qzShuffleChk">
+                  </label>
+                  <label class="qz-toggle-row">
+                    <span>Subtle audio chimes</span>
+                    <input type="checkbox" id="qzSoundChk" checked>
+                  </label>
+                </div>
+
+                <div class="qz-shortcut-box">
+                  <span class="qz-shortcut-title">Keyboard shortcuts in test room</span>
+                  <div class="qz-shortcut-grid">
+                    <span><kbd>A</kbd>–<kbd>D</kbd> / <kbd>1</kbd>–<kbd>4</kbd> Answer</span>
+                    <span><kbd>←</kbd> <kbd>→</kbd> Navigate</span>
+                    <span><kbd>F</kbd> Flag for review</span>
+                    <span><kbd>N</kbd> Toggle notes</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card qz-desk-card">
+                <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+                  <h3 style="margin:0;font-size:0.98rem">Recent attempts</h3>
+                  <button type="button" class="btn btn-ghost btn-sm" id="qzClearHistBtn">Clear</button>
+                </div>
+                <div id="qzHistoryList"></div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- SCREEN 2: OFFICIAL PRO CBT WORKSTATION -->
+          <div id="quizBox" class="qz-cbt-shell" data-cbt-contrast="paper" data-cbt-size="md" hidden>
+            <!-- 2.1 Examination Header Chrome -->
+            <div class="qz-cbt-header">
+              <div class="qz-cbt-brand">
+                <span class="qz-cbt-seal">NQP CBT</span>
+                <div class="qz-cbt-meta">
+                  <strong id="qzCandLabel">Candidate · NQP-2026-0148</strong>
+                  <span id="qzPackTitle">Academic Grammar &amp; Vocabulary</span>
+                </div>
+              </div>
+
+              <button type="button" class="qz-cbt-timer" id="qzTimerBtn" title="Click to hide or show remaining time">
+                <span aria-hidden="true">⏱</span>
+                <b id="qzTimer">10:00</b>
+                <span class="qz-cbt-clock-sub" id="qzTimerSub">left</span>
+              </button>
+
+              <div class="qz-cbt-tools">
+                <button type="button" class="qz-cbt-tbtn-solo" id="qzNotesBtn" aria-expanded="false" title="Open scratchpad notes (N)">📝 Notes</button>
+                <div class="qz-cbt-tgroup" role="group" aria-label="Text size">
+                  <button type="button" class="qz-cbt-tbtn" data-qz-size="sm" title="Compact text">A−</button>
+                  <button type="button" class="qz-cbt-tbtn is-active" data-qz-size="md" title="Standard text">A</button>
+                  <button type="button" class="qz-cbt-tbtn" data-qz-size="lg" title="Large text">A+</button>
+                </div>
+                <div class="qz-cbt-tgroup" role="group" aria-label="Screen contrast">
+                  <button type="button" class="qz-cbt-tbtn is-active" data-qz-contrast="paper" title="Paper light">Light</button>
+                  <button type="button" class="qz-cbt-tbtn" data-qz-contrast="dark" title="Slate dark">Dark</button>
+                  <button type="button" class="qz-cbt-tbtn" data-qz-contrast="high" title="High contrast yellow">High</button>
+                </div>
+                <button type="button" class="qz-cbt-submit" id="qzSubmitBtn">Submit test</button>
+                <button type="button" class="qz-cbt-exit" id="qzExitBtn">Exit</button>
+              </div>
+              <div class="qz-time-rail" aria-hidden="true"><div class="qz-time-rail-fill" id="qzTimeRail"></div></div>
+            </div>
+
+            <!-- 2.2 Secondary Instruction Strip -->
+            <div class="qz-cbt-banner">
+              <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+                <strong id="qzStep">Question 1 of 15</strong>
+                <span class="qz-cbt-cat-pill" id="qzCatTag">Grammar</span>
+                <span class="qz-cbt-mode-pill" id="qzModePill">Exam Simulation</span>
+              </div>
+              <div class="row" style="gap:10px;align-items:center">
+                <span id="qzScore" style="font-size:0.78rem;font-weight:700;font-variant-numeric:tabular-nums">0 / 15 answered</span>
+                <div class="progress progress-sm" style="width:110px"><div class="progress-fill" id="qzBar"></div></div>
+              </div>
+            </div>
+
+            <!-- 2.3 Pro Split Workstation: Question Canvas + Navigator Sidebar -->
+            <div class="qz-cbt-workspace">
+              <div class="qz-cbt-stage">
+                <div class="qz-stage-toolbar">
+                  <div class="row" style="gap:10px;align-items:center">
+                    <span class="qz-cbt-qnum" id="qzQNum">01</span>
+                    <span class="qz-stage-hint">Select the best answer to complete or answer the item below.</span>
+                  </div>
+                  <div class="row" style="gap:6px">
+                    <button type="button" class="qz-tool-chip" id="qzSpeakBtn" title="Read sentence aloud (British English)">🔊 Listen</button>
+                    <button type="button" class="qz-tool-chip" id="qzFlagBtn" aria-pressed="false" title="Flag this question for review (F)">🚩 Flag</button>
+                  </div>
+                </div>
+
+                <!-- Dynamic Sentence Stem (fills blank live with chosen answer!) -->
+                <p class="qz-cbt-question" id="qzQuestion"></p>
+
+                <!-- Options with Radio + Distractor Strike-out -->
+                <div class="qz-cbt-options" id="qzOptions" role="radiogroup" aria-label="Answer choices"></div>
+
+                <!-- Practice Mode Instant Coaching Feedback -->
+                <div class="quiz-explain" id="qzExplain" aria-live="polite"></div>
+
+                <!-- Collapsible Candidate Scratchpad -->
+                <div class="qz-scratchpad" id="qzScratchpad" hidden>
+                  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+                    <strong style="font-size:0.78rem">📝 Candidate Scratchpad (private notes)</strong>
+                    <button type="button" class="qz-tool-chip" id="qzNotesClose">Hide</button>
+                  </div>
+                  <textarea class="qz-scratch-input" id="qzNotesArea" rows="3" placeholder="Jot down grammar rules, eliminated options, or reminders…"></textarea>
+                </div>
+
+                <div class="qz-stage-foot">
+                  <span class="qz-foot-tip">Tip: Click <strong>⊘</strong> to cross out eliminated choices · Press <kbd>A</kbd>–<kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></span>
+                  <div class="row" style="gap:8px">
+                    <button type="button" class="qz-cbt-nav" id="qzPrev">← Previous</button>
+                    <button type="button" class="qz-cbt-nav is-primary" id="qzNext">Next →</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Navigator Rail -->
+              <aside class="qz-cbt-rail" aria-label="Question navigator">
+                <div class="qz-rail-head">
+                  <strong>Question navigator</strong>
+                  <span id="qzRailSummary" style="font-size:0.74rem;font-variant-numeric:tabular-nums">0 / 15</span>
+                </div>
+
+                <div class="qz-rail-filters" id="qzRailFilters" role="tablist" aria-label="Filter questions">
+                  <button type="button" class="qz-rf-btn is-active" data-qz-filter="all" role="tab" aria-selected="true">All</button>
+                  <button type="button" class="qz-rf-btn" data-qz-filter="unanswered" role="tab" aria-selected="false">Unanswered</button>
+                  <button type="button" class="qz-rf-btn" data-qz-filter="flagged" role="tab" aria-selected="false">Flagged</button>
+                </div>
+
+                <div class="qz-cbt-palette" id="qzPalette"></div>
+
+                <div class="qz-rail-legend">
+                  <span><i class="qz-dot is-cur"></i> Current</span>
+                  <span><i class="qz-dot is-ans"></i> Answered</span>
+                  <span><i class="qz-dot is-flg"></i> Flagged</span>
+                  <span><i class="qz-dot"></i> Unanswered</span>
+                </div>
+
+                <button type="button" class="qz-rail-submit" id="qzRailSubmitBtn">Review &amp; submit test</button>
+              </aside>
             </div>
           </div>
 
-          <div class="result-panel" id="qzResult" hidden>
-            <span class="eyebrow">Kết quả cuối</span>
-            <div class="result-score" id="qzFinal"></div>
-            <p class="muted" id="qzTimeUsed"></p>
-            <p class="muted" id="qzVerdict"></p>
-            <div id="qzReview" style="text-align:left; margin-top: var(--space-4)"></div>
-            <div class="row">
-              <button type="button" class="btn btn-primary" id="qzRestart">↻ Làm lại (đặt lại giờ)</button>
-              <a class="btn btn-mint" href="flashcard.html">Ôn flashcard →</a>
-              <a class="btn btn-ghost" href="submit.html">Nộp bài tập →</a>
+          <!-- PRE-SUBMIT CONFIRMATION MODAL -->
+          <div class="modal-backdrop" id="qzConfirmModal" hidden>
+            <div class="modal-card qz-confirm-card" role="dialog" aria-modal="true" aria-labelledby="qzConfirmTitle">
+              <div class="modal-head">
+                <h2 id="qzConfirmTitle">Submit assessment?</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="qzConfirmClose" aria-label="Close">✕</button>
+              </div>
+              <p class="small muted" id="qzConfirmDesc" style="margin-bottom:16px">Review your completion summary before final grading.</p>
+              <div class="qz-confirm-stats" id="qzConfirmStats"></div>
+              <div class="row" style="justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap">
+                <button type="button" class="btn btn-ghost" id="qzConfirmJump" hidden>Jump to unfinished</button>
+                <button type="button" class="btn btn-outline" id="qzConfirmCancel">Return to test</button>
+                <button type="button" class="btn btn-primary" id="qzConfirmOk">Confirm &amp; submit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCREEN 3: EXECUTIVE DIAGNOSTIC SCORE CERTIFICATE -->
+          <div class="qz-report-wrap" id="qzResult" hidden>
+            <div class="card qz-cert-card">
+              <div class="qz-cert-grid">
+                <div class="qz-cert-ring-col">
+                  <div class="qz-gauge-wrap">
+                    <svg viewBox="0 0 120 120" width="128" height="128" aria-hidden="true">
+                      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="9"></circle>
+                      <circle id="qzGaugeArc" cx="60" cy="60" r="50" fill="none" stroke="var(--mint)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"></circle>
+                    </svg>
+                    <div class="qz-gauge-center">
+                      <strong id="qzGaugePct">0%</strong>
+                      <span id="qzCefrLabel">CEFR B2</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="qz-cert-body">
+                  <span class="qz-board-kicker" style="margin-bottom:6px">Official Assessment Score Report</span>
+                  <h2 id="qzResTitle" style="margin:0 0 6px;font-size:1.45rem">Assessment Completed</h2>
+                  <p class="small muted" id="qzTimeUsed" style="margin:0 0 14px"></p>
+                  <div class="qz-cert-kpis" id="qzSubScores"></div>
+                  <p class="small" id="qzVerdict" style="margin:14px 0 0;font-weight:600;color:var(--heading)"></p>
+                </div>
+              </div>
+
+              <div class="qz-mastery-section">
+                <h3 style="margin:0 0 12px;font-size:1rem">Performance by skill &amp; grammar topic</h3>
+                <div class="qz-mastery-grid" id="qzMasteryGrid"></div>
+              </div>
+
+              <div class="row" style="margin-top:20px;flex-wrap:wrap;gap:10px">
+                <button type="button" class="btn btn-primary" id="qzRestart">↻ Retake this module</button>
+                <button type="button" class="btn btn-outline" id="qzBackLobby">← All assessment modules</button>
+                <a class="btn btn-mint" href="flashcard.html">Review flashcards</a>
+                <a class="btn btn-ghost" href="mock-exam.html">Open IELTS / TOEIC CBT</a>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:var(--space-5)">
+              <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+                <h3 style="margin:0;font-size:1.05rem">Item-by-item answer key &amp; explanations</h3>
+                <div class="tabs" id="qzRevFilters" style="margin:0" role="tablist">
+                  <button type="button" class="tab active" data-qz-rev="all" role="tab" aria-selected="true">All</button>
+                  <button type="button" class="tab" data-qz-rev="wrong" role="tab" aria-selected="false">Incorrect</button>
+                  <button type="button" class="tab" data-qz-rev="flagged" role="tab" aria-selected="false">Flagged</button>
+                  <button type="button" class="tab" data-qz-rev="right" role="tab" aria-selected="false">Correct</button>
+                </div>
+              </div>
+              <div id="qzReview" class="qz-review-stack"></div>
             </div>
           </div>
         </div>
