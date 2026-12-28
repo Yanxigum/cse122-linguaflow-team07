@@ -12,25 +12,28 @@
   /* Danh sách menu cho từng vai trò */
   const ROLE_MENUS = {
     guest: [
-      { label: 'Trang chủ',   href: 'index.html',   icon: '🏠' },
-      { label: 'Học thử mẫu', href: 'lessons.html', icon: '✨' },
-      { label: 'Đăng ký',     href: 'register.html',icon: '📝' }
+      { label: 'Trang chủ',     href: 'index.html',     icon: '🏠' },
+      { label: 'Học thử mẫu',   href: 'lessons.html',   icon: '✨' },
+      { label: 'Flashcard mẫu', href: 'flashcard.html', icon: '🗂️' }
     ],
     student: [
-      { label: 'Trang chủ',  href: 'student.html',   icon: '📊' },
+      { label: 'Trang chủ',  href: 'index.html',     icon: '🏠' },
+      { label: 'Bài học',    href: 'lessons.html',   icon: '📘' },
       { label: 'Flashcard',  href: 'flashcard.html', icon: '🗂️' },
       { label: 'Luyện nghe', href: 'listening.html', icon: '🎧' },
       { label: 'Làm Quiz',   href: 'quiz.html',      icon: '❓' },
       { label: 'Nộp bài',    href: 'submit.html',    icon: '📤' }
     ],
     teacher: [
-      { label: 'Từ vựng',  href: 'vocab-admin.html',     icon: '📚' },
-      { label: 'Bài nghe', href: 'listening-admin.html', icon: '🎧' },
-      { label: 'Tạo quiz', href: 'quiz-admin.html',      icon: '🧩' },
-      { label: 'Bài nộp',  href: 'submissions.html',     icon: '📥' },
-      { label: 'Chấm bài', href: 'grading.html',         icon: '✅' }
+      { label: 'Dashboard', href: 'dashboard.html',       icon: '📊' },
+      { label: 'Từ vựng',   href: 'vocab-admin.html',     icon: '📚' },
+      { label: 'Bài nghe',  href: 'listening-admin.html', icon: '🎧' },
+      { label: 'Tạo quiz',  href: 'quiz-admin.html',      icon: '🧩' },
+      { label: 'Bài nộp',   href: 'submissions.html',     icon: '📥' },
+      { label: 'Chấm bài',  href: 'grading.html',         icon: '✅' }
     ],
     admin: [
+      { label: 'Dashboard',  href: 'dashboard.html',   icon: '📊' },
       { label: 'Người dùng', href: 'users.html',       icon: '👥' },
       { label: 'Bài nộp',    href: 'submissions.html', icon: '📥' },
       { label: 'Chấm bài',   href: 'grading.html',     icon: '✅' },
@@ -123,7 +126,13 @@
     const meta = auth ? auth.getRoleMeta(role) : { label: role };
     if (profileName) profileName.textContent = user ? user.name : 'Khách vãng lai';
     if (profileRole) profileRole.textContent = meta.label;
-    if (profileAvatar) profileAvatar.textContent = user ? initials(user.name) : 'K';
+    if (profileAvatar) {
+      profileAvatar.textContent = '';
+      const img = document.createElement('img');
+      img.src = 'assets/avatar.png';
+      img.alt = user ? user.name : 'NQP English';
+      profileAvatar.appendChild(img);
+    }
   }
 
   /* Cập nhật nhãn vai trò cạnh logo thương hiệu */
@@ -140,6 +149,95 @@
     if (brand) brand.setAttribute('href', meta.home);
   }
 
+  /* Modal xác thực mật khẩu khi chuyển sang vai trò Admin */
+  let adminPassCallbacks = { onSuccess: null, onCancel: null };
+
+  function promptAdminSwitch(onSuccess, onCancel) {
+    const auth = getAuth();
+    if (!auth) return;
+    const current = auth.getCurrentUser();
+    if (current && current.role === 'admin' && current.adminVerified === true) {
+      if (typeof onSuccess === 'function') onSuccess();
+      return;
+    }
+
+    adminPassCallbacks = {
+      onSuccess: typeof onSuccess === 'function' ? onSuccess : null,
+      onCancel: typeof onCancel === 'function' ? onCancel : null
+    };
+
+    let backdrop = document.getElementById('fsAdminPassModal');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'fsAdminPassModal';
+      backdrop.className = 'modal-backdrop';
+      backdrop.innerHTML =
+        '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fsAdminPassTitle">' +
+          '<div class="modal-head">' +
+            '<h2 id="fsAdminPassTitle">🛡️ Xác thực Quản trị viên</h2>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="fsAdminPassClose">✕ Đóng</button>' +
+          '</div>' +
+          '<p class="small muted" style="margin-bottom:var(--space-4)">Khu vực Quản trị viên (Admin) của NQP English yêu cầu nhập mật khẩu để truy cập.</p>' +
+          '<form id="fsAdminPassForm" novalidate>' +
+            '<div class="field">' +
+              '<label class="label" for="fsAdminPassInput">Mật khẩu Admin <span class="req">*</span></label>' +
+              '<input class="input" id="fsAdminPassInput" type="password" placeholder="Nhập mật khẩu Admin..." autocomplete="current-password" required>' +
+            '</div>' +
+            '<div class="alert alert-danger" id="fsAdminPassErr" hidden style="margin-bottom:var(--space-4)"></div>' +
+            '<div class="row" style="justify-content:flex-end">' +
+              '<button type="button" class="btn btn-ghost" id="fsAdminPassCancel">Hủy</button>' +
+              '<button type="submit" class="btn btn-primary">Xác nhận</button>' +
+            '</div>' +
+          '</form>' +
+        '</div>';
+      document.body.appendChild(backdrop);
+
+      const closeAndCancel = () => {
+        backdrop.hidden = true;
+        const cb = adminPassCallbacks.onCancel;
+        adminPassCallbacks = { onSuccess: null, onCancel: null };
+        if (cb) cb();
+      };
+
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) closeAndCancel();
+      });
+      backdrop.querySelector('#fsAdminPassClose').addEventListener('click', closeAndCancel);
+      backdrop.querySelector('#fsAdminPassCancel').addEventListener('click', closeAndCancel);
+      backdrop.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !backdrop.hidden) closeAndCancel();
+      });
+
+      backdrop.querySelector('#fsAdminPassForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = backdrop.querySelector('#fsAdminPassInput');
+        const errBox = backdrop.querySelector('#fsAdminPassErr');
+        const res = auth.switchRole('admin', { password: input.value });
+        if (!res.ok) {
+          errBox.textContent = res.error || 'Mật khẩu Admin không chính xác.';
+          errBox.hidden = false;
+          input.select();
+          input.focus();
+          return;
+        }
+        errBox.hidden = true;
+        input.value = '';
+        backdrop.hidden = true;
+        const cb = adminPassCallbacks.onSuccess;
+        adminPassCallbacks = { onSuccess: null, onCancel: null };
+        notify('🛡️ Xác thực Admin thành công!');
+        if (cb) cb();
+      });
+    }
+
+    const input = backdrop.querySelector('#fsAdminPassInput');
+    const errBox = backdrop.querySelector('#fsAdminPassErr');
+    if (errBox) errBox.hidden = true;
+    if (input) input.value = '';
+    backdrop.hidden = false;
+    if (input) input.focus();
+  }
+
   /* Tạo modal đăng nhập nhanh (hỗ trợ cả email thật trong fs-users-v1 và 1-click demo) */
   function openLoginModal() {
     const auth = getAuth();
@@ -152,18 +250,18 @@
       backdrop.innerHTML =
         '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fsLoginTitle">' +
           '<div class="modal-head">' +
-            '<h2 id="fsLoginTitle">Đăng nhập FlashStudy</h2>' +
+            '<h2 id="fsLoginTitle">Đăng nhập NQP English</h2>' +
             '<button type="button" class="btn btn-ghost btn-sm" id="fsLoginClose">✕ Đóng</button>' +
           '</div>' +
           '<form id="fsLoginForm" novalidate>' +
             '<div class="field">' +
               '<label class="label" for="fsLoginEmail">Email tài khoản <span class="req">*</span></label>' +
-              '<input class="input" id="fsLoginEmail" type="email" placeholder="VD: phong.admin@e.tlu.edu.vn" required>' +
-              '<span class="hint">Tài khoản bị khóa trong trang Quản lý người dùng sẽ không đăng nhập được.</span>' +
+              '<input class="input" id="fsLoginEmail" type="email" placeholder="VD: quang.sv@e.tlu.edu.vn" required>' +
+              '<span class="hint">Tài khoản bị khóa trong trang Quản lý người dùng sẽ không đăng nhập được. Tài khoản Admin yêu cầu đúng mật khẩu quản trị.</span>' +
             '</div>' +
             '<div class="field">' +
               '<label class="label" for="fsLoginPass">Mật khẩu</label>' +
-              '<input class="input" id="fsLoginPass" type="password" placeholder="Tối thiểu 4 ký tự (mô phỏng)">' +
+              '<input class="input" id="fsLoginPass" type="password" placeholder="Nhập mật khẩu tài khoản">' +
             '</div>' +
             '<div class="alert alert-danger" id="fsLoginErr" hidden style="margin-bottom:var(--space-4)"></div>' +
             '<button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>' +
@@ -173,7 +271,7 @@
           '<div class="row">' +
             '<button type="button" class="btn btn-ghost btn-sm" data-quick-role="student">🎓 Sinh viên</button>' +
             '<button type="button" class="btn btn-ghost btn-sm" data-quick-role="teacher">👩‍🏫 Giảng viên</button>' +
-            '<button type="button" class="btn btn-ghost btn-sm" data-quick-role="admin">🛡️ Admin</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-quick-role="admin">🛡️ Admin (Cần mật khẩu)</button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(backdrop);
@@ -186,9 +284,14 @@
       });
       backdrop.querySelectorAll('[data-quick-role]').forEach(btn => {
         btn.addEventListener('click', () => {
-          auth.switchRole(btn.dataset.quickRole);
+          const targetRole = btn.dataset.quickRole;
           backdrop.hidden = true;
-          notify('✓ Đã chuyển sang vai trò ' + auth.getRoleMeta(btn.dataset.quickRole).label + '.');
+          if (targetRole === 'admin') {
+            promptAdminSwitch();
+            return;
+          }
+          auth.switchRole(targetRole);
+          notify('✓ Đã chuyển sang vai trò ' + auth.getRoleMeta(targetRole).label + '.');
         });
       });
       backdrop.querySelector('#fsLoginForm').addEventListener('submit', e => {
@@ -244,8 +347,13 @@
       select.appendChild(opt);
     });
     select.addEventListener('change', () => {
-      auth.switchRole(select.value);
-      notify('🔄 Đã đổi vai trò: ' + auth.getRoleMeta(select.value).label);
+      const nextRole = select.value;
+      if (nextRole === 'admin') {
+        promptAdminSwitch(null, () => { select.value = role; });
+        return;
+      }
+      auth.switchRole(nextRole);
+      notify('🔄 Đã đổi vai trò: ' + auth.getRoleMeta(nextRole).label);
     });
     actions.appendChild(select);
 
@@ -256,7 +364,10 @@
       pill.title = user.name + ' (' + user.email + ')';
       const av = document.createElement('span');
       av.className = 'avatar';
-      av.textContent = initials(user.name);
+      const avImg = document.createElement('img');
+      avImg.src = 'assets/avatar.png';
+      avImg.alt = user.name;
+      av.appendChild(avImg);
       const nm = document.createElement('span');
       nm.className = 'nav-user-name';
       nm.textContent = user.name;
@@ -373,6 +484,8 @@
   global.FlashNav = {
     ROLE_MENUS,
     renderAll,
-    openLoginModal
+    openLoginModal,
+    promptAdminSwitch,
+    notify
   };
 })(typeof window !== 'undefined' ? window : globalThis);

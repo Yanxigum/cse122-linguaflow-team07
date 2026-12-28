@@ -3,119 +3,303 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlashStudy — Flashcard lật (TASK-04)</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f8f7">
+  <meta name="description" content="NQP English — Nền tảng học tiếng Anh toàn diện chuẩn CEFR A1–C2: 720+ từ vựng IPA, 54+ bài luyện nghe Shadowing &amp; Dictation, phòng thi thử IELTS &amp; TOEIC chuẩn thật và Boxing Arena.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NQP English — Nền tảng Học Tiếng Anh Toàn Diện Chuẩn CEFR A1–C2">
+  <meta property="og:description" content="Lộ trình ngữ pháp CEFR A1–C2, 720+ từ vựng Flashcard SRS, luyện nghe Shadowing AI, phòng thi thử IELTS/TOEIC và đấu trường Boxing WBA.">
+  <title>NQP English — Flashcard Từ vựng Thông minh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d7a6c'/%3E%3Cstop offset='100%25' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%23ffffff'%3ENQP%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/student.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tienganhcss.css">
 </head>
 <body>
 
-  <nav class="navbar">
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <!-- ==================== THANH ĐIỀU HƯỚNG LINH ĐỘNG (DESKTOP · LAPTOP · TABLET · MOBILE) ==================== -->
+  <nav class="navbar" aria-label="Điều hướng chính">
     <div class="container navbar-inner">
-      <a class="brand" href="student.html">
-        <span class="brand-mark">F</span>
-        FlashStudy <span class="tag tag-mint" style="margin-left:4px">Flashcard</span>
-      </a>
-      <ul class="nav-links">
-        <li><a href="student.html">Trang chủ</a></li>
-        <li><a href="flashcard.html" class="active">Flashcard</a></li>
-        <li><a href="quiz.html">Quiz</a></li>
-        <li><a href="submit.html">Nộp bài</a></li>
-        <li><a href="teacher.html">Giảng viên</a></li>
-      </ul>
-      <label class="switch" title="Chuyển giao diện sáng / tối">
-        <input type="checkbox" id="themeToggle">
-        <span class="switch-track"></span>
-        <span id="themeLabel">🌙 Tối</span>
-      </label>
+      <div class="nav-left-cluster">
+        <button type="button" class="nav-drawer-btn" id="navDrawerBtn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="nav-burger-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path class="burger-top" d="M4 7h16"></path>
+            <path class="burger-mid" d="M4 12h16"></path>
+            <path class="burger-bot" d="M4 17h16"></path>
+          </svg>
+        </button>
+        <a class="brand" href="index.html" aria-label="NQP English — Về trang chủ">
+          <span class="brand-mark"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e46'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%23ffffff'%3ENQP%3C/text%3E%3C/svg%3E" width="34" height="34" alt=""></span>
+          <span class="brand-text" translate="no">NQP English</span>
+        </a>
+      </div>
+
+      <ul class="nav-links" id="primaryNavList"></ul>
+
+      <div class="nav-right-cluster">
+        <div class="nqp-habit-wrap" id="nqpHabitWrap" hidden>
+          <button type="button" class="nqp-habit-pill" id="nqpHabitBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="nqpHabitPopover" title="Chuỗi ngày học &amp; Mục tiêu 30 phút/ngày">
+            <span class="nqp-habit-flame" aria-hidden="true">🔥</span>
+            <span id="nqpHabitPillText">1 ngày · 0/30p</span>
+          </button>
+          <div class="nqp-habit-popover" id="nqpHabitPopover" role="dialog" aria-label="Mục tiêu học tập hằng ngày" hidden>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong style="font-size:0.9rem">🔥 Thói quen học mỗi ngày</strong>
+              <span class="tag tag-mint" id="nqpStreakBadge">Chuỗi 1 ngày</span>
+            </div>
+            <div class="nqp-habit-ring-row">
+              <div class="nqp-ring-box">
+                <svg viewBox="0 0 44 44" width="54" height="54" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="4.5"></circle>
+                  <circle id="nqpGoalArc" cx="22" cy="22" r="18" fill="none" stroke="var(--mint)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"></circle>
+                </svg>
+                <span class="nqp-ring-pct" id="nqpGoalPct">0%</span>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:0.86rem" id="nqpGoalStatus">Hôm nay: 0 / 30 phút · 0/300 EXP</div>
+                <p class="small muted" style="margin:2px 0 0" id="nqpGoalHint">Đạt tối đa 30 phút/ngày (300 EXP) hệ thống sẽ tự dừng cộng EXP.</p>
+              </div>
+            </div>
+            <div class="nqp-week-dots" id="nqpWeekDots" aria-label="Lịch học 7 ngày gần nhất"></div>
+            <div style="margin-top:10px">
+              <span class="small muted" style="font-weight:700;display:block;margin-bottom:6px">Mục tiêu mỗi ngày (tối đa 30 phút · dừng EXP ở 30p):</span>
+              <div class="nqp-goal-btns" id="nqpGoalBtns">
+                <button type="button" class="nqp-goal-opt" data-goal-min="10">10p · Nhẹ</button>
+                <button type="button" class="nqp-goal-opt" data-goal-min="15">15p · Vừa</button>
+                <button type="button" class="nqp-goal-opt" data-goal-min="20">20p · Khá</button>
+                <button type="button" class="nqp-goal-opt is-active" data-goal-min="30">30p · Tối đa</button>
+              </div>
+            </div>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+              <label class="check small" style="margin:0"><input type="checkbox" id="nqpRemindChk" checked> Nhắc nhở nhẹ nhàng</label>
+              <a class="small" href="chill-mode.html" style="font-weight:700">🌿 Hôm nay mệt? Học nhẹ →</a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-actions" data-fs-nav-actions="true"></div>
+        <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện Sáng / Tối">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </nav>
 
-  <header class="page-head">
-    <div class="container">
-      <span class="eyebrow">TASK-04 · js/flashcard.js</span>
-      <h1>Flashcard lật — Unit 2: Academic Vocabulary</h1>
-      <p class="lead">Bấm vào thẻ (hoặc phím Space) để lật. Dùng nút Trước / Sau để chuyển thẻ,
-        đánh dấu Đã thuộc / Chưa thuộc — hệ thống ghi nhớ cho lần sau.</p>
-      <div class="stat-strip">
-        <div class="stat-box"><b id="countKnown">0</b><span>ĐÃ THUỘC</span></div>
-        <div class="stat-box"><b id="countUnknown">0</b><span>CHƯA THUỘC</span></div>
-        <div class="stat-box"><b id="countLeft">8</b><span>CHƯA ĐÁNH DẤU</span></div>
+  <!-- Ngăn kéo điều hướng trượt (Tablet & Mobile) -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop" hidden></div>
+  <aside class="mobile-nav-drawer" id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="Menu điều hướng đầy đủ" hidden>
+    <div class="mnd-head">
+      <div class="mnd-brand-wrap">
+        <span class="brand-mark"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e46'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%23ffffff'%3ENQP%3C/text%3E%3C/svg%3E" width="32" height="32" alt=""></span>
+        <div>
+          <strong class="mnd-title" translate="no">NQP English</strong>
+          <span class="mnd-role-pill" id="mndRolePill">Khách tham quan</span>
+        </div>
       </div>
+      <button type="button" class="mnd-close-btn" id="mndCloseBtn" aria-label="Đóng menu">✕</button>
     </div>
-  </header>
+    <div class="mnd-search-wrap">
+      <input class="input mnd-search-input" id="mobileNavSearch" type="search" aria-label="Tìm nhanh bài học và tính năng" placeholder="🔍 Tìm nhanh bài học, Boxing, IPA, IELTS…" autocomplete="off" spellcheck="false">
+    </div>
+    <nav class="mnd-body" id="mobileNavBody" aria-label="Danh mục trang"></nav>
+    <div class="mnd-foot" id="mobileNavFoot"></div>
+  </aside>
 
-  <main class="section">
-    <div class="container">
-      <div class="study-stage" id="fcStage">
-        <div class="progress-label"><span id="fcStep">Thẻ 1/8</span><span id="fcMarkTag" class="tag tag-outline">○ Chưa đánh dấu</span></div>
-        <div class="progress" style="margin-bottom: var(--space-4)"><div class="progress-fill" id="fcBar"></div></div>
+  <!-- Thanh điều hướng đáy màn hình cho Điện thoại (≤ 768px) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Điều hướng nhanh di động"></nav>
 
-        <button class="flashcard study-card" id="fcCard" aria-pressed="false" aria-label="Lật thẻ flashcard">
-          <span class="flashcard-inner">
-            <span class="flashcard-face flashcard-front">
-              <span class="tag tag-yellow" style="justify-self:center">Bấm để lật · Space</span>
-              <span class="study-word" id="fcWord"></span>
-              <span class="study-phonetic" id="fcPhonetic"></span>
-            </span>
-            <span class="flashcard-face flashcard-back">
-              <span class="tag tag-yellow" style="justify-self:center">Nghĩa tiếng Việt</span>
-              <span class="study-answer" id="fcMeaning"></span>
-              <span class="study-example" id="fcExample"></span>
-            </span>
-          </span>
-        </button>
+  <!-- ==================== NỘI DUNG TRANG: flashcard.html ==================== -->
+  <main id="main-content" class="spa-views">
 
-        <div class="study-controls">
-          <button class="btn btn-ghost" id="btnPrev" aria-label="Thẻ trước">← Trước</button>
-          <button class="btn btn-outline" id="btnFlip">↻ Lật thẻ</button>
-          <button class="btn btn-ghost" id="btnNext" aria-label="Thẻ sau">Sau →</button>
+<!-- ==================== 3. FLASHCARD LẬT (flashcard.html) ==================== -->
+    <div class="spa-view" id="view-flashcard" data-view="flashcard" data-page="flashcard.html" data-roles="student,teacher,admin"
+         data-title="NQP English — Flashcard Từ vựng Thông minh">
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">SMART VOCABULARY · 720+ TỪ VỰNG &amp; THÀNH NGỮ (16 CHỦ ĐỀ)</span>
+          <h1 id="fcDeckTitle">Flashcard Từ vựng Thông minh</h1>
+          <p class="lead">Mỗi lượt hiển thị <strong>8 từ vựng</strong> để bạn ghi nhớ sâu mà không bị quá tải — hoàn thành xong 8 từ hệ thống tự động nạp <strong>8 từ mới tiếp theo</strong>.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="countKnown">0</b><span>ĐÃ THUỘC</span></div>
+            <div class="stat-box"><b id="countUnknown">0</b><span>CHƯA THUỘC</span></div>
+            <div class="stat-box"><b id="countSrsDue">0</b><span>ĐẾN HẠN ÔN SRS</span></div>
+            <div class="stat-box"><b id="countLeft">0</b><span>CHƯA ĐÁNH DẤU</span></div>
+          </div>
         </div>
-        <div class="study-controls">
-          <button class="btn btn-danger" id="btnUnknown">✕ Chưa thuộc (1)</button>
-          <button class="btn btn-mint" id="btnKnown">✓ Đã thuộc (2)</button>
-        </div>
+      </header>
 
-        <div class="row" style="justify-content:center; margin-top: var(--space-5)">
-          <label class="check"><input type="checkbox" id="onlyUnknown"> Chỉ ôn thẻ chưa thuộc</label>
-          <button class="btn btn-outline btn-sm" id="btnResetMarks">Xóa toàn bộ đánh dấu</button>
-        </div>
-        <p class="hint" style="text-align:center; margin-top: var(--space-3)">
-          Phím tắt: ← → chuyển thẻ · Space lật · 1 chưa thuộc · 2 đã thuộc
-        </p>
-      </div>
+      <div class="section">
+        <div class="container">
+          <div class="fc-deck-bar card">
+            <div class="fc-deck-select-wrap">
+              <label class="label" for="fcDeckSelect" style="margin:0">📚 Chủ đề:</label>
+              <select class="select" id="fcDeckSelect" aria-label="Chọn bộ thẻ từ vựng"></select>
+            </div>
+            <div class="row" style="flex-wrap:wrap;gap:6px">
+              <button type="button" class="btn btn-outline btn-sm" id="btnSrsMode" aria-pressed="false" title="Tự động xếp lịch ôn từ theo đường cong quên SM-2">🧠 Ôn ngắt quãng SRS</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnSpeakWord" title="Nghe phát âm Anh–Mỹ">🇺🇸 US</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnSpeakUk" title="Nghe phát âm Anh–Anh">🇬🇧 UK</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnShuffleDeck" title="Trộn ngẫu nhiên và lấy 8 từ mới">🔀 Trộn</button>
+              <button type="button" class="btn btn-mint btn-sm" id="btnNextBatch" title="Chuyển ngay sang đợt 8 từ mới tiếp theo">⏭ 8 từ mới</button>
+            </div>
+          </div>
 
-      <div class="result-panel" id="fcEmpty" hidden>
-        <span class="eyebrow">Tuyệt vời!</span>
-        <div class="result-score">🎉</div>
-        <p class="muted">Bạn đã đánh dấu thuộc hết các thẻ trong bộ lọc hiện tại. Bỏ lọc để xem lại cả bộ, hoặc xóa đánh dấu để ôn từ đầu.</p>
+          <div class="study-stage" id="fcStage">
+            <div class="progress-label">
+              <span id="fcStep">Thẻ 1/8</span>
+              <div class="row" style="gap:6px">
+                <span id="fcSrsPill" class="tag tag-blue" title="Lịch ôn ngắt quãng SRS">🧠 SRS: Mới</span>
+                <span id="fcMarkTag" class="tag tag-outline">○ Chưa đánh dấu</span>
+              </div>
+            </div>
+            <div class="progress" style="margin-bottom: var(--space-4)"><div class="progress-fill" id="fcBar"></div></div>
+
+            <button type="button" class="flashcard study-card" id="fcCard" aria-pressed="false" aria-label="Lật thẻ flashcard">
+              <span class="flashcard-inner">
+                <span class="flashcard-face flashcard-front">
+                  <div class="row" style="justify-content:center;gap:6px">
+                    <span class="tag tag-mint" id="fcTopicBadge">B1 · Học thuật</span>
+                    <span class="tag tag-yellow">Bấm để lật · Space</span>
+                  </div>
+                  <span class="study-word" id="fcWord"></span>
+                  <span class="study-phonetic" id="fcPhonetic"></span>
+                </span>
+                <span class="flashcard-face flashcard-back">
+                  <span class="study-answer" id="fcMeaning"></span>
+                  <span class="study-example" id="fcExample"></span>
+                </span>
+              </span>
+            </button>
+
+            <div class="study-controls">
+              <button type="button" class="btn btn-ghost" id="btnPrev" aria-label="Thẻ trước">← Trước</button>
+              <button type="button" class="btn btn-outline" id="btnFlip">↻ Lật thẻ</button>
+              <button type="button" class="btn btn-ghost" id="btnNext" aria-label="Thẻ sau">Sau →</button>
+            </div>
+            <div class="study-controls">
+              <button type="button" class="btn btn-danger" id="btnUnknown">✕ Chưa thuộc</button>
+              <button type="button" class="btn btn-mint" id="btnKnown">✓ Đã thuộc</button>
+            </div>
+
+            <div class="row" style="justify-content:center; margin-top: var(--space-5)">
+              <label class="check"><input type="checkbox" id="onlyUnknown"> Chỉ ôn thẻ chưa thuộc</label>
+              <button type="button" class="btn btn-outline btn-sm" id="btnResetMarks">Xóa toàn bộ đánh dấu</button>
+            </div>
+            <p class="hint" style="text-align:center; margin-top: var(--space-3)">
+              Phím tắt: &lt; &gt; (hoặc ← →) chuyển thẻ · Space lật thẻ
+            </p>
+          </div>
+
+          <div class="result-panel" id="fcEmpty" hidden>
+            <span class="eyebrow">Tuyệt vời!</span>
+            <div class="result-score">🎉</div>
+            <p class="muted">Bạn đã đánh dấu thuộc hết các thẻ trong bộ lọc hiện tại. Bỏ lọc để xem lại cả bộ, hoặc xóa đánh dấu để ôn từ đầu.</p>
+          </div>
+
+          <!-- TẠO BÀI ĐỌC NGẮN & QUIZ TỪ TỪ VỰNG YẾU / ĐẾN HẠN SRS -->
+          <div class="card nqp-weak-gen" style="margin-top:var(--space-6)">
+            <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+              <div>
+                <span class="eyebrow" style="margin-bottom:4px">AI PERSONALIZED REVIEW · BÀI ĐỌC &amp; QUIZ TỪ TỪ YẾU</span>
+                <h2 style="font-size:var(--text-lg);margin:0">✨ Gom từ hay sai thành Truyện ngắn &amp; Quiz ôn tập</h2>
+                <p class="small muted" style="margin:4px 0 0">Hệ thống tự lọc các từ bạn đánh dấu <strong>Chưa thuộc</strong>, từ <strong>đến hạn SRS</strong> hoặc lỗi sai từ Boxing Arena để dệt thành một đoạn truyện song ngữ kèm câu hỏi kiểm tra ngay.</p>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnGenWeakStory">✨ Tạo truyện &amp; Quiz từ từ yếu</button>
+            </div>
+            <div id="weakStoryOutput" hidden style="margin-top:var(--space-4)"></div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
 
-  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
-    <div class="container row" style="justify-content:space-between">
-      <span>FlashStudy · TASK-04 JS flashcard lật · <code>js/flashcard.js</code></span>
-      <span>Đánh dấu lưu trong localStorage</span>
+  <!-- ==================== FOOTER CHUYÊN NGHIỆP & TOAST DÙNG CHUNG ==================== -->
+  <footer class="site-footer pro-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e46'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%23ffffff'%3ENQP%3C/text%3E%3C/svg%3E" width="34" height="34" alt="NQP English"></span>
+            NQP English
+          </a>
+          <p>Nền tảng rèn luyện tiếng Anh học thuật &amp; giao tiếp thực chiến chuẩn khung tham chiếu châu Âu CEFR A1 – C2.</p>
+          <div class="pro-footer-badges">
+            <span class="tag tag-mint">CEFR A1 – C2</span>
+            <span class="tag tag-outline">IELTS &amp; TOEIC Ready</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Kỹ năng cốt lõi</h4>
+          <ul class="footer-links">
+            <li><a href="flashcard.html">Flashcard Từ vựng IPA</a></li>
+            <li><a href="listening.html">Luyện nghe Đa ngữ cảnh</a></li>
+            <li><a href="shadowing.html">Shadowing Phát âm AI</a></li>
+            <li><a href="dictation.html">Chép chính tả Dictation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Lộ trình &amp; Đánh giá</h4>
+          <ul class="footer-links">
+            <li><a href="ielts-speaking.html">🗣️ Thi Nói IELTS 3 Parts</a></li>
+            <li><a href="vocab-podcast.html">🎧 Podcast Từ Vựng Rảnh Tay</a></li>
+            <li><a href="live-quiz.html">🏆 Live Quiz Showdown Lớp</a></li>
+            <li><a href="pvp-arena.html">⚔️ Đấu trường PvP 1v1</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Giảng dạy &amp; Học liệu</h4>
+          <ul class="footer-links">
+            <li><a href="vocab-admin.html">Ngân hàng Từ vựng</a></li>
+            <li><a href="listening-admin.html">Studio Biên soạn Bài nghe</a></li>
+            <li><a href="quiz-admin.html">Thiết kế Đề kiểm tra</a></li>
+            <li><a href="grading.html">Chấm điểm &amp; Nhận xét</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 NQP English Academy. All rights reserved.</span>
+        <div class="pro-footer-legal">
+          <a href="lessons.html">Chương trình đào tạo</a>
+          <span>·</span>
+          <a href="flashcard.html">Kho từ vựng 720+</a>
+          <span>·</span>
+          <a href="shadowing.html">AI Speaking Lab</a>
+        </div>
+      </div>
     </div>
   </footer>
 
-  <script>
-    const root = document.documentElement;
-    const toggle = document.getElementById('themeToggle');
-    const themeLabel = document.getElementById('themeLabel');
-    function applyTheme(dark) {
-      root.setAttribute('data-theme', dark ? 'dark' : 'light');
-      toggle.checked = dark;
-      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
-      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
-    }
-    applyTheme(localStorage.getItem('fs-theme') === 'dark');
-    toggle.addEventListener('change', () => applyTheme(toggle.checked));
-  </script>
-  <script src="js/flashcard.js"></script>
+  <!-- ==================== POPOVER TRA TỪ BÔI ĐEN TOÀN TRANG (UK/US + LƯU SỔ TAY SRS) ==================== -->
+  <div class="nqp-dict-popover" id="nqpDictPopover" role="dialog" aria-label="Tra từ nhanh theo bôi đen" hidden>
+    <div class="nqp-dict-head">
+      <div>
+        <strong id="nqpDictWord">word</strong>
+        <span class="small" id="nqpDictIpa" style="color:var(--mint);margin-left:6px">/wɜːd/</span>
+      </div>
+      <button type="button" class="nqp-dict-close" id="nqpDictClose" aria-label="Đóng hộp tra từ">✕</button>
+    </div>
+    <p class="nqp-dict-mean" id="nqpDictMean"></p>
+    <div class="nqp-dict-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="nqpDictUk" title="Phát âm Anh–Anh">🇬🇧 UK</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="nqpDictUs" title="Phát âm Anh–Mỹ">🇺🇸 US</button>
+      <button type="button" class="btn btn-mint btn-sm" id="nqpDictSave">💾 Lưu sổ tay</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="jstienganh.js"></script>
 </body>
 </html>
