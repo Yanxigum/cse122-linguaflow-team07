@@ -1460,7 +1460,8 @@ textarea:focus-visible,
   bottom: 0;
   z-index: 150;
   width: min(344px, 88vw);
-  height: 100dvh;
+  height: auto;
+  max-height: 100%;
   background: var(--surface);
   border-right: 1px solid color-mix(in srgb, var(--mint) 24%, var(--line));
   box-shadow: 20px 0 54px rgba(0, 24, 22, 0.28);
@@ -1534,6 +1535,7 @@ body.is-guest-nav .nav-drawer-btn {
 }
 
 .mnd-body {
+  display: block;
   flex: 1 1 0%;
   min-height: 0;
   overflow-y: auto;
@@ -1541,13 +1543,10 @@ body.is-guest-nav .nav-drawer-btn {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   overscroll-behavior: contain;
-  padding: 10px 12px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  padding: 10px 12px 24px;
 }
-.mnd-body > * {
-  flex-shrink: 0;
+.mnd-body > * + * {
+  margin-top: 8px;
 }
 
 .mnd-link {
@@ -1584,11 +1583,9 @@ body.is-guest-nav .nav-drawer-btn {
 }
 
 .mnd-acc {
-  flex-shrink: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface-soft);
-  overflow: hidden;
 }
 .mnd-acc-btn {
   width: 100%;
