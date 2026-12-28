@@ -215,8 +215,25 @@
 
   let currentSlug = 'index';
   let currentParams = new URLSearchParams();
+  let lastEnteredKey = '';
   const enterHooks = {};
   const leaveHooks = {};
+
+  function detectPageSlug() {
+    const views = document.querySelectorAll('.spa-view');
+    if (views.length === 1 && views[0].dataset.view && VALID_SLUGS.includes(views[0].dataset.view)) {
+      return views[0].dataset.view;
+    }
+    if (global.location && global.location.pathname) {
+      const base = global.location.pathname.split('/').pop().replace(/\.html$/i, '').toLowerCase();
+      if (VALID_SLUGS.includes(base)) return base;
+    }
+    return 'index';
+  }
+
+  function isMultiPageMode() {
+    return document.querySelectorAll('.spa-view').length === 1;
+  }
 
   function normalizeTarget(raw) {
     const str = String(raw || '').trim();
@@ -246,6 +263,17 @@
     leaveHooks[slug].push(fn);
   }
 
+  function runEnterHooks(slug) {
+    const key = slug + '?' + currentParams.toString();
+    if (lastEnteredKey === key) return;
+    lastEnteredKey = key;
+    if (enterHooks[slug]) {
+      enterHooks[slug].forEach(fn => {
+        try { fn(currentParams); } catch (err) { console.error(err); }
+      });
+    }
+  }
+
   function updateViewVisibilityAndMeta() {
     const views = document.querySelectorAll('.spa-view');
     const activeView = getViewElement(currentSlug);
@@ -269,8 +297,9 @@
 
     currentSlug = VALID_SLUGS.includes(slug) ? slug : 'index';
     currentParams = new URLSearchParams(query || '');
+    lastEnteredKey = '';
 
-    if (opts.updateHash !== false) {
+    if (opts.updateHash !== false && !isMultiPageMode()) {
       const nextHash = '#' + currentSlug + (query ? '?' + query : '');
       if (global.location.hash !== nextHash) {
         if (global.history && typeof global.history.pushState === 'function') {
@@ -290,10 +319,8 @@
     }
 
     const hasAccess = !global.FlashAuth || global.FlashAuth.canAccess(getCurrentPage());
-    if (hasAccess && enterHooks[currentSlug]) {
-      enterHooks[currentSlug].forEach(fn => {
-        try { fn(currentParams); } catch (err) { console.error(err); }
-      });
+    if (hasAccess) {
+      runEnterHooks(currentSlug);
     }
 
     if (opts.scroll !== false) {
@@ -304,11 +331,15 @@
   function navigate(target) {
     const parsed = normalizeTarget(target);
     if (!parsed) return false;
-    applyRoute(parsed.slug, parsed.query, { updateHash: true, scroll: true });
+    if (getViewElement(parsed.slug)) {
+      applyRoute(parsed.slug, parsed.query, { updateHash: true, scroll: true });
+      return true;
+    }
+    global.location.href = parsed.slug + '.html' + (parsed.query ? '?' + parsed.query : '');
     return true;
   }
 
-  /* Bắt mọi cú click vào thẻ <a href="...html"> để điều hướng SPA không reload */
+  /* Điều hướng linh hoạt: SPA nội bộ nếu view có sẵn trong DOM, hoặc chuyển file .html ở chế độ đa trang */
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const anchor = e.target instanceof Element ? e.target.closest('a[href]') : null;
@@ -321,34 +352,50 @@
       const maybeRoute = normalizeTarget(rawHref);
       if (!maybeRoute) return;
       e.preventDefault();
-      applyRoute(maybeRoute.slug, maybeRoute.query, { updateHash: true, scroll: true });
+      if (getViewElement(maybeRoute.slug)) {
+        applyRoute(maybeRoute.slug, maybeRoute.query, { updateHash: true, scroll: true });
+      } else {
+        global.location.href = maybeRoute.slug + '.html' + (maybeRoute.query ? '?' + maybeRoute.query : '');
+      }
       return;
     }
 
     if (/\.html(\?.*)?(#.*)?$/i.test(rawHref)) {
       const withoutAnchor = rawHref.split('#')[0];
       const parsed = normalizeTarget(withoutAnchor);
-      if (parsed) {
+      if (parsed && getViewElement(parsed.slug)) {
         e.preventDefault();
         applyRoute(parsed.slug, parsed.query, { updateHash: true, scroll: true });
       }
     }
   });
 
-  /* Đồng bộ nút Back / Forward của trình duyệt */
+  /* Đồng bộ nút Back / Forward của trình duyệt và nhận diện file .html hiện tại */
   function syncFromHash(isInitial) {
     const rawHash = global.location.hash || '';
+    const pageSlug = detectPageSlug();
+    const searchQuery = (global.location && global.location.search) ? global.location.search.replace(/^\?/, '') : '';
     if (rawHash) {
       const parsed = normalizeTarget(rawHash);
       if (!parsed) {
-        if (isInitial) applyRoute('index', '', { updateHash: false, scroll: false });
+        if (isInitial) applyRoute(pageSlug, searchQuery, { updateHash: false, scroll: false });
         return;
       }
-      applyRoute(parsed.slug, parsed.query, { updateHash: false, scroll: !isInitial });
+      if (getViewElement(parsed.slug)) {
+        applyRoute(parsed.slug, parsed.query || searchQuery, { updateHash: false, scroll: !isInitial });
+      } else {
+        global.location.href = parsed.slug + '.html' + (parsed.query ? '?' + parsed.query : '');
+      }
     } else {
-      applyRoute('index', '', { updateHash: false, scroll: false });
+      applyRoute(pageSlug, searchQuery, { updateHash: false, scroll: false });
     }
   }
+
+  global.addEventListener('fs:view-authorized', e => {
+    if (e && e.detail && e.detail.slug === currentSlug) {
+      runEnterHooks(currentSlug);
+    }
+  });
 
   global.addEventListener('hashchange', () => syncFromHash(false));
   global.addEventListener('popstate', () => syncFromHash(false));
@@ -781,7 +828,7 @@
       code: 'student',
       label: 'Sinh viên',
       badgeClass: 'tag-mint',
-      home: 'flashcard.html'
+      home: 'lessons.html'
     },
     teacher: {
       code: 'teacher',
@@ -825,24 +872,24 @@
   };
 
   const PAGE_PERMISSIONS = {
-    'index.html':          ['guest', 'student', 'teacher', 'admin'],
-    'lessons.html':        ['guest', 'student', 'teacher', 'admin'],
-    'flashcard.html':      ['guest', 'student', 'teacher', 'admin'],
-    'shadowing.html':      ['guest', 'student', 'teacher', 'admin'],
-    'dictation.html':      ['guest', 'student', 'teacher', 'admin'],
-    'mock-exam.html':      ['guest', 'student', 'teacher', 'admin'],
-    'ai-grader.html':      ['guest', 'student', 'teacher', 'admin'],
-    'smart-reader.html':   ['guest', 'student', 'teacher', 'admin'],
-    'boxing-arena.html':   ['guest', 'student', 'teacher', 'admin'],
-    'chill-mode.html':     ['guest', 'student', 'teacher', 'admin'],
-    'pvp-arena.html':      ['guest', 'student', 'teacher', 'admin'],
-    'ielts-speaking.html': ['guest', 'student', 'teacher', 'admin'],
-    'vocab-podcast.html':  ['guest', 'student', 'teacher', 'admin'],
-    'live-quiz.html':      ['guest', 'student', 'teacher', 'admin'],
-    'vocab-lookup.html':   ['guest', 'student', 'teacher', 'admin'],
-    'ipa-chart.html':      ['guest', 'student', 'teacher', 'admin'],
+    'index.html':          ['guest', 'teacher', 'admin'],
+    'lessons.html':        ['student', 'teacher', 'admin'],
+    'flashcard.html':      ['student', 'teacher', 'admin'],
+    'shadowing.html':      ['student', 'teacher', 'admin'],
+    'dictation.html':      ['student', 'teacher', 'admin'],
+    'mock-exam.html':      ['student', 'teacher', 'admin'],
+    'ai-grader.html':      ['student', 'teacher', 'admin'],
+    'smart-reader.html':   ['student', 'teacher', 'admin'],
+    'boxing-arena.html':   ['student', 'teacher', 'admin'],
+    'chill-mode.html':     ['student', 'teacher', 'admin'],
+    'pvp-arena.html':      ['student', 'teacher', 'admin'],
+    'ielts-speaking.html': ['student', 'teacher', 'admin'],
+    'vocab-podcast.html':  ['student', 'teacher', 'admin'],
+    'live-quiz.html':      ['student', 'teacher', 'admin'],
+    'vocab-lookup.html':   ['student', 'teacher', 'admin'],
+    'ipa-chart.html':      ['student', 'teacher', 'admin'],
     'listening.html':      ['student', 'admin'],
-    'quiz.html':           ['guest', 'student', 'teacher', 'admin'],
+    'quiz.html':           ['student', 'teacher', 'admin'],
     'submit.html':         ['student', 'admin'],
     'dashboard.html':      ['teacher', 'admin'],
     'vocab-admin.html':    ['teacher', 'admin'],
@@ -1044,7 +1091,7 @@
     if (viewEl && viewEl.dataset.roles) {
       return viewEl.dataset.roles.split(',').map(r => r.trim()).filter(Boolean);
     }
-    return PAGE_PERMISSIONS[key] || ['guest', 'student', 'teacher', 'admin'];
+    return PAGE_PERMISSIONS[key] || ['student', 'teacher', 'admin'];
   }
 
   function canAccess(pageName, role, explicitRoles) {
@@ -1100,16 +1147,12 @@
     icon.className = 'state-icon';
     icon.textContent = '🔒';
 
-    const badge = document.createElement('span');
-    badge.className = 'tag tag-coral';
-    badge.textContent = '403 · Không đủ quyền truy cập';
-
     const h2 = document.createElement('h2');
     h2.style.marginTop = 'var(--space-3)';
     h2.textContent = 'Bạn không có quyền xem màn hình này';
 
     const desc = document.createElement('p');
-    desc.textContent = 'Màn hình "' + page + '" chỉ dành cho vai trò: ' + allowedLabels +
+    desc.textContent = 'Màn hình chỉ dành cho vai trò: ' + allowedLabels +
       '. Vai trò hiện tại của bạn là "' + roleMeta.label + '".';
 
     const actions = document.createElement('div');
@@ -1124,17 +1167,28 @@
     const switchBtn = document.createElement('button');
     switchBtn.type = 'button';
     switchBtn.className = 'btn btn-primary';
-    switchBtn.textContent = 'Chuyển sang vai trò ' + suggestedMeta.label;
-    switchBtn.addEventListener('click', () => {
-      if (suggestedRole === 'admin' && global.FlashNav && typeof global.FlashNav.promptAdminSwitch === 'function') {
-        global.FlashNav.promptAdminSwitch();
-        return;
-      }
-      switchRole(suggestedRole);
-    });
+    if (role === 'guest') {
+      switchBtn.textContent = '🔐 Đăng nhập để tiếp tục';
+      switchBtn.addEventListener('click', () => {
+        if (global.FlashNav && typeof global.FlashNav.openLoginModal === 'function') {
+          global.FlashNav.openLoginModal();
+          return;
+        }
+        switchRole(suggestedRole);
+      });
+    } else {
+      switchBtn.textContent = 'Chuyển sang vai trò ' + suggestedMeta.label;
+      switchBtn.addEventListener('click', () => {
+        if (suggestedRole === 'admin' && global.FlashNav && typeof global.FlashNav.promptAdminSwitch === 'function') {
+          global.FlashNav.promptAdminSwitch();
+          return;
+        }
+        switchRole(suggestedRole);
+      });
+    }
 
     actions.append(homeBtn, switchBtn);
-    box.append(icon, badge, h2, desc, actions);
+    box.append(icon, h2, desc, actions);
     container.appendChild(box);
     gate.appendChild(container);
     return false;
@@ -1170,15 +1224,8 @@
 
   /* Giữ danh sách phẳng để tương thích API cũ nếu có module tham chiếu */
   const ROLE_MENUS = {
-    guest: [
-      { label: 'Trang chủ', href: 'index.html',     icon: '🏠' },
-      { label: 'Lộ trình',  href: 'lessons.html',   icon: '📘' },
-      { label: 'Flashcard', href: 'flashcard.html', icon: '🗂️' },
-      { label: 'Shadowing', href: 'shadowing.html', icon: '🎙️' },
-      { label: 'Dictation', href: 'dictation.html', icon: '✍️' }
-    ],
+    guest: [],
     student: [
-      { label: 'Trang chủ',  href: 'index.html',     icon: '🏠' },
       { label: 'Lộ trình',   href: 'lessons.html',   icon: '📘' },
       { label: 'Flashcard',  href: 'flashcard.html', icon: '🗂️' },
       { label: 'Luyện nghe', href: 'listening.html', icon: '🎧' },
@@ -1212,37 +1259,8 @@
 
   /* Kiến trúc Menu phân nhóm chuẩn SaaS Pro (4–5 mục cấp 1, phân tách rõ công cụ dạy & học) */
   const ROLE_NAV_GROUPS = {
-    guest: [
-      { label: 'Trang chủ', href: 'index.html' },
-      { label: 'Lộ trình',  href: 'lessons.html' },
-      { label: 'Flashcard', href: 'flashcard.html' },
-      {
-        label: 'Nghe & Đọc',
-        children: [
-          { label: 'Tra cứu từ vựng IELTS',     href: 'vocab-lookup.html', icon: 'Aa', desc: 'Nghĩa, cách dùng Task 1/2, Speaking, lỗi sai & câu Band cao' },
-          { label: 'Bảng IPA 44 âm Anh–Anh',    href: 'ipa-chart.html',    icon: 'ə',  desc: 'Mô phỏng lưỡi, môi, luồng hơi SVG & phát âm từng âm' },
-          { label: 'Shadowing AI Studio',       href: 'shadowing.html',    icon: '🎙️', desc: 'Nhại giọng karaoke & chấm phát âm từng âm tiết' },
-          { label: 'Dictation & Cloze',         href: 'dictation.html',    icon: '✍️', desc: 'Nghe chép chính tả & điền từ nối âm' },
-          { label: 'Quiz Ngữ pháp & Từ vựng CBT', href: 'quiz.html',       icon: '⏱️', desc: '45+ câu tiếng Anh chuẩn CBT (Academic · TOEIC · IELTS 8.0+)' },
-          { label: 'Smart PDF / Paper Reader',  href: 'smart-reader.html', icon: '📖', desc: 'Tra từ theo ngành IT, Kinh tế, Y dược & tóm tắt' },
-          { label: 'Podcast Từ vựng Rảnh tay',  href: 'vocab-podcast.html', icon: '🎧', desc: 'Playlist Audio SRS tự phát có nghỉ nhẩm & hẹn giờ tắt' },
-          { label: 'Chế độ "Học nhẹ đầu"',      href: 'chill-mode.html',   icon: '🌿', desc: 'Ghép từ Zen & điền khuyết nhạc/clip cho hôm mệt' }
-        ]
-      },
-      {
-        label: 'Thi thử & AI',
-        children: [
-          { label: 'Phòng thi thử IELTS/TOEIC', href: 'mock-exam.html', icon: '🏛️', desc: 'Áp lực thời gian, không tua Audio & phân tích điểm yếu' },
-          { label: 'Thi Nói IELTS Full 3 Parts', href: 'ielts-speaking.html', icon: '🗣️', desc: 'Giám khảo Anh–Anh, Cue Card 1p/2p & bài mẫu Band 8.0' },
-          { label: 'Trợ lý chấm Writing & Speaking', href: 'ai-grader.html', icon: '🤖', desc: 'Chấm 4 tiêu chí, gạch chân lặp từ & gợi ý Paraphrase' },
-          { label: 'Đấu trường PvP 1v1 & Ghép trận', href: 'pvp-arena.html', icon: '⚔️', desc: 'Ghép trận xếp hạng ELO hoặc tạo mã phòng đấu 2 người thật' },
-          { label: 'Live Quiz Showdown (Kahoot)', href: 'live-quiz.html', icon: '🏆', desc: 'Thi đấu trắc nghiệm lớp theo mã PIN & Bục Top 3' },
-          { label: 'Boxing English Arena', href: 'boxing-arena.html', icon: '🥊', desc: 'Mini-game đấm bốc từ vựng học thuật, bắt lỗi ngữ pháp & Knockout C1' }
-        ]
-      }
-    ],
+    guest: [],
     student: [
-      { label: 'Trang chủ', href: 'index.html' },
       { label: 'Lộ trình',  href: 'lessons.html' },
       { label: 'Flashcard', href: 'flashcard.html' },
       {
@@ -1701,10 +1719,11 @@
     });
   }
 
-  function updateBrandLink() {
-    /* Logo thương hiệu luôn đưa người dùng về Trang chủ chính như các nền tảng SaaS thực tế */
-    const brand = document.querySelector('.navbar .brand');
-    if (brand) brand.setAttribute('href', 'index.html');
+  function updateBrandLink(role) {
+    const href = role === 'student' ? 'lessons.html' : 'index.html';
+    document.querySelectorAll('.brand').forEach(brand => {
+      brand.setAttribute('href', href);
+    });
   }
 
   let adminPassCallbacks = { onSuccess: null, onCancel: null };
@@ -2332,17 +2351,13 @@
 
     const presets = {
       guest: [
-        { label: 'Trang chủ', href: 'index.html',     icon: '🏠' },
-        { label: 'Lộ trình',  href: 'lessons.html',   icon: '🗺️' },
-        { label: 'Flashcard', href: 'flashcard.html', icon: '🗂️' },
-        { label: 'Tra từ',    href: 'vocab-lookup.html', icon: 'Aa' },
-        { label: 'Tất cả',    action: 'drawer',       icon: '☰' }
+        { label: 'Đăng nhập', action: 'login', icon: '🔐' }
       ],
       student: [
-        { label: 'Trang chủ', href: 'index.html',     icon: '🏠' },
         { label: 'Lộ trình',  href: 'lessons.html',   icon: '🗺️' },
         { label: 'Flashcard', href: 'flashcard.html', icon: '🗂️' },
         { label: 'Luyện nghe',href: 'listening.html', icon: '🎧' },
+        { label: 'Kiểm tra',  href: 'quiz.html',      icon: '⏱️' },
         { label: 'Tất cả',    action: 'drawer',       icon: '☰' }
       ],
       teacher: [
@@ -2366,7 +2381,8 @@
 
     items.forEach(item => {
       const isDrawer = item.action === 'drawer';
-      const el = document.createElement(isDrawer ? 'button' : 'a');
+      const isLogin = item.action === 'login';
+      const el = document.createElement((isDrawer || isLogin) ? 'button' : 'a');
       el.className = 'mbn-item';
       if (isDrawer) {
         el.type = 'button';
@@ -2374,6 +2390,13 @@
         el.addEventListener('click', () => {
           if (isDrawerOpen()) closeMobileDrawer(false);
           else openMobileDrawer();
+        });
+      } else if (isLogin) {
+        el.type = 'button';
+        el.setAttribute('aria-label', 'Đăng nhập tài khoản');
+        el.addEventListener('click', () => {
+          closeMobileDrawer(false);
+          openLoginModal();
         });
       } else {
         el.href = item.href;
@@ -2414,7 +2437,15 @@
 
     closeAllPopovers(null);
     closeMobileDrawer(false);
-    updateBrandLink();
+    if (role === 'student' && currentPage === 'index.html') {
+      if (global.FlashRouter && typeof global.FlashRouter.navigate === 'function') {
+        global.FlashRouter.navigate('lessons.html');
+      } else {
+        global.location.href = 'lessons.html';
+      }
+      return;
+    }
+    updateBrandLink(role);
     renderTopMenu(role, currentPage);
     renderAuthControls(role, user);
     const searchInput = document.getElementById('mobileNavSearch');
@@ -16846,6 +16877,10 @@
 
   if (dictPop) {
     document.addEventListener('mouseup', e => {
+      if (!global.FlashAuth || global.FlashAuth.getRole() === 'guest') {
+        hideDictPopover();
+        return;
+      }
       if (dictPop.contains(e.target)) return;
       if (e.target && e.target.closest && e.target.closest('input, textarea, select, button, #meRoom, #srReaderText, .navbar')) {
         hideDictPopover();
