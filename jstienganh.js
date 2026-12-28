@@ -216,6 +216,7 @@
   let currentSlug = 'index';
   let currentParams = new URLSearchParams();
   let lastEnteredKey = '';
+  let pendingPostLoginRoute = null;
   const enterHooks = {};
   const leaveHooks = {};
 
@@ -339,6 +340,19 @@
     return true;
   }
 
+  function promptLoginForProtectedRoute(parsed) {
+    if (!parsed || !global.FlashAuth || global.FlashAuth.getRole() !== 'guest') return false;
+    const page = parsed.slug + '.html';
+    if (global.FlashAuth.canAccess(page, 'guest')) return false;
+    pendingPostLoginRoute = page + (parsed.query ? '?' + parsed.query : '');
+    if (global.FlashNav && typeof global.FlashNav.openLoginModal === 'function') {
+      global.FlashNav.openLoginModal();
+      showToast('🔐 Vui lòng đăng nhập để mở khóa tính năng này!');
+      return true;
+    }
+    return false;
+  }
+
   /* Điều hướng linh hoạt: SPA nội bộ nếu view có sẵn trong DOM, hoặc chuyển file .html ở chế độ đa trang */
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -352,6 +366,7 @@
       const maybeRoute = normalizeTarget(rawHref);
       if (!maybeRoute) return;
       e.preventDefault();
+      if (promptLoginForProtectedRoute(maybeRoute)) return;
       if (getViewElement(maybeRoute.slug)) {
         applyRoute(maybeRoute.slug, maybeRoute.query, { updateHash: true, scroll: true });
       } else {
@@ -363,9 +378,15 @@
     if (/\.html(\?.*)?(#.*)?$/i.test(rawHref)) {
       const withoutAnchor = rawHref.split('#')[0];
       const parsed = normalizeTarget(withoutAnchor);
-      if (parsed && getViewElement(parsed.slug)) {
-        e.preventDefault();
-        applyRoute(parsed.slug, parsed.query, { updateHash: true, scroll: true });
+      if (parsed) {
+        if (promptLoginForProtectedRoute(parsed)) {
+          e.preventDefault();
+          return;
+        }
+        if (getViewElement(parsed.slug)) {
+          e.preventDefault();
+          applyRoute(parsed.slug, parsed.query, { updateHash: true, scroll: true });
+        }
       }
     }
   });
@@ -409,6 +430,12 @@
     getViewElement,
     onEnter,
     onLeave,
+    consumePendingRoute: () => {
+      const next = pendingPostLoginRoute;
+      pendingPostLoginRoute = null;
+      return next;
+    },
+    clearPendingRoute: () => { pendingPostLoginRoute = null; },
     boot: () => syncFromHash(true)
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1269,7 +1296,7 @@
           { label: 'Lộ trình Ngữ pháp A1–C2',  href: 'lessons.html',       icon: '🗺️', desc: '6 chặng CEFR · 101 chủ điểm, bài vượt cấp & 3 mức độ sao' },
           { label: 'Tra cứu từ vựng IELTS',    href: 'vocab-lookup.html',  icon: 'Aa', desc: '30 từ/ngày · Cách dùng Writing Task 1/2, Speaking & câu Band cao' },
           { label: 'Bảng IPA 44 âm Anh–Anh',   href: 'ipa-chart.html',     icon: 'ə',  desc: 'Mô phỏng khẩu hình lưỡi/môi/luồng hơi & phát âm từng âm' },
-          { label: 'Luyện nghe thực tế',       href: 'listening.html',    icon: '🎧', desc: '18+ bài nghe A1–C2: hội thoại, podcast AI, TED Talk & IELTS' },
+          { label: 'Luyện nghe thực tế',       href: 'listening.html',    icon: '🎧', desc: '26 bài nghe A1–C2: đời sống, thuê nhà, phỏng vấn, an ninh mạng, vũ trụ & IELTS' },
           { label: 'Shadowing AI Studio',      href: 'shadowing.html',    icon: '🎙️', desc: 'Thu âm nhại giọng & chấm phát âm AI' },
           { label: 'Dictation & Cloze',        href: 'dictation.html',    icon: '✍️', desc: 'Chép chính tả từng câu bắt trọn nối âm' },
           { label: 'Quiz Ngữ pháp & Từ vựng CBT', href: 'quiz.html',      icon: '⏱️', desc: '45+ câu tiếng Anh chuẩn CBT · Đếm giờ, Review & CEFR' },
@@ -1302,7 +1329,7 @@
       {
         label: 'Biên soạn',
         children: [
-          { label: 'Ngân hàng Từ vựng',  href: 'vocab-admin.html',     icon: '📚', desc: 'Quản lý 600+ từ vựng IPA (12 chủ đề) & câu ví dụ' },
+          { label: 'Ngân hàng Từ vựng',  href: 'vocab-admin.html',     icon: '📚', desc: 'Quản lý 720+ từ vựng IPA (16 chủ đề) & câu ví dụ' },
           { label: 'Studio Bài nghe',    href: 'listening-admin.html', icon: '🎧', desc: 'Soạn kịch bản AI Voice & tệp âm thanh' },
           { label: 'Thiết kế Đề Quiz',   href: 'quiz-admin.html',      icon: '🧩', desc: 'Tạo câu hỏi trắc nghiệm & xem trước' }
         ]
@@ -1364,13 +1391,13 @@
           { label: 'Live Quiz Showdown Lớp',   href: 'live-quiz.html',      icon: '🏆', desc: 'Mở phòng thi lớp mã PIN 6 số kiểu Kahoot' },
           { label: 'Podcast Từ vựng Rảnh tay', href: 'vocab-podcast.html',  icon: '🎧', desc: 'Playlist Audio SRS rảnh tay Anh–Anh' },
           { label: 'Đấu trường PvP 1v1',       href: 'pvp-arena.html',      icon: '⚔️', desc: 'Ghép trận xếp hạng ELO & đấu phòng 1v1' },
-          { label: 'Boxing English Arena',     href: 'boxing-arena.html', icon: '🥊', desc: 'Mini-game đấm bốc tiếng Anh học thuật 3 Boss' },
+          { label: 'Boxing English Arena',     href: 'boxing-arena.html', icon: '🥊', desc: 'Mini-game đấm bốc tiếng Anh học thuật — 8 Boss hạng cân WBA' },
           { label: 'Chế độ "Học nhẹ đầu"',     href: 'chill-mode.html',   icon: '🌿', desc: 'Ghép từ Zen & điền khuyết theo nhạc/clip ngắn' },
           { label: 'Smart PDF / Paper Reader', href: 'smart-reader.html', icon: '📖', desc: 'Trình đọc PDF/Paper tra từ theo ngành & tóm tắt' },
           { label: 'Lộ trình Ngữ pháp A1–C2',  href: 'lessons.html',      icon: '🗺️', desc: '6 chặng CEFR · 101 bài ngữ pháp & bài vượt cấp' },
           { label: 'Tra cứu từ & Bảng IPA',    href: 'ipa-chart.html',    icon: 'ə',  desc: 'Bảng IPA 44 âm mô phỏng khẩu hình & tra từ IELTS' },
-          { label: 'Flashcard Từ vựng',        href: 'flashcard.html',    icon: '🗂️', desc: 'Kho 600+ từ vựng (12 chủ đề) học 8 từ/lượt' },
-          { label: 'Luyện nghe thực tế',       href: 'listening.html',    icon: '🎧', desc: 'Trung tâm luyện nghe 18+ bài đa ngữ cảnh A1–C2' },
+          { label: 'Flashcard Từ vựng',        href: 'flashcard.html',    icon: '🗂️', desc: 'Kho 720+ từ vựng (16 chủ đề) học 8 từ/lượt' },
+          { label: 'Luyện nghe thực tế',       href: 'listening.html',    icon: '🎧', desc: 'Trung tâm luyện nghe 26 bài đa ngữ cảnh A1–C2' },
           { label: 'Shadowing & Dictation',    href: 'shadowing.html',    icon: '🎙️', desc: 'Phòng luyện phát âm & chép chính tả' }
         ]
       }
@@ -1855,10 +1882,14 @@
       document.body.appendChild(backdrop);
 
       backdrop.addEventListener('click', e => {
-        if (e.target === backdrop) backdrop.hidden = true;
+        if (e.target === backdrop) {
+          backdrop.hidden = true;
+          if (global.FlashRouter && global.FlashRouter.clearPendingRoute) global.FlashRouter.clearPendingRoute();
+        }
       });
       backdrop.querySelector('#fsLoginClose').addEventListener('click', () => {
         backdrop.hidden = true;
+        if (global.FlashRouter && global.FlashRouter.clearPendingRoute) global.FlashRouter.clearPendingRoute();
       });
       const loginPassToggle = backdrop.querySelector('#fsLoginPassToggle');
       const loginPassInput = backdrop.querySelector('#fsLoginPass');
@@ -1997,12 +2028,14 @@
     const navSec = document.createElement('div');
     navSec.className = 'nav-pop-section';
 
-    const homeLink = document.createElement('a');
-    homeLink.href = 'index.html';
-    homeLink.className = 'nav-pop-item';
-    homeLink.setAttribute('role', 'menuitem');
-    homeLink.innerHTML = '<span>🏠 Về trang giới thiệu</span>';
-    navSec.appendChild(homeLink);
+    if (role !== 'student') {
+      const homeLink = document.createElement('a');
+      homeLink.href = 'index.html';
+      homeLink.className = 'nav-pop-item';
+      homeLink.setAttribute('role', 'menuitem');
+      homeLink.innerHTML = '<span>🏠 Về trang giới thiệu</span>';
+      navSec.appendChild(homeLink);
+    }
 
     const workspaceHomeLink = document.createElement('a');
     workspaceHomeLink.href = roleMeta.home;
@@ -2161,7 +2194,15 @@
 
     body.textContent = '';
 
-    if (q) {
+    const searchWrap = document.querySelector('#mobileNavDrawer .mnd-search-wrap');
+    if (searchWrap) searchWrap.hidden = !groups.length;
+
+    if (!groups.length) {
+      const guestNote = document.createElement('div');
+      guestNote.className = 'mnd-empty';
+      guestNote.textContent = 'Đăng nhập để mở khóa lộ trình CEFR A1–C2, Flashcard IPA, Phòng thi thử & Boxing Arena.';
+      body.appendChild(guestNote);
+    } else if (q) {
       /* Chế độ lọc tìm nhanh toàn bộ mục trong ngăn kéo */
       const hits = [];
       groups.forEach(entry => {
@@ -2377,6 +2418,8 @@
     };
 
     const items = presets[role] || presets.guest;
+    bar.style.setProperty('--mbn-cols', String(Math.max(1, items.length)));
+    bar.classList.toggle('is-guest-bar', role === 'guest');
     bar.textContent = '';
 
     items.forEach(item => {
@@ -2437,6 +2480,20 @@
 
     closeAllPopovers(null);
     closeMobileDrawer(false);
+    document.body.classList.toggle('is-guest-nav', role === 'guest');
+    const drawerBtn = document.getElementById('navDrawerBtn');
+    if (drawerBtn) drawerBtn.hidden = (role === 'guest');
+
+    if (role !== 'guest' && global.FlashRouter && typeof global.FlashRouter.consumePendingRoute === 'function') {
+      const pending = global.FlashRouter.consumePendingRoute();
+      if (pending) {
+        const pendingPage = pending.split('?')[0].toLowerCase();
+        if (auth.canAccess(pendingPage, role)) {
+          global.FlashRouter.navigate(pending);
+          return;
+        }
+      }
+    }
     if (role === 'student' && currentPage === 'index.html') {
       if (global.FlashRouter && typeof global.FlashRouter.navigate === 'function') {
         global.FlashRouter.navigate('lessons.html');
@@ -2500,7 +2557,7 @@
 
 
 /* ============================================================
-   MODULE 4: TRANG CHỦ & KHÁM PHÁ BÀI HỌC (từ index.html & lessons.html)
+   MODULE 4: TRANG CHỦ (nút Đăng nhập trên Hero)
    ============================================================ */
 (function (global) {
   'use strict';
@@ -2512,38 +2569,6 @@
       if (global.FlashNav) global.FlashNav.openLoginModal();
     });
   }
-
-  /* Tìm kiếm & lọc cấp độ CEFR ở màn hình Bài học */
-  const viewLessons = document.getElementById('view-lessons');
-  if (!viewLessons) return;
-  const search = document.getElementById('lessonSearch');
-  const cards = [...viewLessons.querySelectorAll('[data-lesson-card]')];
-  const filters = [...viewLessons.querySelectorAll('[data-level-filter]')];
-  const empty = document.getElementById('lessonEmpty');
-  let level = 'all';
-
-  function renderLessons() {
-    const q = (search && search.value ? search.value : '').trim().toLowerCase();
-    let shown = 0;
-    cards.forEach(c => {
-      const okLevel = level === 'all' || c.dataset.level === level;
-      const okText = !q || c.textContent.toLowerCase().includes(q);
-      c.hidden = !(okLevel && okText);
-      if (!c.hidden) shown++;
-    });
-    if (empty) empty.hidden = shown > 0;
-  }
-
-  if (search) search.addEventListener('input', renderLessons);
-  filters.forEach(btn => btn.addEventListener('click', () => {
-    level = btn.dataset.levelFilter;
-    filters.forEach(b => {
-      const on = b === btn;
-      b.classList.toggle('tag-solid', on);
-      b.classList.toggle('tag-outline', !on);
-    });
-    renderLessons();
-  }));
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -2565,7 +2590,11 @@
     ielts:    { label: 'B2–C1 · Môi trường & Xã hội (IELTS)',   short: 'B2–C1 · IELTS',      tag: 'tag-coral' },
     law:      { label: 'B2–C1 · Pháp luật, Chính sách & Toàn cầu hóa', short: 'B2–C1 · Pháp luật', tag: 'tag-blue' },
     idioms:   { label: 'C1 · Cụm động từ & Thành ngữ',          short: 'C1 · Idioms',        tag: 'tag-yellow' },
-    c2:       { label: 'C1–C2 · Học thuật Đỉnh cao (IELTS 8.0+)', short: 'C1–C2 · Mastery',  tag: 'tag-coral' }
+    c2:       { label: 'C1–C2 · Học thuật Đỉnh cao (IELTS 8.0+)', short: 'C1–C2 · Mastery',  tag: 'tag-coral' },
+    arts:     { label: 'B1–B2 · Nghệ thuật, Điện ảnh & Văn hóa', short: 'B1–B2 · Nghệ thuật', tag: 'tag-yellow' },
+    sports:   { label: 'A2–B2 · Thể thao, Thể hình & Dinh dưỡng', short: 'A2–B2 · Thể thao',  tag: 'tag-mint' },
+    science:  { label: 'B2–C1 · Khoa học Vũ trụ & Khám phá',    short: 'B2–C1 · Khoa học',   tag: 'tag-blue' },
+    career:   { label: 'B1–C1 · Phỏng vấn, Lãnh đạo & Kỹ năng Mềm', short: 'B1–C1 · Sự nghiệp', tag: 'tag-coral' }
   };
 
   const baseTs = Date.now() - 6 * 86400e3;
@@ -3196,7 +3225,143 @@
     { id: 'v_x21', topic: 'idioms', word: 'in the long run',     ph: '/ɪn ðə ˈlɒŋ rʌn/',        mean: 'Về lâu dài, xét trong tương lai xa',      ex: 'Preventive maintenance costs less in the long run than emergency repairs.' },
     { id: 'v_x22', topic: 'idioms', word: 'behind the scenes',   ph: '/bɪˌhaɪnd ðə ˈsiːnz/',    mean: 'Đằng sau hậu trường, âm thầm chuẩn bị',   ex: 'Dozens of engineers work behind the scenes to keep servers stable.' },
     { id: 'v_x23', topic: 'idioms', word: 'cut corners',         ph: '/kʌt ˈkɔː.nəz/',          mean: 'Làm tắt, bớt xén quy trình để tiết kiệm', ex: 'Construction firms must never cut corners on structural safety.' },
-    { id: 'v_x24', topic: 'idioms', word: 'get out of hand',     ph: '/ɡet aʊt əv hænd/',       mean: 'Vượt khỏi tầm kiểm soát',                 ex: 'Without clear moderation, online debates can quickly get out of hand.' }
+    { id: 'v_x24', topic: 'idioms', word: 'get out of hand',     ph: '/ɡet aʊt əv hænd/',       mean: 'Vượt khỏi tầm kiểm soát',                 ex: 'Without clear moderation, online debates can quickly get out of hand.' },
+
+    /* 13. arts — Nghệ thuật, Điện ảnh, Âm nhạc & Văn hóa (32 từ) */
+    { id: 'v_ar01', topic: 'arts', word: 'masterpiece',     ph: '/ˈmɑː.stə.piːs/',         mean: 'Kiệt tác nghệ thuật',                       ex: 'Critics hailed the animated film as a visual masterpiece.' },
+    { id: 'v_ar02', topic: 'arts', word: 'cinematography',  ph: '/ˌsɪn.ə.məˈtɒɡ.rə.fi/',   mean: 'Nghệ thuật quay phim, ánh sáng điện ảnh',   ex: 'The documentary won an award for its breathtaking cinematography.' },
+    { id: 'v_ar03', topic: 'arts', word: 'screenplay',      ph: '/ˈskriːn.pleɪ/',          mean: 'Kịch bản phim điện ảnh',                    ex: 'She adapted her bestselling novel into a tight screenplay.' },
+    { id: 'v_ar04', topic: 'arts', word: 'soundtrack',      ph: '/ˈsaʊnd.træk/',           mean: 'Nhạc phim, nhạc nền điện ảnh',              ex: 'An orchestral soundtrack elevated the final scene’s emotion.' },
+    { id: 'v_ar05', topic: 'arts', word: 'plot twist',      ph: '/plɒt twɪst/',            mean: 'Cú ngoặt bất ngờ trong cốt truyện',         ex: 'Nobody in the cinema predicted that dramatic plot twist.' },
+    { id: 'v_ar06', topic: 'arts', word: 'protagonist',     ph: '/prəˈtæɡ.ən.ɪst/',        mean: 'Nhân vật chính trong tác phẩm',             ex: 'The young protagonist overcomes doubt through quiet persistence.' },
+    { id: 'v_ar07', topic: 'arts', word: 'exhibition',      ph: '/ˌek.sɪˈbɪʃ.ən/',         mean: 'Buổi triển lãm nghệ thuật / trưng bày',     ex: 'The contemporary pottery exhibition runs until late November.' },
+    { id: 'v_ar08', topic: 'arts', word: 'curator',         ph: '/kjʊəˈreɪ.tər/',          mean: 'Người giám tuyển bảo tàng / triển lãm',     ex: 'The museum curator arranged the paintings chronologically.' },
+    { id: 'v_ar09', topic: 'arts', word: 'sculpture',       ph: '/ˈskʌlp.tʃər/',           mean: 'Tác phẩm điêu khắc',                        ex: 'A bronze sculpture stands in the centre of the courtyard.' },
+    { id: 'v_ar10', topic: 'arts', word: 'architecture',    ph: '/ˈɑː.kɪ.tek.tʃər/',       mean: 'Kiến trúc, nghệ thuật xây dựng',            ex: 'Hoi An preserves centuries-old wooden merchant architecture.' },
+    { id: 'v_ar11', topic: 'arts', word: 'heritage',        ph: '/ˈher.ɪ.tɪdʒ/',           mean: 'Di sản văn hóa / lịch sử',                  ex: 'Local artisans keep traditional silk heritage alive for youth.' },
+    { id: 'v_ar12', topic: 'arts', word: 'aesthetic',       ph: '/iːsˈθet.ɪk/',            mean: 'Thẩm mỹ, có giá trị nghệ thuật đẹp',        ex: 'Minimalist web design balances clean aesthetic with usability.' },
+    { id: 'v_ar13', topic: 'arts', word: 'choreography',    ph: '/ˌkɒr.iˈɒɡ.rə.fi/',       mean: 'Biên đạo múa / vũ đạo sân khấu',            ex: 'The troupe rehearsed the complex choreography for six weeks.' },
+    { id: 'v_ar14', topic: 'arts', word: 'symphony',        ph: '/ˈsɪm.fə.ni/',            mean: 'Bản giao hưởng',                            ex: 'The national orchestra performed Beethoven’s Ninth Symphony.' },
+    { id: 'v_ar15', topic: 'arts', word: 'acoustic',        ph: '/əˈkuː.stɪk/',            mean: 'Mộc (nhạc cụ không điện) / thuộc âm học',   ex: 'An acoustic guitar session created a warm café atmosphere.' },
+    { id: 'v_ar16', topic: 'arts', word: 'improvisation',   ph: '/ˌɪm.prə.vaɪˈzeɪ.ʃən/',   mean: 'Sự ứng biến ngẫu hứng trên sân khấu',       ex: 'Jazz musicians rely heavily on spontaneous improvisation.' },
+    { id: 'v_ar17', topic: 'arts', word: 'rehearsal',       ph: '/rɪˈhɜː.səl/',            mean: 'Buổi diễn tập, tổng duyệt',                 ex: 'The drama club held a dress rehearsal before opening night.' },
+    { id: 'v_ar18', topic: 'arts', word: 'ovation',         ph: '/əʊˈveɪ.ʃən/',            mean: 'Tràng pháo tay hoan hô nhiệt liệt',         ex: 'The violinist received a five-minute standing ovation.' },
+    { id: 'v_ar19', topic: 'arts', word: 'folklore',        ph: '/ˈfəʊk.lɔːr/',            mean: 'Văn hóa dân gian, truyền thuyết dân gian',  ex: 'Vietnamese folklore inspires many modern illustrators.' },
+    { id: 'v_ar20', topic: 'arts', word: 'calligraphy',     ph: '/kəˈlɪɡ.rə.fi/',          mean: 'Nghệ thuật thư pháp',                       ex: 'Families collect brushed calligraphy scrolls before Lunar New Year.' },
+    { id: 'v_ar21', topic: 'arts', word: 'mural',           ph: '/ˈmjʊə.rəl/',             mean: 'Tranh vẽ tường cỡ lớn',                     ex: 'Community artists painted a vibrant mural along the riverbank.' },
+    { id: 'v_ar22', topic: 'arts', word: 'palette',         ph: '/ˈpæl.ət/',               mean: 'Bảng pha màu / tông màu chủ đạo',           ex: 'The illustrator chose an earthy autumn colour palette.' },
+    { id: 'v_ar23', topic: 'arts', word: 'portrayal',       ph: '/pɔːˈtreɪ.əl/',           mean: 'Sự khắc họa nhân vật / diễn xuất',          ex: 'Her subtle portrayal of the scientist earned rave reviews.' },
+    { id: 'v_ar24', topic: 'arts', word: 'adaptation',      ph: '/ˌæd.æpˈteɪ.ʃən/',        mean: 'Bản chuyển thể (từ sách sang phim/kịch)',   ex: 'This stage adaptation stays faithful to the original novel.' },
+    { id: 'v_ar25', topic: 'arts', word: 'anthology',       ph: '/ænˈθɒl.ə.dʒi/',          mean: 'Tuyển tập thơ văn / truyện ngắn',           ex: 'The publisher released an anthology of Southeast Asian poetry.' },
+    { id: 'v_ar26', topic: 'arts', word: 'satire',          ph: '/ˈsæt.aɪər/',             mean: 'Nghệ thuật châm biếm, trào phúng',          ex: 'Sharp political satire often exposes social contradictions.' },
+    { id: 'v_ar27', topic: 'arts', word: 'craftsmanship',   ph: '/ˈkrɑːfts.mən.ʃɪp/',      mean: 'Tay nghề thủ công tinh xảo',                ex: 'Hand-carved lacquerware reflects extraordinary craftsmanship.' },
+    { id: 'v_ar28', topic: 'arts', word: 'patronage',       ph: '/ˈpæt.rən.ɪdʒ/',          mean: 'Sự bảo trợ nghệ thuật / văn hóa',           ex: 'Public patronage allows independent theatres to take creative risks.' },
+    { id: 'v_ar29', topic: 'arts', word: 'avant-garde',     ph: '/ˌæv.ɒ̃ˈɡɑːd/',          mean: 'Tiên phong, phá cách trong nghệ thuật',     ex: 'The gallery showcases avant-garde digital installations.' },
+    { id: 'v_ar30', topic: 'arts', word: 'resonance',       ph: '/ˈrez.ən.əns/',           mean: 'Sự cộng hưởng cảm xúc / âm vang sâu sắc',   ex: 'A well-told personal story carries lasting emotional resonance.' },
+    { id: 'v_ar31', topic: 'arts', word: 'monologue',       ph: '/ˈmɒn.əl.ɒɡ/',            mean: 'Đoạn độc thoại trên sân khấu / phim',       ex: 'He delivered the closing monologue without glancing at a script.' },
+    { id: 'v_ar32', topic: 'arts', word: 'blockbuster',     ph: '/ˈblɒkˌbʌs.tər/',         mean: 'Phim bom tấn đạt doanh thu khủng',          ex: 'Summer blockbusters draw massive weekend crowds to IMAX screens.' },
+
+    /* 14. sports — Thể thao, Thể hình & Lối sống Năng động (32 từ) */
+    { id: 'v_sp01', topic: 'sports', word: 'stamina',         ph: '/ˈstæm.ɪ.nə/',            mean: 'Sức bền thể lực, độ dẻo dai',              ex: 'Long-distance swimming steadily builds cardiovascular stamina.' },
+    { id: 'v_sp02', topic: 'sports', word: 'endurance',       ph: '/ɪnˈdjʊə.rəns/',          mean: 'Khả năng chịu đựng đường dài',              ex: 'Marathon runners train for months to boost their endurance.' },
+    { id: 'v_sp03', topic: 'sports', word: 'agility',         ph: '/əˈdʒɪl.ə.ti/',           mean: 'Sự nhanh nhẹn, linh hoạt đổi hướng',        ex: 'Ladder drills sharpen footwork and on-court agility.' },
+    { id: 'v_sp04', topic: 'sports', word: 'flexibility',     ph: '/ˌflek.səˈbɪl.ə.ti/',     mean: 'Độ dẻo dai cơ khớp',                        ex: 'Ten minutes of daily stretching improves hamstring flexibility.' },
+    { id: 'v_sp05', topic: 'sports', word: 'warm-up',         ph: '/ˈwɔːm.ʌp/',              mean: 'Bài khởi động trước khi tập',               ex: 'Never skip a dynamic warm-up before sprinting.' },
+    { id: 'v_sp06', topic: 'sports', word: 'cool-down',       ph: '/ˈkuːl.daʊn/',            mean: 'Bài thả lỏng phục hồi sau tập',             ex: 'A gentle cool-down walk lowers your heart rate smoothly.' },
+    { id: 'v_sp07', topic: 'sports', word: 'hydration',       ph: '/haɪˈdreɪ.ʃən/',          mean: 'Sự bù nước cho cơ thể',                     ex: 'Proper hydration prevents muscle cramps during humid matches.' },
+    { id: 'v_sp08', topic: 'sports', word: 'electrolyte',     ph: '/ɪˈlek.trə.laɪt/',        mean: 'Chất điện giải (muối khoáng khi tập)',      ex: 'Cyclists drink electrolyte solutions after two hours in the sun.' },
+    { id: 'v_sp09', topic: 'sports', word: 'posture',         ph: '/ˈpɒs.tʃər/',             mean: 'Tư thế cơ thể / dáng đứng ngồi',            ex: 'Core exercises help students maintain upright posture at desks.' },
+    { id: 'v_sp10', topic: 'sports', word: 'metabolism',      ph: '/məˈtæb.əl.ɪ.zəm/',       mean: 'Quá trình trao đổi chất',                   ex: 'Resistance training supports a healthy resting metabolism.' },
+    { id: 'v_sp11', topic: 'sports', word: 'cardio',          ph: '/ˈkɑː.di.əʊ/',            mean: 'Bài tập tim mạch (chạy bộ, đạp xe)',        ex: 'She alternates thirty minutes of cardio with strength sessions.' },
+    { id: 'v_sp12', topic: 'sports', word: 'rep',             ph: '/rep/',                   mean: 'Số lần lặp động tác trong 1 hiệp tập',      ex: 'Focus on controlled form on every single rep.' },
+    { id: 'v_sp13', topic: 'sports', word: 'sparring',        ph: '/ˈspɑː.rɪŋ/',             mean: 'Đấu tập đối kháng (quyền Anh / võ thuật)',  ex: 'Light sparring sharpens defensive reflexes without injury.' },
+    { id: 'v_sp14', topic: 'sports', word: 'treadmill',       ph: '/ˈtred.mɪl/',             mean: 'Máy chạy bộ trong phòng gym',               ex: 'When it pours outside, I complete my intervals on the treadmill.' },
+    { id: 'v_sp15', topic: 'sports', word: 'dumbbell',        ph: '/ˈdʌm.bel/',              mean: 'Tạ tay đơn',                                ex: 'Start with lighter dumbbells until your shoulder stability grows.' },
+    { id: 'v_sp16', topic: 'sports', word: 'sprain',          ph: '/spreɪn/',                mean: 'Bong gân (cổ chân / cổ tay)',               ex: 'He rested for two weeks to recover from an ankle sprain.' },
+    { id: 'v_sp17', topic: 'sports', word: 'fatigue',         ph: '/fəˈtiːɡ/',               mean: 'Sự mệt mỏi thể chất sâu',                   ex: 'Quality sleep is the fastest remedy for post-workout fatigue.' },
+    { id: 'v_sp18', topic: 'sports', word: 'tournament',      ph: '/ˈtʊə.nə.mənt/',          mean: 'Giải đấu thể thao nhiều vòng',              ex: 'Our university badminton team reached the regional tournament final.' },
+    { id: 'v_sp19', topic: 'sports', word: 'qualifier',       ph: '/ˈkwɒl.ɪ.faɪ.ər/',        mean: 'Vòng loại / đội vượt qua vòng loại',        ex: 'Vietnam secured a dramatic victory in the Asian qualifier.' },
+    { id: 'v_sp20', topic: 'sports', word: 'referee',         ph: '/ˌref.əˈriː/',            mean: 'Trọng tài điều khiển trận đấu',             ex: 'The referee checked video replay before awarding the penalty.' },
+    { id: 'v_sp21', topic: 'sports', word: 'sportsmanship',   ph: '/ˈspɔːts.mən.ʃɪp/',       mean: 'Tinh thần thể thao cao thượng',             ex: 'Shaking hands after a tough defeat demonstrates true sportsmanship.' },
+    { id: 'v_sp22', topic: 'sports', word: 'underdog',        ph: '/ˈʌn.də.dɒɡ/',            mean: 'Đội cửa dưới, đối thủ bị đánh giá thấp hơn',ex: 'Fans cheered loudly as the underdog stunned the defending champion.' },
+    { id: 'v_sp23', topic: 'sports', word: 'comeback',        ph: '/ˈkʌm.bæk/',              mean: 'Màn lội ngược dòng ngoạn mục',              ex: 'They staged an unforgettable second-half comeback to win 3–2.' },
+    { id: 'v_sp24', topic: 'sports', word: 'trophy',          ph: '/ˈtrəʊ.fi/',              mean: 'Cúp vô địch, danh hiệu',                    ex: 'The captain lifted the championship trophy under golden confetti.' },
+    { id: 'v_sp25', topic: 'sports', word: 'spectator',       ph: '/spekˈteɪ.tər/',          mean: 'Khán giả xem trực tiếp tại sân',            ex: 'Over forty thousand spectators filled the national stadium.' },
+    { id: 'v_sp26', topic: 'sports', word: 'tactics',         ph: '/ˈtæk.tɪks/',             mean: 'Chiến thuật thi đấu',                       ex: 'The coach adjusted pressing tactics during the halftime break.' },
+    { id: 'v_sp27', topic: 'sports', word: 'discipline',      ph: '/ˈdɪs.ə.plɪn/',           mean: 'Kỷ luật rèn luyện / bộ môn thi đấu',        ex: 'Daily discipline beats bursts of motivation in athletics.' },
+    { id: 'v_sp28', topic: 'sports', word: 'milestone',       ph: '/ˈmaɪl.stəʊn/',           mean: 'Cột mốc thành tích cá nhân',                ex: 'Running five kilometres nonstop was her first fitness milestone.' },
+    { id: 'v_sp29', topic: 'sports', word: 'pace',            ph: '/peɪs/',                  mean: 'Nhịp độ, tốc độ chạy ổn định',              ex: 'Keep an even pace for the first three laps so you finish strong.' },
+    { id: 'v_sp30', topic: 'sports', word: 'sprint',          ph: '/sprɪnt/',                mean: 'Chạy nước rút tốc độ tối đa',               ex: 'He unleashed a final sprint in the last hundred metres.' },
+    { id: 'v_sp31', topic: 'sports', word: 'rehabilitation',  ph: '/ˌriː.həˌbɪl.ɪˈteɪ.ʃən/', mean: 'Phục hồi chức năng sau chấn thương',        ex: 'Guided physiotherapy sped up her knee rehabilitation.' },
+    { id: 'v_sp32', topic: 'sports', word: 'adversary',       ph: '/ˈæd.və.sər.i/',          mean: 'Đối thủ đáng gờm trên sàn đấu',             ex: 'Studying your adversary’s rhythm is crucial in championship boxing.' },
+
+    /* 15. science — Khoa học Vũ trụ, Sinh học & Khám phá (32 từ) */
+    { id: 'v_sc01', topic: 'science', word: 'astrophysics',    ph: '/ˌæs.trəʊˈfɪz.ɪks/',      mean: 'Vật lý thiên văn',                          ex: 'Advances in astrophysics reveal how distant galaxies form.' },
+    { id: 'v_sc02', topic: 'science', word: 'orbit',           ph: '/ˈɔː.bɪt/',               mean: 'Quỹ đạo quay quanh hành tinh / ngôi sao',   ex: 'Weather satellites remain in geostationary orbit above the equator.' },
+    { id: 'v_sc03', topic: 'science', word: 'gravity',         ph: '/ˈɡræv.ə.ti/',            mean: 'Trọng lực, lực hấp dẫn',                    ex: 'Astronauts exercise daily to counter bone loss in micro-gravity.' },
+    { id: 'v_sc04', topic: 'science', word: 'trajectory',      ph: '/trəˈdʒek.tər.i/',        mean: 'Quỹ đạo bay của tàu vũ trụ / vật thể',      ex: 'Mission control calculated a fuel-saving lunar trajectory.' },
+    { id: 'v_sc05', topic: 'science', word: 'telescope',       ph: '/ˈtel.ɪ.skəʊp/',          mean: 'Kính thiên văn',                            ex: 'The James Webb space telescope captures infrared light from early stars.' },
+    { id: 'v_sc06', topic: 'science', word: 'exoplanet',       ph: '/ˈek.səʊˌplæn.ɪt/',       mean: 'Ngoại hành tinh (ngoài Hệ Mặt Trời)',       ex: 'Astronomers detected water vapour around a rocky exoplanet.' },
+    { id: 'v_sc07', topic: 'science', word: 'radiation',       ph: '/ˌreɪ.diˈeɪ.ʃən/',        mean: 'Bức xạ vũ trụ / phóng xạ',                  ex: 'Deep-space habitats require thick shielding against cosmic radiation.' },
+    { id: 'v_sc08', topic: 'science', word: 'propulsion',      ph: '/prəˈpʌl.ʃən/',           mean: 'Hệ thống lực đẩy (tên lửa / động cơ)',      ex: 'Solar-electric propulsion enables longer deep-space missions.' },
+    { id: 'v_sc09', topic: 'science', word: 'rover',           ph: '/ˈrəʊ.vər/',              mean: 'Xe tự hành thám hiểm hành tinh',            ex: 'The Mars rover drilled core samples from an ancient lakebed.' },
+    { id: 'v_sc10', topic: 'science', word: 'atmosphere',      ph: '/ˈæt.mə.sfɪər/',          mean: 'Bầu khí quyển',                             ex: 'Earth’s atmosphere filters harmful ultraviolet rays from the Sun.' },
+    { id: 'v_sc11', topic: 'science', word: 'molecule',        ph: '/ˈmɒl.ɪ.kjuːl/',          mean: 'Phân tử hóa học',                           ex: 'Each water molecule consists of two hydrogen atoms and one oxygen atom.' },
+    { id: 'v_sc12', topic: 'science', word: 'catalyst',        ph: '/ˈkæt.əl.ɪst/',           mean: 'Chất xúc tác / tác nhân thúc đẩy thay đổi', ex: 'A platinum catalyst speeds up hydrogen fuel-cell reactions.' },
+    { id: 'v_sc13', topic: 'science', word: 'photosynthesis',  ph: '/ˌfəʊ.təʊˈsɪn.θə.sɪs/',   mean: 'Quá trình quang hợp ở thực vật',            ex: 'Marine phytoplankton produce half our oxygen through photosynthesis.' },
+    { id: 'v_sc14', topic: 'science', word: 'ecosystem',       ph: '/ˈiː.kəʊˌsɪs.təm/',       mean: 'Hệ sinh thái tự nhiên',                     ex: 'Coral reefs support a remarkably diverse coastal ecosystem.' },
+    { id: 'v_sc15', topic: 'science', word: 'genome',          ph: '/ˈdʒiː.nəʊm/',            mean: 'Bộ gen hoàn chỉnh của sinh vật',            ex: 'Sequencing the rice genome helped breeders grow drought-tolerant crops.' },
+    { id: 'v_sc16', topic: 'science', word: 'mutation',        ph: '/mjuːˈteɪ.ʃən/',          mean: 'Sự đột biến gen',                           ex: 'Biologists monitor viral mutations to update seasonal vaccines.' },
+    { id: 'v_sc17', topic: 'science', word: 'microbe',         ph: '/ˈmaɪ.krəʊb/',            mean: 'Vi sinh vật siêu nhỏ',                      ex: 'Beneficial soil microbes recycle nutrients for healthy roots.' },
+    { id: 'v_sc18', topic: 'science', word: 'quantum',         ph: '/ˈkwɒn.təm/',             mean: 'Lượng tử (vật lý & máy tính lượng tử)',     ex: 'Quantum sensors can detect tiny shifts in underground water tables.' },
+    { id: 'v_sc19', topic: 'science', word: 'semiconductor',   ph: '/ˌsem.i.kənˈdʌk.tər/',    mean: 'Chất bán dẫn / vi mạch bán dẫn',            ex: 'Modern smartphones rely on billions of nanoscale semiconductor switches.' },
+    { id: 'v_sc20', topic: 'science', word: 'superconductor',  ph: '/ˌsuː.pə.kənˈdʌk.tər/',   mean: 'Vật liệu siêu dẫn không điện trở',          ex: 'High-speed maglev trains use powerful superconductor magnets.' },
+    { id: 'v_sc21', topic: 'science', word: 'hydroponics',     ph: '/ˌhaɪ.drəˈpɒn.ɪks/',      mean: 'Canh tác thủy canh không dùng đất',         ex: 'Space crews grow crisp lettuce using LED-lit hydroponics.' },
+    { id: 'v_sc22', topic: 'science', word: 'geothermal',      ph: '/ˌdʒiː.əʊˈθɜː.məl/',      mean: 'Địa nhiệt (năng lượng nhiệt lòng đất)',     ex: 'Iceland heats most homes with clean geothermal steam.' },
+    { id: 'v_sc23', topic: 'science', word: 'seismic',         ph: '/ˈsaɪz.mɪk/',             mean: 'Thuộc về địa chấn, động đất',               ex: 'Early-warning seismic sensors give residents vital seconds to shelter.' },
+    { id: 'v_sc24', topic: 'science', word: 'fossil',          ph: '/ˈfɒs.əl/',               mean: 'Hóa thạch cổ sinh vật',                     ex: 'Palaeontologists uncovered a well-preserved marine fossil in limestone.' },
+    { id: 'v_sc25', topic: 'science', word: 'evolution',       ph: '/ˌiː.vəˈluː.ʃən/',        mean: 'Quá trình tiến hóa tự nhiên',               ex: 'Island birds offer textbook examples of adaptive evolution.' },
+    { id: 'v_sc26', topic: 'science', word: 'specimen',        ph: '/ˈspes.ə.mɪn/',           mean: 'Mẫu vật nghiên cứu khoa học',               ex: 'Label every botanical specimen with its collection coordinates.' },
+    { id: 'v_sc27', topic: 'science', word: 'calibration',     ph: '/ˌkæl.ɪˈbreɪ.ʃən/',       mean: 'Sự hiệu chuẩn độ chính xác thiết bị đo',    ex: 'Spectrometers require weekly calibration to avoid measurement drift.' },
+    { id: 'v_sc28', topic: 'science', word: 'wavelength',      ph: '/ˈweɪv.leŋθ/',            mean: 'Bước sóng (ánh sáng / âm thanh)',           ex: 'Blue light travels at a shorter wavelength than red light.' },
+    { id: 'v_sc29', topic: 'science', word: 'friction',        ph: '/ˈfrɪk.ʃən/',             mean: 'Lực ma sát / sự cọ xát',                    ex: 'Aerodynamic hulls reduce air friction and cut fuel consumption.' },
+    { id: 'v_sc30', topic: 'science', word: 'entropy',         ph: '/ˈen.trə.pi/',            mean: 'Độ hỗn loạn nhiệt động lực học (Entropy)',  ex: 'According to thermodynamics, total entropy rises in closed systems.' },
+    { id: 'v_sc31', topic: 'science', word: 'bioluminescent',  ph: '/ˌbaɪ.əʊˌluː.mɪˈnes.ənt/',mean: 'Phát quang sinh học tự nhiên',              ex: 'Bioluminescent plankton turn tropical bays electric blue at night.' },
+    { id: 'v_sc32', topic: 'science', word: 'breakthrough',    ph: '/ˈbreɪk.θruː/',           mean: 'Bước đột phá khoa học mang tính lịch sử',   ex: 'Solid-state batteries represent a major breakthrough in energy storage.' },
+
+    /* 16. career — Phỏng vấn, Lãnh đạo & Kỹ năng Mềm (32 từ) */
+    { id: 'v_cr01', topic: 'career', word: 'competency',      ph: '/ˈkɒm.pɪ.tən.si/',        mean: 'Năng lực cốt lõi trong công việc',          ex: 'Cross-cultural communication is a key competency for global teams.' },
+    { id: 'v_cr02', topic: 'career', word: 'portfolio',       ph: '/pɔːtˈfəʊ.li.əʊ/',        mean: 'Hồ sơ năng lực / danh mục dự án đã làm',    ex: 'Her GitHub portfolio convinced the hiring panel immediately.' },
+    { id: 'v_cr03', topic: 'career', word: 'shortlist',       ph: '/ˈʃɔːt.lɪst/',            mean: 'Danh sách ứng viên rút gọn vào vòng trong', ex: 'Only six candidates made the final interview shortlist.' },
+    { id: 'v_cr04', topic: 'career', word: 'probation',       ph: '/prəˈbeɪ.ʃən/',           mean: 'Thời gian thử việc chính thức',             ex: 'He passed his two-month probation with outstanding peer feedback.' },
+    { id: 'v_cr05', topic: 'career', word: 'mentorship',      ph: '/ˈmen.tɔː.ʃɪp/',          mean: 'Sự cố vấn, dìu dắt nghề nghiệp',            ex: 'Structured mentorship accelerates a junior developer’s first year.' },
+    { id: 'v_cr06', topic: 'career', word: 'delegation',      ph: '/ˌdel.ɪˈɡeɪ.ʃən/',        mean: 'Kỹ năng phân công & giao quyền hợp lý',     ex: 'Effective delegation frees team leads to focus on architecture.' },
+    { id: 'v_cr07', topic: 'career', word: 'initiative',      ph: '/ɪˈnɪʃ.ə.tɪv/',           mean: 'Tính chủ động / sáng kiến cải tiến',        ex: 'Employers value interns who show initiative without waiting to be told.' },
+    { id: 'v_cr08', topic: 'career', word: 'proactive',       ph: '/ˌprəʊˈæk.tɪv/',          mean: 'Chủ động đi trước giải quyết vấn đề',       ex: 'Being proactive about schedule risks prevented a late release.' },
+    { id: 'v_cr09', topic: 'career', word: 'adaptability',    ph: '/əˌdæp.təˈbɪl.ə.ti/',     mean: 'Khả năng thích nghi linh hoạt',             ex: 'Adaptability matters most when client requirements shift mid-sprint.' },
+    { id: 'v_cr10', topic: 'career', word: 'diplomacy',       ph: '/dɪˈpləʊ.mə.si/',         mean: 'Sự khéo léo ngoại giao trong giao tiếp',    ex: 'She handled the tense budget dispute with calm diplomacy.' },
+    { id: 'v_cr11', topic: 'career', word: 'constructive',    ph: '/kənˈstrʌk.tɪv/',         mean: 'Mang tính xây dựng, góp ý tích cực',        ex: 'Code reviews should always remain objective and constructive.' },
+    { id: 'v_cr12', topic: 'career', word: 'prioritize',      ph: '/praɪˈɒr.ɪ.taɪz/',        mean: 'Sắp xếp thứ tự ưu tiên công việc',          ex: 'Learn to prioritize high-impact tasks over minor distractions.' },
+    { id: 'v_cr13', topic: 'career', word: 'deliverable',     ph: '/dɪˈlɪv.ər.ə.bəl/',       mean: 'Sản phẩm / hạng mục bàn giao cụ thể',       ex: 'Every project milestone has a clear, testable deliverable.' },
+    { id: 'v_cr14', topic: 'career', word: 'stakeholder',     ph: '/ˈsteɪkˌhəʊl.dər/',       mean: 'Bên liên quan trong dự án / doanh nghiệp',  ex: 'Keep key stakeholders informed whenever scope changes.' },
+    { id: 'v_cr15', topic: 'career', word: 'synergy',         ph: '/ˈsɪn.ə.dʒi/',            mean: 'Sức mạnh cộng hưởng khi phối hợp nhóm',     ex: 'Close synergy between design and engineering cut rework in half.' },
+    { id: 'v_cr16', topic: 'career', word: 'articulate',      ph: '/ɑːˈtɪk.jə.lət/',         mean: 'Diễn đạt lưu loát, mạch lạc rõ ý',          ex: 'Articulate engineers explain complex trade-offs in plain English.' },
+    { id: 'v_cr17', topic: 'career', word: 'empathy',         ph: '/ˈem.pə.θi/',             mean: 'Sự thấu cảm, đặt mình vào vị trí người khác', ex: 'User empathy drives intuitive product interfaces.' },
+    { id: 'v_cr18', topic: 'career', word: 'burnout',         ph: '/ˈbɜːn.aʊt/',             mean: 'Trạng thái kiệt sức vì áp lực công việc',   ex: 'Clear evening boundaries protect remote workers from burnout.' },
+    { id: 'v_cr19', topic: 'career', word: 'upskill',         ph: '/ˈʌp.skɪl/',              mean: 'Nâng cấp kỹ năng chuyên môn mới',           ex: 'Many analysts upskill in Python to automate repetitive reports.' },
+    { id: 'v_cr20', topic: 'career', word: 'networking',      ph: '/ˈnet.wɜː.kɪŋ/',          mean: 'Xây dựng mạng lưới quan hệ nghề nghiệp',    ex: 'Tech meetups offer relaxed networking with industry mentors.' },
+    { id: 'v_cr21', topic: 'career', word: 'remuneration',    ph: '/rɪˌmjuː.nəˈreɪ.ʃən/',    mean: 'Chế độ đãi ngộ & thù lao tổng thể',         ex: 'The offer included competitive remuneration and learning grants.' },
+    { id: 'v_cr22', topic: 'career', word: 'appraisal',       ph: '/əˈpreɪ.zəl/',            mean: 'Đánh giá hiệu suất làm việc định kỳ',       ex: 'Prepare concrete metrics ahead of your annual performance appraisal.' },
+    { id: 'v_cr23', topic: 'career', word: 'promotion',       ph: '/prəˈməʊ.ʃən/',           mean: 'Sự thăng chức, thăng tiến nghề nghiệp',     ex: 'Leading the cloud migration earned her a promotion to senior lead.' },
+    { id: 'v_cr24', topic: 'career', word: 'resignation',     ph: '/ˌrez.ɪɡˈneɪ.ʃən/',       mean: 'Đơn xin nghỉ việc, sự từ chức',             ex: 'Standard policy requires thirty days’ notice upon resignation.' },
+    { id: 'v_cr25', topic: 'career', word: 'freelancer',      ph: '/ˈfriː.lɑːn.sər/',        mean: 'Người làm việc tự do theo dự án',           ex: 'Successful freelancers manage both client delivery and invoicing.' },
+    { id: 'v_cr26', topic: 'career', word: 'pitch',           ph: '/pɪtʃ/',                  mean: 'Bài thuyết trình ngắn gọi vốn / chào dự án',ex: 'Practice your two-minute elevator pitch before the demo day.' },
+    { id: 'v_cr27', topic: 'career', word: 'concise',         ph: '/kənˈsaɪs/',              mean: 'Ngắn gọn, súc tích đúng trọng tâm',         ex: 'Busy executives appreciate concise weekly status emails.' },
+    { id: 'v_cr28', topic: 'career', word: 'accountable',     ph: '/əˈkaʊn.tə.bəl/',         mean: 'Chịu trách nhiệm trọn vẹn về kết quả',      ex: 'Great leaders hold themselves accountable when plans go awry.' },
+    { id: 'v_cr29', topic: 'career', word: 'versatile',       ph: '/ˈvɜː.sə.taɪl/',          mean: 'Đa năng, linh hoạt nhiều vai trò',          ex: 'Start-ups prize versatile graduates who can wear multiple hats.' },
+    { id: 'v_cr30', topic: 'career', word: 'integrity',       ph: '/ɪnˈteɡ.rə.ti/',          mean: 'Sự chính trực, đạo đức nghề nghiệp',        ex: 'Professional integrity builds lifelong trust with colleagues.' },
+    { id: 'v_cr31', topic: 'career', word: 'negotiation',     ph: '/nəˌɡəʊ.ʃiˈeɪ.ʃən/',      mean: 'Kỹ năng đàm phán lương / hợp đồng',         ex: 'Research market salary bands before entering a job negotiation.' },
+    { id: 'v_cr32', topic: 'career', word: 'visionary',       ph: '/ˈvɪʒ.ən.ər.i/',          mean: 'Có tầm nhìn chiến lược xa rộng',            ex: 'A visionary founder spots customer needs years ahead of competitors.' }
   ].map((item, idx) => Object.assign({}, item, { ts: baseTs + idx * 120000 }));
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4878,6 +5043,252 @@
         { type: 'choice', prompt: '3. Giám đốc Nhân sự lo ngại mô hình tuần 4 ngày gặp khó khăn ở nhóm ngành nào?', options: [{ value: '247', label: 'Bệnh viện, logistics và chăm sóc khách hàng 24/7' }, { value: 'tech', label: 'Chỉ các công ty phần mềm' }, { value: 'art', label: 'Chỉ các phòng tranh nghệ thuật' }], answer: '247', explanation: '"hospitals, logistics, and round-the-clock customer service."' },
         { type: 'choice', prompt: '4. Chuyên gia Kinh tế đề xuất giải pháp gì cho các doanh nghiệp dịch vụ cần mở cửa cả tuần?', options: [{ value: 'stagger', label: 'Chia ca làm việc so le (stagger shifts) thay vì đóng cửa cùng lúc thứ Sáu' }, { value: 'cutpay', label: 'Cắt giảm 20% tiền lương nhân viên' }, { value: 'close', label: 'Đóng cửa toàn bộ cuối tuần và thứ Sáu' }], answer: 'stagger', explanation: '"service firms can stagger shifts so teams stay covered."' },
         { type: 'choice', prompt: '5. Điều kiện để mô hình chia ca thành công theo Giám đốc Nhân sự là gì?', options: [{ value: 'metrics', label: 'Cắt bỏ họp dư thừa và đo bằng chỉ số đầu ra (output metrics) thay vì đếm giờ ngồi bàn' }, { value: 'overtime', label: 'Tăng ca 12 tiếng mỗi ngày' }, { value: 'cameras', label: 'Lắp thêm camera giám sát màn hình' }], answer: 'metrics', explanation: '"eliminate redundant meetings and establish clear output metrics."' }
+      ]
+    },
+    {
+      id: 'lis-apartment',
+      chip: '🏠 A2 · Thuê phòng trọ',
+      levelBadge: 'A2 · PRACTICAL HOUSING',
+      badgeClass: 'tag-mint',
+      genre: 'Hội thoại thuê nhà',
+      duration: '⏱ 01:20 phút',
+      title: '19. Renting a Student Studio — Xem phòng & Thỏa thuận tiền thuê',
+      summary: 'Hội thoại thực tế giữa sinh viên và chủ nhà về tiền thuê tháng, tiền đặt cọc, hóa đơn điện nước và trạm xe buýt gần trường.',
+      lines: [
+        { speaker: 'Student',  pitch: 1.07, en: 'Hello Mrs. Green, thank you for showing me the studio flat. How much is the monthly rent?', vi: 'Chào cô Green, cảm ơn cô đã dẫn cháu xem căn hộ studio. Tiền thuê mỗi tháng là bao nhiêu ạ?' },
+        { speaker: 'Landlord', pitch: 0.94, en: 'It is five hundred and twenty pounds per month, and that already includes high-speed broadband and water.', vi: 'Giá là 520 bảng mỗi tháng, và đã bao gồm sẵn mạng internet tốc độ cao cùng tiền nước rồi.' },
+        { speaker: 'Student',  pitch: 1.07, en: 'That sounds reasonable. What about electricity and the security deposit?', vi: 'Nghe hợp lý quá ạ. Còn tiền điện và tiền đặt cọc thì sao ạ?' },
+        { speaker: 'Landlord', pitch: 0.94, en: 'You pay electricity separately based on the smart meter. The deposit is one month’s rent, fully refundable when you move out.', vi: 'Cháu trả tiền điện riêng theo đồng hồ thông minh. Tiền cọc bằng 1 tháng tiền nhà và sẽ được hoàn trả đủ khi cháu chuyển đi.' },
+        { speaker: 'Student',  pitch: 1.07, en: 'Is there a direct bus to the engineering campus nearby?', vi: 'Gần đây có tuyến xe buýt nào đi thẳng tới khu giảng đường kỹ thuật không cô?' },
+        { speaker: 'Landlord', pitch: 0.94, en: 'Yes, bus number fourteen stops just three minutes around the corner and runs every ten minutes.', vi: 'Có chứ, xe buýt số 14 dừng ngay góc đường cách đây 3 phút đi bộ và cứ 10 phút lại có một chuyến.' }
+      ],
+      vocab: [
+        { word: 'monthly rent', mean: 'tiền thuê nhà hằng tháng' },
+        { word: 'high-speed broadband', mean: 'internet băng thông rộng tốc độ cao' },
+        { word: 'security deposit', mean: 'tiền đặt cọc bảo đảm hợp đồng' },
+        { word: 'fully refundable', mean: 'được hoàn trả lại 100%' }
+      ],
+      questions: [
+        { type: 'choice', prompt: '1. Tiền thuê căn hộ studio mỗi tháng là bao nhiêu?', options: [{ value: '420', label: '420 bảng/tháng' }, { value: '520', label: '520 bảng/tháng (five hundred and twenty pounds)' }, { value: '620', label: '620 bảng/tháng' }], answer: '520', explanation: '"It is five hundred and twenty pounds per month."' },
+        { type: 'choice', prompt: '2. Khoản chi phí nào ĐÃ bao gồm trong tiền thuê hằng tháng?', options: [{ value: 'wifi-water', label: 'Mạng internet tốc độ cao và tiền nước' }, { value: 'elec', label: 'Tiền điện và chỗ gửi ô tô' }, { value: 'food', label: 'Bữa sáng và dịch vụ dọn phòng' }], answer: 'wifi-water', explanation: '"already includes high-speed broadband and water."' },
+        { type: 'choice', prompt: '3. Tiền đặt cọc (security deposit) bằng bao nhiêu?', options: [{ value: 'half', label: 'Nửa tháng tiền nhà' }, { value: 'one-month', label: '1 tháng tiền nhà và được hoàn trả đầy đủ khi rời đi' }, { value: 'three-months', label: '3 tháng tiền nhà không hoàn lại' }], answer: 'one-month', explanation: '"The deposit is one month’s rent, fully refundable when you move out."' },
+        { type: 'text', prompt: '4. Tuyến xe buýt số mấy chạy thẳng tới khu giảng đường kỹ thuật? (Nhập số):', placeholder: 'VD: 10...', answers: ['14', 'fourteen'], explanation: '"bus number fourteen stops just three minutes around the corner."' },
+        { type: 'choice', prompt: '5. Tần suất chạy của tuyến xe buýt đó là bao lâu một chuyến?', options: [{ value: '5', label: 'Mỗi 5 phút' }, { value: '10', label: 'Mỗi 10 phút (every ten minutes)' }, { value: '30', label: 'Mỗi 30 phút' }], answer: '10', explanation: '"runs every ten minutes."' }
+      ]
+    },
+    {
+      id: 'lis-cinema',
+      chip: '🎬 A2/B1 · Rạp chiếu phim',
+      levelBadge: 'A2/B1 · ARTS & ENTERTAINMENT',
+      badgeClass: 'tag-yellow',
+      genre: 'Hội thoại giải trí',
+      duration: '⏱ 01:25 phút',
+      title: '20. Weekend Cinema Night — Đặt vé IMAX & Bình luận phim',
+      summary: 'Hai người bạn bàn nhau chọn suất chiếu IMAX, vị trí ghế ngồi và thảo luận về nhạc phim cùng cú ngoặt cốt truyện (plot twist).',
+      lines: [
+        { speaker: 'Liam', pitch: 0.94, en: 'Have you seen the new sci-fi thriller "Beyond Horizon" yet? Everyone on campus is talking about it.', vi: 'Cậu đã xem bộ phim khoa học viễn tưởng mới "Beyond Horizon" chưa? Ai ở trường cũng đang bàn tán về nó.' },
+        { speaker: 'Maya', pitch: 1.08, en: 'Not yet! I heard the cinematography and orchestral soundtrack are incredible on an IMAX screen.', vi: 'Chưa luôn! Tớ nghe nói phần quay phim và nhạc giao hưởng đỉnh lắm khi xem trên màn hình IMAX.' },
+        { speaker: 'Liam', pitch: 0.94, en: 'There is a seven-fifteen screening tonight at the Riverside Cinema. Student tickets are only eight pounds fifty.', vi: 'Tối nay có suất chiếu lúc 7 giờ 15 ở rạp Riverside đấy. Vé sinh viên chỉ có 8 bảng 50 xu thôi.' },
+        { speaker: 'Maya', pitch: 1.08, en: 'Brilliant! Let’s book two seats in row G right in the middle—front rows always hurt my neck.', vi: 'Tuyệt vời! Đặt hai ghế ở hàng G ngay chính giữa nhé — ngồi hàng đầu tớ toàn bị mỏi cổ.' },
+        { speaker: 'Liam', pitch: 0.94, en: 'Done! Just promise you won’t read any online spoilers before tonight, because apparently there is a massive plot twist at the end.', vi: 'Xong rồi! Nhớ hứa đừng đọc bài tiết lộ nội dung trên mạng trước tối nay nhé, nghe nói đoạn cuối có cú ngoặt cốt truyện cực sốc đấy.' }
+      ],
+      vocab: [
+        { word: 'cinematography', mean: 'nghệ thuật quay phim, ánh sáng' },
+        { word: 'screening', mean: 'suất chiếu phim tại rạp' },
+        { word: 'spoilers', mean: 'thông tin tiết lộ trước nội dung phim' },
+        { word: 'plot twist', mean: 'cú ngoặt bất ngờ trong cốt truyện' }
+      ],
+      questions: [
+        { type: 'choice', prompt: '1. Bộ phim "Beyond Horizon" thuộc thể loại nào?', options: [{ value: 'comedy', label: 'Hài lãng mạn' }, { value: 'scifi', label: 'Khoa học viễn tưởng giật gân (sci-fi thriller)' }, { value: 'horror', label: 'Kinh dị cổ điển' }], answer: 'scifi', explanation: '"the new sci-fi thriller Beyond Horizon."' },
+        { type: 'choice', prompt: '2. Suất chiếu tối nay ở rạp Riverside bắt đầu lúc mấy giờ?', options: [{ value: '630', label: '6 giờ 30 tối' }, { value: '715', label: '7 giờ 15 tối (seven-fifteen)' }, { value: '900', label: '9 giờ tối' }], answer: '715', explanation: '"There is a seven-fifteen screening tonight."' },
+        { type: 'choice', prompt: '3. Giá vé ưu đãi sinh viên là bao nhiêu?', options: [{ value: '850', label: '8 bảng 50 xu (£8.50)' }, { value: '1200', label: '12 bảng' }, { value: '500', label: '5 bảng' }], answer: '850', explanation: '"Student tickets are only eight pounds fifty."' },
+        { type: 'text', prompt: '4. Maya muốn đặt hai ghế ở hàng chữ cái nào? (Nhập 1 chữ cái):', placeholder: 'VD: E...', answers: ['g', 'row g'], explanation: '"Let’s book two seats in row G right in the middle."' },
+        { type: 'choice', prompt: '5. Vì sao Liam dặn Maya không đọc bài review trên mạng trước khi đi xem?', options: [{ value: 'twist', label: 'Để tránh bị lộ cú ngoặt cốt truyện cực bất ngờ ở cuối phim' }, { value: 'long', label: 'Vì phim dài hơn 4 tiếng' }, { value: 'sub', label: 'Vì rạp không có phụ đề' }], answer: 'twist', explanation: '"won’t read any online spoilers... massive plot twist at the end."' }
+      ]
+    },
+    {
+      id: 'lis-gym',
+      chip: '🏋️ B1 · Đăng ký Gym & HLV',
+      levelBadge: 'B1 · SPORTS & FITNESS',
+      badgeClass: 'tag-mint',
+      genre: 'Tư vấn thể hình',
+      duration: '⏱ 01:30 phút',
+      title: '21. Joining the Campus Gym — Lộ trình tập luyện & Thẻ hội viên',
+      summary: 'Huấn luyện viên cá nhân tư vấn lịch tập kết hợp Cardio và sức mạnh, bài khởi động tránh chấn thương và chính sách bảo lưu thẻ hội viên.',
+      lines: [
+        { speaker: 'Member',  pitch: 1.06, en: 'Hi, I sit at a laptop all day studying, so I want to build stamina and fix my shoulder posture.', vi: 'Chào anh, em ngồi trước máy tính học bài cả ngày nên muốn tăng sức bền và cải thiện tư thế vai ạ.' },
+        { speaker: 'Trainer', pitch: 0.92, en: 'Great goal. I recommend three forty-five-minute sessions a week: two strength workouts and one moderate cardio day.', vi: 'Mục tiêu rất tốt. Anh khuyên em tập 3 buổi mỗi tuần, mỗi buổi 45 phút: 2 buổi tập sức mạnh và 1 buổi cardio cường độ vừa.' },
+        { speaker: 'Member',  pitch: 1.06, en: 'Do I need to lift heavy weights right away, or should I start with bodyweight exercises?', vi: 'Em có cần nâng tạ nặng ngay không, hay nên bắt đầu với bài tập trọng lượng cơ thể trước ạ?' },
+        { speaker: 'Trainer', pitch: 0.92, en: 'Always start with a ten-minute dynamic warm-up and light dumbbells for the first fortnight so your joints adapt safely.', vi: 'Luôn bắt đầu bằng 10 phút khởi động linh hoạt và tạ tay nhẹ trong 2 tuần đầu để khớp thích nghi an toàn.' },
+        { speaker: 'Member',  pitch: 1.06, en: 'One last thing—can I freeze my membership during the summer holiday when I travel home?', vi: 'Cho em hỏi thêm một câu cuối — em có thể bảo lưu thẻ hội viên trong kỳ nghỉ hè khi về quê không ạ?' },
+        { speaker: 'Trainer', pitch: 0.92, en: 'Absolutely. You can freeze it for up to sixty days per year at no extra fee right inside the mobile app.', vi: 'Hoàn toàn được. Em có thể bảo lưu tối đa 60 ngày mỗi năm hoàn toàn miễn phí ngay trên ứng dụng điện thoại.' }
+      ],
+      vocab: [
+        { word: 'stamina', mean: 'sức bền thể lực' },
+        { word: 'dynamic warm-up', mean: 'khởi động động làm nóng khớp' },
+        { word: 'fortnight', mean: 'khoảng thời gian 2 tuần (Anh–Anh)' },
+        { word: 'freeze membership', mean: 'tạm bảo lưu thẻ hội viên' }
+      ],
+      questions: [
+        { type: 'choice', prompt: '1. Mục tiêu chính của hội viên khi đăng ký phòng tập là gì?', options: [{ value: 'stamina', label: 'Tăng sức bền và cải thiện tư thế vai do ngồi laptop nhiều' }, { value: 'marathon', label: 'Thi chạy marathon 42 km ngay tuần sau' }, { value: 'box', label: 'Thi đấu quyền Anh chuyên nghiệp' }], answer: 'stamina', explanation: '"build stamina and fix my shoulder posture."' },
+        { type: 'choice', prompt: '2. Huấn luyện viên đề xuất lịch tập bao nhiêu buổi/tuần?', options: [{ value: '3', label: '3 buổi/tuần, mỗi buổi 45 phút (2 sức mạnh + 1 cardio)' }, { value: '6', label: '6 buổi/tuần, mỗi buổi 2 tiếng' }, { value: '1', label: '1 buổi duy nhất vào Chủ nhật' }], answer: '3', explanation: '"three forty-five-minute sessions a week: two strength workouts and one moderate cardio day."' },
+        { type: 'choice', prompt: '3. Trong 2 tuần đầu tiên ("fortnight"), người mới nên tập như thế nào?', options: [{ value: 'light', label: 'Khởi động 10 phút và dùng tạ tay nhẹ để khớp thích nghi an toàn' }, { value: 'heavy', label: 'Nâng tạ nặng tối đa ngay từ ngày đầu' }, { value: 'run', label: 'Chỉ chạy nước rút trên máy chạy bộ' }], answer: 'light', explanation: '"ten-minute dynamic warm-up and light dumbbells for the first fortnight."' },
+        { type: 'text', prompt: '4. Hội viên được bảo lưu thẻ tối đa bao nhiêu ngày mỗi năm? (Nhập số):', placeholder: 'VD: 30...', answers: ['60', 'sixty'], explanation: '"freeze it for up to sixty days per year."' },
+        { type: 'choice', prompt: '5. Phí bảo lưu thẻ trên ứng dụng di động là bao nhiêu?', options: [{ value: 'free', label: 'Miễn phí (no extra fee)' }, { value: '10', label: '10 bảng mỗi tháng' }, { value: '25', label: '25 bảng một lần' }], answer: 'free', explanation: '"at no extra fee right inside the mobile app."' }
+      ]
+    },
+    {
+      id: 'lis-train',
+      chip: '🚆 B1 · Đổi vé Tàu cao tốc',
+      levelBadge: 'B1 · TRAVEL & TRANSIT',
+      badgeClass: 'tag-blue',
+      genre: 'Tình huống nhà ga',
+      duration: '⏱ 01:30 phút',
+      title: '22. High-Speed Rail Ticket Exchange — Lỡ tàu & Đổi sân ga tại London',
+      summary: 'Hội thoại tại quầy vé ga King’s Cross khi hành khách bị trễ chuyến tàu cao tốc, cần đổi sang chuyến kế tiếp và hỏi hoàn phí ghế ngồi.',
+      lines: [
+        { speaker: 'Passenger', pitch: 1.06, en: 'Excuse me, my underground train was delayed and I just missed the nine-thirty express to Edinburgh.', vi: 'Xin lỗi anh, tàu điện ngầm của tôi bị trễ nên tôi vừa lỡ mất chuyến tàu tốc hành 9 giờ 30 đi Edinburgh.' },
+        { speaker: 'Officer',   pitch: 0.93, en: 'Don’t worry, let me scan your e-ticket. Since you purchased an off-peak flexible fare, you can board the ten-o’clock service at no extra charge.', vi: 'Đừng lo ạ, để tôi quét vé điện tử của bạn. Vì bạn mua vé linh hoạt ngoài giờ cao điểm nên có thể đi chuyến 10 giờ mà không mất thêm phí.' },
+        { speaker: 'Passenger', pitch: 1.06, en: 'What a relief! Will I still have a reserved window seat in the quiet coach?', vi: 'May quá! Tôi vẫn còn ghế đặt trước cạnh cửa sổ ở toa yên tĩnh chứ ạ?' },
+        { speaker: 'Officer',   pitch: 0.93, en: 'Coach B is fully booked, so I’ve assigned you seat twenty-four in Coach D—still a window seat with a power socket.', vi: 'Toa B đã kín chỗ rồi, nên tôi xếp cho bạn ghế số 24 ở toa D — vẫn là ghế cửa sổ và có ổ cắm điện.' },
+        { speaker: 'Passenger', pitch: 1.06, en: 'Perfect, thank you so much. Which platform does the ten-o’clock train depart from?', vi: 'Tuyệt vời, cảm ơn anh nhiều. Chuyến tàu 10 giờ khởi hành từ sân ga số mấy ạ?' },
+        { speaker: 'Officer',   pitch: 0.93, en: 'It’s boarding now at Platform Nine. Head straight past the coffee kiosk and show your updated barcode at the barrier.', vi: 'Tàu đang mở cửa lên ở sân ga số 9. Bạn đi thẳng qua quầy cà phê rồi quét mã vạch mới ở cổng soát vé nhé.' }
+      ],
+      vocab: [
+        { word: 'off-peak flexible fare', mean: 'giá vé linh hoạt ngoài giờ cao điểm' },
+        { word: 'quiet coach', mean: 'toa tàu yên tĩnh (hạn chế nói chuyện/điện thoại)' },
+        { word: 'power socket', mean: 'ổ cắm sạc điện tại ghế' },
+        { word: 'ticket barrier', mean: 'cổng soát vé tự động' }
+      ],
+      questions: [
+        { type: 'choice', prompt: '1. Vì sao hành khách bị lỡ chuyến tàu 9 giờ 30 đi Edinburgh?', options: [{ value: 'tube', label: 'Vì tàu điện ngầm (underground train) bị chậm chuyến' }, { value: 'alarm', label: 'Vì ngủ quên ở khách sạn' }, { value: 'passport', label: 'Vì quên hộ chiếu ở nhà' }], answer: 'tube', explanation: '"my underground train was delayed."' },
+        { type: 'choice', prompt: '2. Hành khách có phải trả thêm tiền để đi chuyến tàu lúc 10 giờ không?', options: [{ value: 'no', label: 'Không mất phí vì vé là loại linh hoạt ngoài giờ cao điểm (off-peak flexible)' }, { value: 'yes', label: 'Phải mua lại vé mới hoàn toàn' }, { value: 'half', label: 'Phải đóng phạt 50% giá vé' }], answer: 'no', explanation: '"off-peak flexible fare, you can board the ten-o’clock service at no extra charge."' },
+        { type: 'text', prompt: '3. Nhân viên đã xếp hành khách ngồi ở ghế số mấy tại toa D? (Nhập số):', placeholder: 'VD: 12...', answers: ['24', 'twenty-four'], explanation: '"assigned you seat twenty-four in Coach D."' },
+        { type: 'choice', prompt: '4. Ghế mới ở toa D có tiện ích gì?', options: [{ value: 'window', label: 'Vẫn là ghế cửa sổ và có ổ cắm điện (power socket)' }, { value: 'bed', label: 'Có giường nằm hạng thương gia' }, { value: 'meal', label: 'Tặng kèm bữa trưa miễn phí' }], answer: 'window', explanation: '"still a window seat with a power socket."' },
+        { type: 'text', prompt: '5. Chuyến tàu lúc 10 giờ khởi hành từ sân ga (Platform) số mấy? (Nhập số):', placeholder: 'VD: 4...', answers: ['9', 'nine'], explanation: '"It’s boarding now at Platform Nine."' }
+      ]
+    },
+    {
+      id: 'lis-cybersec',
+      chip: '🔐 B2 · Podcast An ninh mạng',
+      levelBadge: 'B2 · TECH & CYBERSECURITY PODCAST',
+      badgeClass: 'tag-blue',
+      genre: 'Podcast Công nghệ',
+      duration: '⏱ 01:40 phút',
+      title: '23. Outsmarting AI Voice Scams — Podcast An ninh mạng & Passkey',
+      summary: 'Chuyên gia bảo mật phân tích thủ đoạn giả mạo giọng nói bằng AI, cách đặt từ khóa bí mật gia đình và lợi ích của khóa đăng nhập Passkey.',
+      lines: [
+        { speaker: 'Host',    pitch: 1.07, en: 'Welcome back to Digital Shield. Lately, scammers need just fifteen seconds of public audio to clone someone’s voice with AI. How can ordinary users protect themselves?', vi: 'Chào mừng trở lại Digital Shield. Gần đây kẻ lừa đảo chỉ cần 15 giây âm thanh công khai để nhân bản giọng nói bằng AI. Người dùng bình thường tự bảo vệ thế nào?' },
+        { speaker: 'Analyst', pitch: 0.92, en: 'The simplest defence is agreeing on a family safe word. If a frantic caller claims to be your relative needing urgent cash, ask for the safe word before transferring a single penny.', vi: 'Hàng rào đơn giản nhất là thống nhất một từ khóa an toàn trong gia đình. Nếu có cuộc gọi hốt hoảng tự xưng người thân cần tiền gấp, hãy hỏi từ khóa trước khi chuyển bất kỳ đồng nào.' },
+        { speaker: 'Host',    pitch: 1.07, en: 'What about phishing emails targeting university students and office staff?', vi: 'Còn các email giả mạo (phishing) nhắm vào sinh viên đại học và nhân viên văn phòng thì sao?' },
+        { speaker: 'Analyst', pitch: 0.92, en: 'Attackers exploit urgency—like fake tuition deadlines or suspended accounts. Always check the sender domain carefully and switch from weak passwords to hardware-backed passkeys.', vi: 'Kẻ tấn công đánh vào tâm lý gấp gáp — như hạn học phí giả hay khóa tài khoản. Hãy luôn kiểm tra kỹ tên miền người gửi và chuyển từ mật khẩu yếu sang Passkey gắn phần cứng.' },
+        { speaker: 'Host',    pitch: 1.07, en: 'Why are passkeys considered stronger than standard SMS verification codes?', vi: 'Vì sao Passkey được đánh giá an toàn hơn mã xác thực SMS thông thường?' },
+        { speaker: 'Analyst', pitch: 0.92, en: 'Because passkeys are cryptographically bound to the genuine website domain, so they simply refuse to work on look-alike phishing pages.', vi: 'Bởi Passkey được ràng buộc mật mã học với đúng tên miền thật của trang web, nên nó sẽ tự động từ chối hoạt động trên các trang giả mạo na ná.' }
+      ],
+      vocab: [
+        { word: 'voice cloning', mean: 'nhân bản giả mạo giọng nói bằng AI' },
+        { word: 'family safe word', mean: 'từ khóa xác minh bí mật của gia đình' },
+        { word: 'phishing', mean: 'tấn công lừa đảo qua email/trang giả mạo' },
+        { word: 'cryptographically bound', mean: 'liên kết chặt bằng mật mã học' }
+      ],
+      questions: [
+        { type: 'text', prompt: '1. Kẻ lừa đảo hiện nay chỉ cần khoảng bao nhiêu giây âm thanh công khai để giả giọng bằng AI? (Nhập số):', placeholder: 'VD: 10...', answers: ['15', 'fifteen'], explanation: '"scammers need just fifteen seconds of public audio."' },
+        { type: 'choice', prompt: '2. Biện pháp phòng thủ đơn giản nhất mà chuyên gia gợi ý trước cuộc gọi giả người thân là gì?', options: [{ value: 'safeword', label: 'Thống nhất trước một từ khóa bí mật trong gia đình (family safe word)' }, { value: 'sim', label: 'Đổi số điện thoại mỗi tuần' }, { value: 'turnoff', label: 'Tắt máy không bao giờ nghe số lạ' }], answer: 'safeword', explanation: '"The simplest defence is agreeing on a family safe word."' },
+        { type: 'choice', prompt: '3. Email lừa đảo nhắm vào sinh viên thường lợi dụng yếu tố tâm lý nào?', options: [{ value: 'urgency', label: 'Sự gấp gáp (urgency) như hạn học phí giả hoặc cảnh báo khóa tài khoản' }, { value: 'humor', label: 'Truyện cười giải trí' }, { value: 'weather', label: 'Dự báo thời tiết cuối tuần' }], answer: 'urgency', explanation: '"Attackers exploit urgency—like fake tuition deadlines or suspended accounts."' },
+        { type: 'choice', prompt: '4. Vì sao Passkey chống phishing tốt hơn mã SMS?', options: [{ value: 'domain', label: 'Passkey gắn mật mã với đúng tên miền thật nên không hoạt động trên web giả mạo' }, { value: 'battery', label: 'Passkey giúp tiết kiệm pin điện thoại hơn' }, { value: 'offline', label: 'Passkey gửi qua bưu điện giấy' }], answer: 'domain', explanation: '"cryptographically bound to the genuine website domain, so they simply refuse to work on look-alike phishing pages."' },
+        { type: 'choice', prompt: '5. Trước khi bấm đường link trong email lạ, người dùng cần kiểm tra kỹ điều gì?', options: [{ value: 'sender', label: 'Tên miền người gửi (sender domain)' }, { value: 'font', label: 'Cỡ chữ của email' }, { value: 'time', label: 'Múi giờ của máy tính' }], answer: 'sender', explanation: '"Always check the sender domain carefully."' }
+      ]
+    },
+    {
+      id: 'lis-interview',
+      chip: '🎤 B2 · Phỏng vấn Thực tập IT',
+      levelBadge: 'B2 · CAREER & JOB INTERVIEW',
+      badgeClass: 'tag-coral',
+      genre: 'Phỏng vấn tuyển dụng',
+      duration: '⏱ 01:45 phút',
+      title: '24. Software Engineering Internship Interview — Phỏng vấn Dự án & Teamwork',
+      summary: 'Buổi phỏng vấn tuyển dụng thực tập sinh Kỹ sư Phần mềm sử dụng phương pháp STAR (tình huống, hành động, kết quả đo lường được).',
+      lines: [
+        { speaker: 'Recruiter', pitch: 0.94, en: 'Welcome, Tuan. Could you walk us through a technical obstacle you overcame in your university capstone project?', vi: 'Chào Tuấn. Em có thể kể cho hội đồng nghe một trở ngại kỹ thuật mà em đã vượt qua trong đồ án tốt nghiệp đại học không?' },
+        { speaker: 'Candidate', pitch: 1.05, en: 'Certainly. Our learning portal initially took nearly five seconds to render on budget Android phones because we loaded twenty-six screens and unoptimized images at once.', vi: 'Dạ vâng. Ban đầu cổng học tập của nhóm em mất gần 5 giây để hiển thị trên điện thoại Android giá rẻ vì tải cùng lúc 26 màn hình và ảnh chưa tối ưu.' },
+        { speaker: 'Recruiter', pitch: 0.94, en: 'Interesting. What concrete steps did you take to diagnose and resolve that bottleneck?', vi: 'Thú vị đấy. Em đã thực hiện những bước cụ thể nào để chẩn đoán và xử lý nút thắt đó?' },
+        { speaker: 'Candidate', pitch: 1.05, en: 'I profiled the timeline in Chrome DevTools, introduced lazy loading for off-screen assets, and compressed our icons into inline SVGs. That cut initial load time by sixty-four percent.', vi: 'Em đo biểu đồ tải trong Chrome DevTools, áp dụng tải lười (lazy loading) cho tài nguyên ngoài màn hình và nén biểu tượng thành SVG nội tuyến. Nhờ vậy thời gian tải đầu giảm 64%.' },
+        { speaker: 'Recruiter', pitch: 0.94, en: 'Impressive metrics. Lastly, how do you handle constructive criticism during a peer code review?', vi: 'Số liệu rất ấn tượng. Câu cuối cùng, em đón nhận góp ý phê bình trong buổi review code nhóm như thế nào?' },
+        { speaker: 'Candidate', pitch: 1.05, en: 'I separate my ego from my code—I treat every review comment as a free mentoring opportunity to make the product cleaner and easier to maintain.', vi: 'Em tách cái tôi ra khỏi dòng code — em xem mỗi nhận xét review là một buổi hướng dẫn miễn phí giúp sản phẩm sạch và dễ bảo trì hơn.' }
+      ],
+      vocab: [
+        { word: 'capstone project', mean: 'đồ án tốt nghiệp / dự án tổng kết cuối khóa' },
+        { word: 'bottleneck', mean: 'nút thắt cổ chai làm chậm hệ thống' },
+        { word: 'lazy loading', mean: 'kỹ thuật tải tài nguyên khi cần hiển thị' },
+        { word: 'constructive criticism', mean: 'nhận xét phê bình mang tính xây dựng' }
+      ],
+      questions: [
+        { type: 'choice', prompt: '1. Vấn đề ban đầu của cổng học tập trên điện thoại Android giá rẻ là gì?', options: [{ value: '5sec', label: 'Mất gần 5 giây để hiển thị do tải cùng lúc nhiều màn hình và ảnh chưa tối ưu' }, { value: 'sound', label: 'Không phát được âm thanh' }, { value: 'login', label: 'Không đăng nhập được bằng email' }], answer: '5sec', explanation: '"initially took nearly five seconds to render on budget Android phones."' },
+        { type: 'choice', prompt: '2. Ứng viên đã dùng công cụ nào để phân tích nguyên nhân chậm?', options: [{ value: 'devtools', label: 'Chrome DevTools' }, { value: 'excel', label: 'Microsoft Excel' }, { value: 'paint', label: 'Paint Editor' }], answer: 'devtools', explanation: '"I profiled the timeline in Chrome DevTools."' },
+        { type: 'text', prompt: '3. Sau khi tối ưu, thời gian tải ban đầu đã giảm bao nhiêu phần trăm? (Nhập số):', placeholder: 'VD: 50...', answers: ['64', '64%', 'sixty-four'], explanation: '"cut initial load time by sixty-four percent."' },
+        { type: 'choice', prompt: '4. Giải pháp nào được ứng viên áp dụng cho các biểu tượng (icons)?', options: [{ value: 'svg', label: 'Nén thành inline SVG kết hợp lazy loading' }, { value: 'delete', label: 'Xóa bỏ toàn bộ biểu tượng' }, { value: 'video', label: 'Đổi sang định dạng video MP4' }], answer: 'svg', explanation: '"lazy loading for off-screen assets, and compressed our icons into inline SVGs."' },
+        { type: 'choice', prompt: '5. Thái độ của ứng viên khi nhận góp ý trong peer code review là gì?', options: [{ value: 'mentor', label: 'Tách cái tôi khỏi code và coi nhận xét là cơ hội học hỏi miễn phí' }, { value: 'ignore', label: 'Bỏ qua mọi góp ý để giữ nguyên code cũ' }, { value: 'argue', label: 'Tranh luận gay gắt để bảo vệ quan điểm' }], answer: 'mentor', explanation: '"separate my ego from my code—treat every review comment as a free mentoring opportunity."' }
+      ]
+    },
+    {
+      id: 'lis-space',
+      chip: '🚀 B2/C1 · Khám phá Sao Hỏa',
+      levelBadge: 'B2/C1 · SCIENCE & ASTROPHYSICS',
+      badgeClass: 'tag-blue',
+      genre: 'Phóng sự Khoa học',
+      duration: '⏱ 01:45 phút',
+      title: '25. Living on Mars — Nông trại Thủy canh & Lá chắn Bức xạ Vũ trụ',
+      summary: 'Nhà vật lý thiên văn giải thích cách phi hành gia tự trồng rau thủy canh, tái chế 98% nước và chống bức xạ vũ trụ trong căn cứ Sao Hỏa tương lai.',
+      lines: [
+        { speaker: 'Anchor',        pitch: 1.07, en: 'Dr. Evans, sending humans to Mars requires a seven-month journey each way. What is the toughest engineering hurdle once astronauts land?', vi: 'Thưa Tiến sĩ Evans, đưa con người lên Sao Hỏa mất 7 tháng bay mỗi chiều. Trở ngại kỹ thuật khó nhất khi phi hành gia đặt chân xuống là gì?' },
+        { speaker: 'Astrophysicist', pitch: 0.92, en: 'Without a thick atmosphere or global magnetic field, cosmic radiation poses a serious risk. Early habitats will likely be built inside natural lava tubes or covered with Martian soil.', vi: 'Do không có khí quyển dày hay từ trường toàn cầu, bức xạ vũ trụ là rủi ro nghiêm trọng. Các khu trú ẩn đầu tiên có thể xây trong ống dung nham tự nhiên hoặc phủ đất Sao Hỏa.' },
+        { speaker: 'Anchor',        pitch: 1.07, en: 'How will crews secure fresh food and drinking water millions of kilometres from Earth?', vi: 'Phi hành đoàn sẽ đảm bảo thực phẩm tươi và nước uống thế nào khi cách Trái Đất hàng triệu km?' },
+        { speaker: 'Astrophysicist', pitch: 0.92, en: 'Closed-loop life support already recycles ninety-eight percent of water aboard the orbital station. Combined with LED hydroponics, crews can harvest leafy greens and dwarf tomatoes year-round.', vi: 'Hệ thống duy trì sự sống vòng kín hiện đã tái chế tới 98% nước trên trạm quỹ đạo. Kết hợp thủy canh đèn LED, phi hành đoàn có thể thu hoạch rau xanh và cà chua lùn quanh năm.' },
+        { speaker: 'Anchor',        pitch: 1.07, en: 'Beyond exploration, do these space technologies benefit life back on Earth?', vi: 'Ngoài mục đích thám hiểm, các công nghệ vũ trụ này có mang lại lợi ích cho cuộc sống trên Trái Đất không?' },
+        { speaker: 'Astrophysicist', pitch: 0.92, en: 'Immense benefits! Water-recycling membranes and drought-proof indoor farms developed for space are now helping arid regions grow food with ninety percent less water.', vi: 'Lợi ích khổng lồ! Màng lọc tái chế nước và nông trại trong nhà chịu hạn phát triển cho vũ trụ nay giúp các vùng khô hạn trồng trọt mà giảm tới 90% lượng nước.' }
+      ],
+      vocab: [
+        { word: 'cosmic radiation', mean: 'bức xạ vũ trụ năng lượng cao' },
+        { word: 'lava tubes', mean: 'đường hầm ống dung nham tự nhiên' },
+        { word: 'closed-loop life support', mean: 'hệ thống duy trì sự sống tuần hoàn kín' },
+        { word: 'arid regions', mean: 'các vùng đất khô hạn, thiếu nước' }
+      ],
+      questions: [
+        { type: 'text', prompt: '1. Mỗi chiều bay từ Trái Đất tới Sao Hỏa mất khoảng bao nhiêu tháng? (Nhập số):', placeholder: 'VD: 5...', answers: ['7', 'seven'], explanation: '"requires a seven-month journey each way."' },
+        { type: 'choice', prompt: '2. Giải pháp kiến trúc nào được đề xuất để chắn bức xạ vũ trụ trên Sao Hỏa?', options: [{ value: 'lava', label: 'Xây khu trú ẩn trong ống dung nham tự nhiên hoặc phủ đất Sao Hỏa' }, { value: 'glass', label: 'Xây nhà hoàn toàn bằng kính mỏng trong suốt' }, { value: 'wood', label: 'Vận chuyển nhà gỗ từ Trái Đất lên' }], answer: 'lava', explanation: '"built inside natural lava tubes or covered with Martian soil."' },
+        { type: 'text', prompt: '3. Hệ thống vòng kín trên trạm quỹ đạo hiện tái chế được bao nhiêu % lượng nước? (Nhập số):', placeholder: 'VD: 80...', answers: ['98', '98%', 'ninety-eight'], explanation: '"recycles ninety-eight percent of water aboard the orbital station."' },
+        { type: 'choice', prompt: '4. Nhờ thủy canh đèn LED, phi hành đoàn có thể trồng những loại cây nào quanh năm?', options: [{ value: 'greens', label: 'Rau ăn lá và cà chua lùn (leafy greens and dwarf tomatoes)' }, { value: 'wheat', label: 'Rừng thông và lúa mì diện tích lớn' }, { value: 'coffee', label: 'Cây cà phê cổ thụ' }], answer: 'greens', explanation: '"harvest leafy greens and dwarf tomatoes year-round."' },
+        { type: 'choice', prompt: '5. Nông trại trong nhà công nghệ vũ trụ giúp vùng khô hạn trên Trái Đất tiết kiệm bao nhiêu % nước?', options: [{ value: '30', label: '30%' }, { value: '50', label: '50%' }, { value: '90', label: '90% (ninety percent less water)' }], answer: '90', explanation: '"grow food with ninety percent less water."' }
+      ]
+    },
+    {
+      id: 'lis-heritage',
+      chip: '🏛️ C1/C2 · Bảo tồn Di sản Đô thị',
+      levelBadge: 'C1/C2 · IELTS PART 4 LECTURE',
+      badgeClass: 'tag-coral',
+      genre: 'Bài giảng Đại học (IELTS P4)',
+      duration: '⏱ 01:55 phút',
+      title: '26. Adaptive Reuse of Historic Architecture — Tái sử dụng Thích ứng Di sản',
+      summary: 'Bài giảng học thuật chuẩn IELTS Listening Part 4 phân tích cách biến nhà máy cũ thành thư viện/không gian sáng tạo mà không làm mất bản sắc cư dân bản địa.',
+      lines: [
+        { speaker: 'Professor', pitch: 0.93, en: 'In today’s urban planning seminar, we examine adaptive reuse—the practice of repurposing historic buildings for contemporary needs instead of demolishing them.', vi: 'Trong buổi hội thảo quy hoạch đô thị hôm nay, ta tìm hiểu tái sử dụng thích ứng — việc chuyển đổi công năng công trình lịch sử cho nhu cầu hiện đại thay vì phá dỡ.' },
+        { speaker: 'Professor', pitch: 0.93, en: 'From an environmental standpoint, preserving an existing masonry structure avoids emitting hundreds of tonnes of embodied carbon that new concrete and steel construction would generate.', vi: 'Xét góc độ môi trường, giữ lại kết cấu gạch đá sẵn có giúp tránh phát thải hàng trăm tấn carbon hàm chứa mà việc đổ bê tông và thép mới sẽ tạo ra.' },
+        { speaker: 'Professor', pitch: 0.93, en: 'Consider London’s Tate Modern, originally a brick power station, or former railway depots in Hanoi transformed into vibrant design hubs and public libraries.', vi: 'Hãy xem bảo tàng Tate Modern ở London vốn là nhà máy điện gạch cũ, hay các nhà kho đường sắt xưa tại Hà Nội chuyển mình thành trung tâm thiết kế và thư viện cộng đồng sôi động.' },
+        { speaker: 'Professor', pitch: 0.93, en: 'Yet planners warn against unintended gentrification: when heritage quarters attract luxury boutiques, soaring rents can displace long-standing artisans and local families.', vi: 'Tuy vậy các nhà quy hoạch cảnh báo nguy cơ chỉnh trang đẩy giá (gentrification): khi khu di sản hút cửa hiệu xa xỉ, giá thuê tăng vọt có thể đẩy nghệ nhân lâu năm và hộ dân bản địa rời đi.' },
+        { speaker: 'Professor', pitch: 0.93, en: 'Therefore, sustainable heritage zoning pairs private restoration grants with affordable studio leases so historic districts remain living communities rather than sterile outdoor museums.', vi: 'Do đó, quy hoạch di sản bền vững kết hợp tài trợ trùng tu tư nhân với hợp đồng thuê xưởng giá hợp lý để khu phố cổ vẫn là cộng đồng sống động chứ không thành bảo tàng ngoài trời vô hồn.' }
+      ],
+      vocab: [
+        { word: 'adaptive reuse', mean: 'tái sử dụng thích ứng công trình cổ' },
+        { word: 'embodied carbon', mean: 'lượng carbon hàm chứa trong vật liệu xây dựng' },
+        { word: 'gentrification', mean: 'đô thị hóa chỉnh trang làm tăng giá đẩy dân cũ đi' },
+        { word: 'sterile outdoor museum', mean: 'bảo tàng ngoài trời thiếu sức sống cộng đồng' }
+      ],
+      questions: [
+        { type: 'choice', prompt: '1. "Adaptive reuse" (tái sử dụng thích ứng) có nghĩa là gì?', options: [{ value: 'repurpose', label: 'Chuyển đổi công năng công trình lịch sử cho nhu cầu hiện đại thay vì phá dỡ' }, { value: 'demolish', label: 'Phá bỏ toàn bộ khu phố cổ để xây chung cư kính' }, { value: 'lock', label: 'Đóng cửa công trình cổ cấm người dân vào' }], answer: 'repurpose', explanation: '"repurposing historic buildings for contemporary needs instead of demolishing them."' },
+        { type: 'choice', prompt: '2. Lợi ích môi trường lớn của việc giữ lại kết cấu công trình cũ là gì?', options: [{ value: 'carbon', label: 'Tránh phát thải hàng trăm tấn carbon hàm chứa (embodied carbon) từ bê tông/thép mới' }, { value: 'rain', label: 'Tạo ra nhiều lượng mưa hơn cho thành phố' }, { value: 'noise', label: 'Xóa bỏ hoàn toàn tiếng ồn giao thông' }], answer: 'carbon', explanation: '"avoids emitting hundreds of tonnes of embodied carbon."' },
+        { type: 'choice', prompt: '3. Bảo tàng Tate Modern ở London trước kia vốn là công trình gì?', options: [{ value: 'power', label: 'Một nhà máy điện xây bằng gạch (brick power station)' }, { value: 'hospital', label: 'Một bệnh viện quân đội' }, { value: 'airport', label: 'Một nhà ga hàng không' }], answer: 'power', explanation: '"London’s Tate Modern, originally a brick power station."' },
+        { type: 'choice', prompt: '4. Rủi ro xã hội của hiện tượng "gentrification" được cảnh báo trong bài là gì?', options: [{ value: 'displace', label: 'Giá thuê tăng vọt đẩy nghệ nhân lâu năm và cư dân bản địa phải rời đi' }, { value: 'dark', label: 'Thiếu điện chiếu sáng vào ban đêm' }, { value: 'empty', label: 'Không có khách du lịch nào ghé thăm' }], answer: 'displace', explanation: '"soaring rents can displace long-standing artisans and local families."' },
+        { type: 'text', prompt: '5. Điền 1 từ khóa chỉ việc kết hợp tài trợ trùng tu với hợp đồng thuê xưởng giá rẻ: "affordable ______ leases":', placeholder: 'Nhập 1 từ tiếng Anh...', answers: ['studio'], explanation: '"pairs private restoration grants with affordable studio leases."' }
       ]
     }
   ];
@@ -6782,7 +7193,7 @@
 
   const VKEY = 'fs-vocab-v1';
   const VSEED_VER_KEY = 'fs-vocab-seed-ver';
-  const VSEED_VER = 'v6-600words';
+  const VSEED_VER = 'v7-720words';
 
   const topicName = {
     daily:    'Giao tiếp & Đời sống',
@@ -6796,7 +7207,11 @@
     ielts:    'Luyện thi IELTS',
     law:      'Pháp luật & Chính sách',
     idioms:   'Thành ngữ & Phrasal Verbs',
-    c2:       'Học thuật C1–C2'
+    c2:       'Học thuật C1–C2',
+    arts:     'Nghệ thuật & Văn hóa',
+    sports:   'Thể thao & Lối sống',
+    science:  'Khoa học & Vũ trụ',
+    career:   'Nghề nghiệp & Lãnh đạo'
   };
   const topicTag = {
     daily:    'tag-mint',
@@ -6810,7 +7225,11 @@
     ielts:    'tag-coral',
     law:      'tag-blue',
     idioms:   'tag-yellow',
-    c2:       'tag-coral'
+    c2:       'tag-coral',
+    arts:     'tag-coral',
+    sports:   'tag-mint',
+    science:  'tag-blue',
+    career:   'tag-yellow'
   };
 
   const viewVocab = document.getElementById('view-vocab-admin');
@@ -10003,6 +10422,54 @@
         { en: 'Critical thinking enables students to evaluate online sources objectively and rigorously.', ipa: '/ˈkrɪt.ɪ.kəl ˈθɪŋ.kɪŋ ɪˈneɪ.bəlz ˈstjuː.dənts/', vi: 'Tư duy phản biện giúp sinh viên đánh giá các nguồn tin trực tuyến một cách khách quan và chặt chẽ.' },
         { en: 'Mastering pronunciation is not about erasing your accent, but achieving effortless clarity.', ipa: '/ˈmɑː.stər.ɪŋ prəˌnʌn.siˈeɪ.ʃən · ˈef.ət.ləs ˈklær.ə.ti/', vi: 'Làm chủ phát âm không phải là xóa bỏ chất giọng riêng, mà là đạt tới sự rõ ràng tự nhiên.' }
       ]
+    },
+    {
+      id: 'shd-b1-interview',
+      title: '11. B1 · Phỏng vấn Xin việc & Giới thiệu Thành tích (5 câu)',
+      level: 'B1 · Phỏng vấn',
+      sentences: [
+        { en: 'Thank you for inviting me today; I am excited to discuss this internship role.', ipa: '/θæŋk juː fɔːr ɪnˈvaɪ.tɪŋ miː təˈdeɪ/', vi: 'Cảm ơn anh chị đã mời em hôm nay; em rất hào hứng trao đổi về vị trí thực tập này.' },
+        { en: 'In my capstone project, I led a four-person team to deliver the portal ahead of schedule.', ipa: '/ɪn maɪ ˈkæp.stəʊn ˈprɒdʒ.ekt · əˈhed əv ˈʃed.juːl/', vi: 'Trong đồ án cuối khóa, em đã dẫn dắt nhóm 4 người hoàn thành cổng thông tin trước hạn.' },
+        { en: 'By optimizing image assets, we reduced mobile loading time by more than sixty percent.', ipa: '/baɪ ˈɒp.tɪ.maɪ.zɪŋ ˈɪm.ɪdʒ ˈæs.ets/', vi: 'Bằng cách tối ưu tài nguyên hình ảnh, chúng em đã giảm hơn 60% thời gian tải trên di động.' },
+        { en: 'I welcome constructive feedback because every code review helps me write cleaner software.', ipa: '/aɪ ˈwel.kəm kənˈstrʌk.tɪv ˈfiːd.bæk/', vi: 'Em luôn đón nhận góp ý xây dựng vì mỗi lần review code đều giúp em viết phần mềm sạch hơn.' },
+        { en: 'Could you tell me what success looks like during the first ninety days on your team?', ipa: '/wɒt səkˈses lʊks laɪk ˈdjʊə.rɪŋ ðə fɜːst ˈnaɪn.ti deɪz/', vi: 'Anh chị có thể chia sẻ tiêu chí thành công trong 90 ngày đầu làm việc tại nhóm không ạ?' }
+      ]
+    },
+    {
+      id: 'shd-b1-fitness',
+      title: '12. B1/B2 · Thể thao, Sức khỏe & Lối sống Năng động (5 câu)',
+      level: 'B1/B2 · Thể thao',
+      sentences: [
+        { en: 'Consistent morning workouts boost both physical stamina and classroom focus.', ipa: '/kənˈsɪs.tənt ˈmɔː.nɪŋ ˈwɜːk.aʊts buːst ˈstæm.ɪ.nə/', vi: 'Tập luyện buổi sáng đều đặn giúp tăng cả sức bền thể lực lẫn sự tập trung trên lớp.' },
+        { en: 'Always spend ten minutes on a dynamic warm-up to protect your ankles and knees.', ipa: '/daɪˈnæm.ɪk ˈwɔːm.ʌp tuː prəˈtekt jɔːr ˈæŋ.kəlz/', vi: 'Hãy luôn dành 10 phút khởi động linh hoạt để bảo vệ cổ chân và đầu gối của bạn.' },
+        { en: 'Staying properly hydrated prevents fatigue and muscle cramps in humid weather.', ipa: '/ˈsteɪ.ɪŋ ˈprɒp.ə.li ˈhaɪ.dreɪ.tɪd prɪˈvents fəˈtiːɡ/', vi: 'Uống đủ nước đúng cách giúp ngăn ngừa mệt mỏi và chuột rút trong thời tiết ẩm nóng.' },
+        { en: 'True sportsmanship means respecting your opponent whether you win or lose.', ipa: '/truː ˈspɔːts.mən.ʃɪp miːnz rɪˈspek.tɪŋ jɔːr əˈpəʊ.nənt/', vi: 'Tinh thần thể thao đích thực là tôn trọng đối thủ dù bạn thắng hay thua.' },
+        { en: 'Quality sleep is just as vital for muscle recovery as balanced nutrition.', ipa: '/ˈkwɒl.ə.ti sliːp ɪz ˈvaɪ.təl fɔːr rɪˈkʌv.ər.i/', vi: 'Giấc ngủ chất lượng quan trọng cho việc phục hồi cơ bắp không kém gì dinh dưỡng cân bằng.' }
+      ]
+    },
+    {
+      id: 'shd-b2-pitch',
+      title: '13. B2 · Thuyết trình Khởi nghiệp & Đàm phán Khách hàng (5 câu)',
+      level: 'B2 · Kinh doanh',
+      sentences: [
+        { en: 'Our platform streamlines university English practice into focused fifteen-minute daily sprints.', ipa: '/ˈaʊə ˈplæt.fɔːm ˈstriːm.laɪnz ˈpræk.tɪs/', vi: 'Nền tảng của chúng tôi tinh gọn việc luyện tiếng Anh đại học thành các chặng tập trung 15 phút mỗi ngày.' },
+        { en: 'Pilot data across three campuses showed a forty percent jump in weekly retention.', ipa: '/ˈpaɪ.lət ˈdeɪ.tə ʃəʊd ə ˈfɔː.ti pəˈsent dʒʌmp/', vi: 'Dữ liệu thử nghiệm tại 3 cơ sở đại học cho thấy tỷ lệ duy trì học hằng tuần tăng vọt 40%.' },
+        { en: 'We would be delighted to customize the onboarding schedule to fit your autumn semester.', ipa: '/ˈkʌs.tə.maɪz ði ˈɒn.bɔː.dɪŋ ˈʃed.juːl/', vi: 'Chúng tôi rất sẵn lòng tùy chỉnh lịch triển khai cho phù hợp với học kỳ mùa thu của quý trường.' },
+        { en: 'If we agree on a two-year partnership, we can offer a fifteen percent institutional discount.', ipa: '/əˌɡriː ɒn ə tuː jɪər ˈpɑːt.nə.ʃɪp/', vi: 'Nếu hai bên thống nhất hợp tác hai năm, chúng tôi có thể áp dụng mức ưu đãi tổ chức 15%.' },
+        { en: 'Let me summarize our key milestones and send the revised proposal by tomorrow noon.', ipa: '/ˈsʌm.ər.aɪz ˈaʊə kiː ˈmaɪl.stəʊnz/', vi: 'Để tôi tóm tắt các cột mốc chính và gửi bản đề xuất cập nhật trước trưa ngày mai.' }
+      ]
+    },
+    {
+      id: 'shd-c1-science',
+      title: '14. C1/C2 · Khoa học Vũ trụ, Di sản & Nghệ thuật Lãnh đạo (5 câu)',
+      level: 'C1/C2 · Học thuật sâu',
+      sentences: [
+        { en: 'Space-grade hydroponic farms are already transforming agriculture in drought-prone regions.', ipa: '/speɪs ɡreɪd ˌhaɪ.drəˈpɒn.ɪk fɑːmz/', vi: 'Các nông trại thủy canh chuẩn vũ trụ hiện đã và đang thay đổi nông nghiệp ở vùng dễ hạn hán.' },
+        { en: 'Adaptive reuse preserves historic craftsmanship while dramatically cutting embodied carbon emissions.', ipa: '/əˈdæp.tɪv ˌriːˈjuːz · ɪmˈbɒd.id ˈkɑː.bən/', vi: 'Tái sử dụng thích ứng vừa bảo tồn tay nghề thủ công lịch sử vừa giảm mạnh khí thải carbon hàm chứa.' },
+        { en: 'Visionary leaders cultivate psychological safety so teammates speak up before small flaws escalate.', ipa: '/ˈvɪʒ.ən.ər.i ˈliː.dəz ˈkʌl.tɪ.veɪt ˈseɪf.ti/', vi: 'Nhà lãnh đạo có tầm nhìn nuôi dưỡng sự an toàn tâm lý để đồng đội lên tiếng trước khi lỗi nhỏ lan rộng.' },
+        { en: 'Empirical breakthroughs rarely emerge overnight; they reward decades of meticulous calibration.', ipa: '/ɪmˈpɪr.ɪ.kəl ˈbreɪk.θruːz · məˈtɪk.jə.ləs ˌkæl.ɪˈbreɪ.ʃən/', vi: 'Những đột phá thực nghiệm hiếm khi xuất hiện sau một đêm; chúng đền đáp hàng thập kỷ hiệu chuẩn tỉ mỉ.' },
+        { en: 'Genuine cultural heritage thrives when local artisans remain at the vibrant heart of the city.', ipa: '/ˈdʒen.ju.ɪn ˈkʌl.tʃər.əl ˈher.ɪ.tɪdʒ θraɪvz/', vi: 'Di sản văn hóa đích thực chỉ phát triển rực rỡ khi nghệ nhân địa phương vẫn là trái tim sống động của đô thị.' }
+      ]
     }
   ];
 
@@ -10959,6 +11426,54 @@
         { en: 'However, self-discipline determines whether technology truly improves your fluency.', vi: 'Tuy nhiên, tính kỷ luật tự giác mới quyết định liệu công nghệ có thật sự cải thiện độ trôi chảy của bạn.' },
         { en: 'Combining active listening with immediate feedback accelerates language acquisition.', vi: 'Kết hợp nghe chủ động với phản hồi tức thì giúp tăng tốc quá trình lĩnh hội ngôn ngữ.' }
       ]
+    },
+    {
+      id: 'dic-a2-housing',
+      title: '11. A2/B1 · Renting a Student Apartment (5 câu)',
+      level: 'A2/B1 · Đời sống',
+      lines: [
+        { en: 'The monthly rent includes water and high-speed wireless internet.', vi: 'Tiền thuê hằng tháng đã bao gồm nước sinh hoạt và mạng không dây tốc độ cao.' },
+        { en: 'Tenants pay electricity separately according to the smart meter reading.', vi: 'Người thuê trả tiền điện riêng theo chỉ số trên đồng hồ thông minh.' },
+        { en: 'A one-month security deposit is fully refundable when you leave.', vi: 'Khoản tiền cọc 1 tháng sẽ được hoàn trả đầy đủ khi bạn chuyển đi.' },
+        { en: 'Bus number fourteen stops three minutes away from the front gate.', vi: 'Xe buýt số 14 dừng cách cổng chính chỉ 3 phút đi bộ.' },
+        { en: 'Please read every clause carefully before signing the tenancy agreement.', vi: 'Vui lòng đọc kỹ từng điều khoản trước khi ký hợp đồng thuê nhà.' }
+      ]
+    },
+    {
+      id: 'dic-b1-rail',
+      title: '12. B1 · High-Speed Rail & Cinema Plans (5 câu)',
+      level: 'B1 · Du lịch & Giải trí',
+      lines: [
+        { en: 'My underground train was delayed, so I missed the morning express.', vi: 'Tàu điện ngầm của tôi bị trễ nên tôi đã lỡ chuyến tàu tốc hành buổi sáng.' },
+        { en: 'Flexible off-peak tickets allow passengers to board the next departure free.', vi: 'Vé linh hoạt ngoài giờ cao điểm cho phép hành khách lên chuyến kế tiếp miễn phí.' },
+        { en: 'Your reserved window seat in Coach D includes a power socket.', vi: 'Ghế cửa sổ đặt trước của bạn ở toa D có kèm ổ cắm điện.' },
+        { en: 'Tonight’s IMAX screening starts at seven fifteen at Riverside Cinema.', vi: 'Suất chiếu IMAX tối nay bắt đầu lúc 7 giờ 15 tại rạp Riverside.' },
+        { en: 'Avoid reading online spoilers so you can enjoy the final plot twist.', vi: 'Tránh đọc các bài tiết lộ nội dung trên mạng để thưởng thức trọn vẹn cú ngoặt cuối phim.' }
+      ]
+    },
+    {
+      id: 'dic-b2-cyber',
+      title: '13. B2 · Cybersecurity & Voice Scam Defence (5 câu)',
+      level: 'B2 · Công nghệ',
+      lines: [
+        { en: 'Modern scammers need only fifteen seconds of audio to clone a voice.', vi: 'Kẻ lừa đảo hiện đại chỉ cần 15 giây âm thanh để nhân bản một giọng nói.' },
+        { en: 'Agreeing on a family safe word stops urgent money scams immediately.', vi: 'Thống nhất một từ khóa bí mật gia đình sẽ chặn đứng ngay các vụ lừa chuyển tiền gấp.' },
+        { en: 'Always inspect the sender domain before clicking any unfamiliar link.', vi: 'Luôn kiểm tra kỹ tên miền người gửi trước khi bấm vào bất kỳ đường dẫn lạ nào.' },
+        { en: 'Hardware-backed passkeys refuse to work on look-alike phishing websites.', vi: 'Khóa Passkey gắn phần cứng tự động từ chối hoạt động trên các trang web lừa đảo giả mạo.' },
+        { en: 'Strong digital habits protect both personal savings and academic accounts.', vi: 'Thói quen số an toàn giúp bảo vệ cả tiền tiết kiệm cá nhân lẫn tài khoản học tập.' }
+      ]
+    },
+    {
+      id: 'dic-c1-space',
+      title: '14. C1 · Space Hydroponics & Heritage Cities (5 câu)',
+      level: 'C1 · Khoa học & Đô thị',
+      lines: [
+        { en: 'Closed-loop life support systems recycle ninety-eight percent of station water.', vi: 'Hệ thống duy trì sự sống tuần hoàn kín tái chế tới 98% lượng nước trên trạm.' },
+        { en: 'Space-grade hydroponic farms help arid regions cut water usage dramatically.', vi: 'Nông trại thủy canh chuẩn vũ trụ giúp các vùng khô hạn giảm mạnh lượng nước tiêu thụ.' },
+        { en: 'Adaptive reuse converts historic factories into vibrant public libraries and hubs.', vi: 'Tái sử dụng thích ứng biến các nhà máy cổ thành thư viện công cộng và trung tâm sôi động.' },
+        { en: 'Preserving existing masonry avoids hundreds of tonnes of embodied carbon.', vi: 'Giữ lại kết cấu gạch đá sẵn có giúp tránh hàng trăm tấn carbon hàm chứa.' },
+        { en: 'Affordable studio leases keep local artisans thriving inside heritage districts.', vi: 'Hợp đồng thuê xưởng giá hợp lý giúp nghệ nhân địa phương phát triển bền vững trong khu di sản.' }
+      ]
     }
   ];
 
@@ -11732,16 +12247,19 @@
     'IELTS Listening · Part 3 Academic Discussion': 'Track the final consensus agreed by both speakers rather than the initial proposal raised by only one student.',
     'IELTS Listening · Part 4 Lecture': 'Predict the required part of speech (singular/plural noun or adjective) and listen for signpost synonyms before each blank.',
     'Reading · True / False / Not Given': 'Distinguish strictly between FALSE (directly contradicts the passage) and NOT GIVEN (no evidence or comparison is stated).',
+    'Reading · Summary & Note Completion': 'Check the word limit (ONE WORD ONLY) and verify grammar fit (singular/plural noun) directly from the matching paragraph.',
     'Reading · Matching & Multiple Choice': 'Scan topic sentences and concluding lines of each paragraph to identify the main idea rather than reading word by word.',
     'Reading · Yes / No / Not Given': 'Focus on the writer’s claims and stance rather than outside knowledge; avoid inferring opinions that are not expressed.',
     'TOEIC Part 1 · Photographs': 'Verify the main subject, ongoing action (be + V-ing), and prepositions of place to eliminate trap descriptions.',
     'TOEIC Part 2 · Question-Response': 'Focus on the opening Wh-word (When, Where, Who, Why) and ignore distractor responses that repeat similar-sounding words.',
-    'TOEIC Part 3 · Conversations': 'Preview all three questions before listening to identify the setting, problem, and next action.',
-    'TOEIC Part 4 · Talks': 'Note the target audience, key times/deadlines, and any alternative procedures announced by the speaker.',
+    'TOEIC Part 3 · Conversations': 'Preview all three questions before listening to identify the setting, problem, graphic details, and next action.',
+    'TOEIC Part 4 · Talks': 'Note the target audience, key times/deadlines, visual table details, and any alternative procedures announced by the speaker.',
     'Part 5 · Word Forms': 'Inspect the words immediately before and after the blank (articles, adverbs, prepositions) and match suffixes (-tion, -ive, -ly).',
-    'Part 5 · Grammar & Prepositions': 'Identify time markers (e.g., "by the time") and fixed collocations such as "comply with" and "because of".',
+    'Part 5 · Grammar & Prepositions': 'Identify time markers (e.g., "by the time"), conditionals, and fixed collocations such as "comply with" and "because of".',
     'Part 6 · Text Completion': 'Read both the preceding and following sentences to choose logical transition adverbs and coherent inserted sentences.',
-    'Part 7 · Single & Double Passages': 'For double passages (Email + Invoice), cross-check order numbers, dates, discounts, and revision notes across both documents.'
+    'Part 7 · Single Passages': 'Read the question stem first to locate exact dates, perks, and rules inside notices, emails, and chat chains.',
+    'Part 7 · Double Passages': 'Cross-check order numbers, dates, discounts, and updated quotes across both documents.',
+    'Part 7 · Triple Passages': 'Synthesise details across all three documents (schedule, receipt/table, and urgent email) to resolve relocated venues or revised totals.'
   };
 
   /* Official Exam SVG Stimuli for TOEIC Part 1 & IELTS Academic Writing Task 1 */
@@ -11805,246 +12323,7 @@
       '<rect x="225" y="203" width="12" height="8" fill="#4cc8bb"/><text x="242" y="211" fill="#4cc8bb" font-size="10">2025</text>' +
     '</svg>';
 
-  const EXAM_CATALOG = {
-    ielts: {
-      id: 'ielts',
-      badge: 'IELTS',
-      name: 'IELTS Academic Computer-Delivered Test',
-      scoreLabel: 'OVERALL BAND SCORE',
-      sections: [
-        {
-          id: 'ielts-lis',
-          title: 'Section 1 of 3 · IELTS Listening (30 minutes)',
-          type: 'listening',
-          durationSec: 1800,
-          sprintSec: 600,
-          parts: [
-            { id: 'il-p1', label: 'Part 1 (Q1–3)', instruction: 'Questions 1–3 · Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.' },
-            { id: 'il-p2', label: 'Part 2 (Q4–6)', instruction: 'Questions 4–6 · Choose the correct letter, A, B or C.' },
-            { id: 'il-p3', label: 'Part 3 (Q7–9)', instruction: 'Questions 7–9 · Listen to two students discussing their project and choose the correct letter, A, B or C.' },
-            { id: 'il-p4', label: 'Part 4 (Q10–12)', instruction: 'Questions 10–12 · Complete the lecture notes below. Write ONE WORD AND/OR A NUMBER for each answer.' }
-          ],
-          audioIntro: 'You will hear four recordings covering Parts 1 to 4 continuously. The recording will be played ONCE only. You cannot pause or rewind the audio.',
-          audioSegments: [
-            { partId: 'il-p1', speaker: 'Part 1 · Coordinator', pitch: 1.06, text: 'Part One. Good morning, Academic Skills Office. Are you calling to register for the Research Writing Workshop?' },
-            { partId: 'il-p1', speaker: 'Part 1 · Student',     pitch: 0.93, text: 'Yes! I heard it was held in Room 204, is that still right?' },
-            { partId: 'il-p1', speaker: 'Part 1 · Coordinator', pitch: 1.06, text: 'We had too many applicants, so we moved it to Room 315 in the West Building. External guests pay twenty-five dollars, but current students only pay twelve dollars, due by Thursday.' },
-            { partId: 'il-p2', speaker: 'Part 2 · Engineer',    pitch: 0.95, text: 'Part Two. Campus Solar Microgrid Briefing. Last year we installed rooftop panels across six buildings. While critics worried about maintenance expenses, the biggest real challenge was battery storage capacity during cloudy winter weeks. Even so, daytime electricity bills dropped by twenty-eight percent, and next autumn we will expand canopies over the student parking area rather than the sports field.' },
-            { partId: 'il-p3', speaker: 'Part 3 · Mia',         pitch: 1.09, text: 'Part Three. Liam, for our biomedical project on diagnostic AI, should we analyze hospital X-rays or patient wearables?' },
-            { partId: 'il-p3', speaker: 'Part 3 · Liam',        pitch: 0.91, text: 'X-ray datasets need strict ethics clearance that takes months. Wearable heart-rate logs are already anonymized and open-source.' },
-            { partId: 'il-p3', speaker: 'Part 3 · Mia',         pitch: 1.09, text: 'Good point, let us agree on wearable datasets! Also, Professor Tran warned that our literature review needs more recent 2024 peer-reviewed studies instead of general blog articles.' },
-            { partId: 'il-p4', speaker: 'Part 4 · Lecturer',    pitch: 0.94, text: 'Part Four. Today’s architecture lecture examines biomimicry—designing buildings inspired by nature. For example, the Eastgate Centre in Zimbabwe mimics termite mounds to maintain comfortable indoor temperatures without conventional air conditioning, cutting energy consumption by nearly ninety percent. Similarly, engineers study shark skin textures to create antibacterial hospital surfaces and lotus leaves to invent self-cleaning glass coatings.' }
-          ],
-          questions: [
-            { id: 'il1', partId: 'il-p1', category: 'IELTS Listening · Part 1 Form Completion', inputType: 'text', prompt: 'Research Writing Workshop — Relocated venue: Room _________ (West Building).', placeholder: 'Write a 3-digit room number…', answers: ['315', 'room 315'], explain: 'Distractor correction: moved from Room 204 to Room 315 in the West Building.' },
-            { id: 'il2', partId: 'il-p1', category: 'IELTS Listening · Part 1 Form Completion', inputType: 'text', prompt: 'Registration fee for current university students: $_________ .', placeholder: 'Write a number…', answers: ['12', '$12', 'twelve'], explain: 'External guests pay $25, while current students pay $12.' },
-            { id: 'il3', partId: 'il-p1', category: 'IELTS Listening · Part 1 Form Completion', inputType: 'text', prompt: 'Final payment deadline: _________ .', placeholder: 'Write ONE WORD (day of the week)…', answers: ['thursday'], explain: 'The coordinator explicitly states "due by Thursday".' },
-            { id: 'il4', partId: 'il-p2', category: 'IELTS Listening · Part 2 Multiple Choice', inputType: 'choice', prompt: 'What was the biggest actual challenge faced by the campus solar microgrid?', options: [{ v: 'a', t: 'A. High routine maintenance expenses' }, { v: 'b', t: 'B. Battery storage capacity during cloudy winter weeks' }, { v: 'c', t: 'C. Insufficient rooftop space on academic buildings' }], answer: 'b', explain: '"the biggest real challenge was battery storage capacity during cloudy winter weeks."' },
-            { id: 'il5', partId: 'il-p2', category: 'IELTS Listening · Part 2 Multiple Choice', inputType: 'choice', prompt: 'By what percentage did daytime electricity bills decrease?', options: [{ v: 'a', t: 'A. 18%' }, { v: 'b', t: 'B. 28%' }, { v: 'c', t: 'C. 38%' }], answer: 'b', explain: '"daytime electricity bills dropped by twenty-eight percent."' },
-            { id: 'il6', partId: 'il-p2', category: 'IELTS Listening · Part 2 Multiple Choice', inputType: 'choice', prompt: 'Where will solar canopies be expanded next autumn?', options: [{ v: 'a', t: 'A. Across the university sports field' }, { v: 'b', t: 'B. Over the student parking area' }, { v: 'c', t: 'C. Above the student residence halls' }], answer: 'b', explain: '"expand canopies over the student parking area rather than the sports field."' },
-            { id: 'il7', partId: 'il-p3', category: 'IELTS Listening · Part 3 Academic Discussion', inputType: 'choice', prompt: 'Why does Liam advise AGAINST using hospital X-ray datasets?', options: [{ v: 'a', t: 'A. The image resolution is too low for training' }, { v: 'b', t: 'B. Obtaining strict ethics clearance takes months' }, { v: 'c', t: 'C. The dataset is unrelated to diagnostic AI' }], answer: 'b', explain: '"X-ray datasets need strict ethics clearance that takes months."' },
-            { id: 'il8', partId: 'il-p3', category: 'IELTS Listening · Part 3 Academic Discussion', inputType: 'choice', prompt: 'Which data source do Mia and Liam finally agree to use?', options: [{ v: 'a', t: 'A. Anonymised open-source wearable heart-rate datasets' }, { v: 'b', t: 'B. Hospital X-ray imaging archives' }, { v: 'c', t: 'C. Paper-based student health questionnaires' }], answer: 'a', explain: '"Good point, let us agree on wearable datasets!"' },
-            { id: 'il9', partId: 'il-p3', category: 'IELTS Listening · Part 3 Academic Discussion', inputType: 'choice', prompt: 'What did Professor Tran recommend adding to their literature review?', options: [{ v: 'a', t: 'A. Additional general technology blog posts' }, { v: 'b', t: 'B. More recent 2024 peer-reviewed studies' }, { v: 'c', t: 'C. A shorter one-page executive summary' }], answer: 'b', explain: '"needs more recent 2024 peer-reviewed studies instead of general blog articles."' },
-            { id: 'il10', partId: 'il-p4', category: 'IELTS Listening · Part 4 Lecture', inputType: 'text', prompt: 'The Eastgate Centre in Zimbabwe mimics natural _________ mounds to regulate indoor temperature.', placeholder: 'Write ONE WORD…', answers: ['termite', 'termites', 'termite mounds'], explain: '"the Eastgate Centre in Zimbabwe mimics termite mounds."' },
-            { id: 'il11', partId: 'il-p4', category: 'IELTS Listening · Part 4 Lecture', inputType: 'text', prompt: 'This biomimetic ventilation reduces building energy use by nearly _________ percent.', placeholder: 'Write a number…', answers: ['90', '90%', 'ninety'], explain: '"cutting energy consumption by nearly ninety percent."' },
-            { id: 'il12', partId: 'il-p4', category: 'IELTS Listening · Part 4 Lecture', inputType: 'text', prompt: 'Engineers replicate the surface of _________ leaves to manufacture self-cleaning glass coatings.', placeholder: 'Write ONE WORD…', answers: ['lotus', 'lotus leaves'], explain: '"and lotus leaves to invent self-cleaning glass coatings."' }
-          ]
-        },
-        {
-          id: 'ielts-read',
-          title: 'Section 2 of 3 · IELTS Academic Reading (60 minutes)',
-          type: 'reading',
-          durationSec: 3600,
-          sprintSec: 1200,
-          parts: [
-            {
-              id: 'ir-p1', label: 'Passage 1 (Q1–4)',
-              instruction: 'Questions 1–4 · Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE or NOT GIVEN.',
-              passageTitle: 'Reading Passage 1 — The Paradox of Remote Work and Urban Innovation',
-              paragraphs: [
-                '<strong>A</strong> Over the past decade, digital collaboration suites have allowed millions of knowledge workers to perform complex tasks outside traditional headquarters. Surveys across major economies consistently show that employees who work remotely two days a week report higher job satisfaction and spend roughly five fewer hours commuting every week.',
-                '<strong>B</strong> Yet urban economists point to a surprising trade-off. While individual focus tasks—such as writing code or auditing spreadsheets—often improve in quiet home offices, spontaneous breakthroughs rely heavily on brief, unplanned encounters in shared corridors. A 2025 study of 60,000 software engineers found that fully remote teams formed far fewer cross-departmental connections.',
-                '<strong>C</strong> Cities are also adapting to fiscal ripple effects by converting vacant office towers into mixed-use residential apartments and community makerspaces rather than waiting for full five-day occupancy to return.'
-              ]
-            },
-            {
-              id: 'ir-p2', label: 'Passage 2 (Q5–8)',
-              instruction: 'Questions 5–8 · Read Reading Passage 2 and choose the correct letter, A, B or C.',
-              passageTitle: 'Reading Passage 2 — Ocean Kelp Forests and Blue Carbon Economics',
-              paragraphs: [
-                '<strong>A</strong> Coastal kelp forests grow up to half a metre per day, absorbing dissolved carbon dioxide at rates rivalling tropical rainforests. Unlike terrestrial trees, marine macroalgae require neither freshwater irrigation nor chemical fertilisers, making offshore aquaculture an appealing climate tool.',
-                '<strong>B</strong> However, certifying carbon credits from seaweed remains scientifically contentious. Only the fraction of kelp biomass that sinks below 1,000 metres into deep-ocean sediments stays locked away for centuries; biomass consumed near the surface releases carbon back into the atmosphere within months.',
-                '<strong>C</strong> Beyond climate storage, coastal communities harvest kelp for biodegradable packaging films and livestock feed supplements that reduce methane emissions from cattle by up to sixty percent.'
-              ]
-            },
-            {
-              id: 'ir-p3', label: 'Passage 3 (Q9–12)',
-              instruction: 'Questions 9–12 · Do the following statements agree with the claims of the writer in Reading Passage 3? Choose YES, NO or NOT GIVEN (Q9–11) and answer Q12.',
-              passageTitle: 'Reading Passage 3 — Algorithmic Transparency in Public Decision-Making',
-              paragraphs: [
-                '<strong>A</strong> Public agencies increasingly deploy predictive scoring models to prioritise tax audits, allocate healthcare grants, and evaluate creditworthiness. Proponents argue that statistical tools process vast caseloads faster than overburdened civil servants and curb arbitrary personal bias.',
-                '<strong>B</strong> Nevertheless, legal scholars caution that opaque proprietary algorithms undermine democratic accountability. When citizens are denied benefits without an intelligible explanation of the variables influencing the score, due process becomes hollow. Crucially, algorithms trained on skewed historical records inevitably replicate past structural disparities under a veneer of mathematical neutrality.',
-                '<strong>C</strong> Therefore, the authors contend that high-stakes public models should undergo mandatory independent audits and publish plain-language decision summaries before deployment.'
-              ]
-            }
-          ],
-          questions: [
-            { id: 'ir1', partId: 'ir-p1', category: 'Reading · True / False / Not Given', inputType: 'choice', prompt: 'Employees who work remotely two days per week save approximately five hours of commuting time weekly.', options: [{ v: 'T', t: 'TRUE' }, { v: 'F', t: 'FALSE' }, { v: 'NG', t: 'NOT GIVEN' }], answer: 'T', explain: 'Paragraph A states: "spend roughly five fewer hours commuting every week" → TRUE.' },
-            { id: 'ir2', partId: 'ir-p1', category: 'Reading · True / False / Not Given', inputType: 'choice', prompt: 'Individual focus tasks such as writing code generally decline in quality when completed in home offices.', options: [{ v: 'T', t: 'TRUE' }, { v: 'F', t: 'FALSE' }, { v: 'NG', t: 'NOT GIVEN' }], answer: 'F', explain: 'Paragraph B states the opposite: individual focus tasks "often improve in quiet home offices" → FALSE.' },
-            { id: 'ir3', partId: 'ir-p1', category: 'Reading · True / False / Not Given', inputType: 'choice', prompt: 'The 2025 study of 60,000 software engineers was funded by European government agencies.', options: [{ v: 'T', t: 'TRUE' }, { v: 'F', t: 'FALSE' }, { v: 'NG', t: 'NOT GIVEN' }], answer: 'NG', explain: 'Paragraph B makes no mention of who funded the study → NOT GIVEN.' },
-            { id: 'ir4', partId: 'ir-p1', category: 'Reading · True / False / Not Given', inputType: 'choice', prompt: 'Converting vacant office towers into residential apartments is less expensive than constructing new housing.', options: [{ v: 'T', t: 'TRUE' }, { v: 'F', t: 'FALSE' }, { v: 'NG', t: 'NOT GIVEN' }], answer: 'NG', explain: 'Paragraph C mentions conversions but makes no cost comparison with new construction → NOT GIVEN.' },
-            { id: 'ir5', partId: 'ir-p2', category: 'Reading · Matching & Multiple Choice', inputType: 'choice', prompt: 'According to Paragraph A, what advantage does marine kelp have over land-based trees?', options: [{ v: 'a', t: 'A. It requires neither freshwater irrigation nor chemical fertilisers' }, { v: 'b', t: 'B. It grows exclusively in arid desert regions' }, { v: 'c', t: 'C. It absorbs no dissolved carbon dioxide' }], answer: 'a', explain: 'Paragraph A: "require neither freshwater irrigation nor chemical fertilisers."' },
-            { id: 'ir6', partId: 'ir-p2', category: 'Reading · Matching & Multiple Choice', inputType: 'choice', prompt: 'Below what ocean depth must kelp biomass sink to store carbon for centuries?', options: [{ v: 'a', t: 'A. 100 metres' }, { v: 'b', t: 'B. 500 metres' }, { v: 'c', t: 'C. 1,000 metres' }], answer: 'c', explain: 'Paragraph B: "sinks below 1,000 metres into deep-ocean sediments."' },
-            { id: 'ir7', partId: 'ir-p2', category: 'Reading · Matching & Multiple Choice', inputType: 'choice', prompt: 'By up to what percentage can kelp feed supplements reduce methane emissions from cattle?', options: [{ v: 'a', t: 'A. 20%' }, { v: 'b', t: 'B. 40%' }, { v: 'c', t: 'C. 60%' }], answer: 'c', explain: 'Paragraph C: "reduce methane emissions from cattle by up to sixty percent."' },
-            { id: 'ir8', partId: 'ir-p2', category: 'Reading · Matching & Multiple Choice', inputType: 'choice', prompt: 'Which paragraph explains why certifying seaweed carbon credits remains scientifically debated?', options: [{ v: 'a', t: 'A. Paragraph A' }, { v: 'b', t: 'B. Paragraph B' }, { v: 'c', t: 'C. Paragraph C' }], answer: 'b', explain: 'Paragraph B begins: "However, certifying carbon credits from seaweed remains scientifically contentious."' },
-            { id: 'ir9', partId: 'ir-p3', category: 'Reading · Yes / No / Not Given', inputType: 'choice', prompt: 'Algorithms trained on biased historical records will inevitably reproduce earlier structural inequalities.', options: [{ v: 'Y', t: 'YES' }, { v: 'N', t: 'NO' }, { v: 'NG', t: 'NOT GIVEN' }], answer: 'Y', explain: 'Paragraph B explicitly claims they "inevitably replicate past structural disparities" → YES.' },
-            { id: 'ir10', partId: 'ir-p3', category: 'Reading · Yes / No / Not Given', inputType: 'choice', prompt: 'The writer recommends that public agencies ban all automated statistical scoring models permanently.', options: [{ v: 'Y', t: 'YES' }, { v: 'N', t: 'NO' }, { v: 'NG', t: 'NOT GIVEN' }], answer: 'N', explain: 'Paragraph C proposes mandatory independent audits and plain-language summaries rather than a ban → NO.' },
-            { id: 'ir11', partId: 'ir-p3', category: 'Reading · Yes / No / Not Given', inputType: 'choice', prompt: 'A majority of European citizens are willing to pay higher taxes to fund independent algorithm audits.', options: [{ v: 'Y', t: 'YES' }, { v: 'N', t: 'NO' }, { v: 'NG', t: 'NOT GIVEN' }], answer: 'NG', explain: 'No public opinion survey on tax funding appears anywhere in the passage → NOT GIVEN.' },
-            { id: 'ir12', partId: 'ir-p3', category: 'Reading · Matching & Multiple Choice', inputType: 'choice', prompt: 'What safeguard do the authors propose before deploying high-stakes public scoring models?', options: [{ v: 'a', t: 'A. Keeping all source code and scoring criteria strictly confidential' }, { v: 'b', t: 'B. Mandatory independent audits and plain-language decision summaries' }, { v: 'c', t: 'C. Delegating all public eligibility decisions to private contractors' }], answer: 'b', explain: 'Paragraph C: "undergo mandatory independent audits and publish plain-language decision summaries before deployment."' }
-          ]
-        },
-        {
-          id: 'ielts-write',
-          title: 'Section 3 of 3 · IELTS Academic Writing (60 minutes)',
-          type: 'writing',
-          durationSec: 3600,
-          sprintSec: 1200,
-          parts: [
-            {
-              id: 'iw-t1', label: 'Task 1 (20m · ≥150w)',
-              instruction: 'Academic Writing Task 1 · You should spend about 20 minutes on this task. Write at least 150 words.',
-              chartSvg: IELTS_TASK1_CHART,
-              promptTitle: 'Academic Writing Task 1 — Report (Minimum 150 words)',
-              promptText: 'The chart shows the percentage of electricity generated from renewable sources in Denmark, Germany, Vietnam, and Japan in 2015 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.'
-            },
-            {
-              id: 'iw-t2', label: 'Task 2 (40m · ≥250w)',
-              instruction: 'Academic Writing Task 2 · You should spend about 40 minutes on this task. Write at least 250 words.',
-              promptTitle: 'Academic Writing Task 2 — Essay (Minimum 250 words)',
-              promptText: 'As artificial intelligence automates routine tasks, some argue that universities should focus primarily on practical technical skills rather than theoretical knowledge. To what extent do you agree or disagree?'
-            }
-          ],
-          questions: [
-            { id: 'iw1', partId: 'iw-t1', category: 'IELTS Writing · Task 1 (≥150 words)', inputType: 'essay', minWords: 150, prompt: 'Write your Academic Writing Task 1 report below based on the chart on the left:' },
-            { id: 'iw2', partId: 'iw-t2', category: 'IELTS Writing · Task 2 (≥250 words)', inputType: 'essay', minWords: 250, prompt: 'Write your Academic Writing Task 2 essay below in response to the prompt on the left:' }
-          ]
-        }
-      ]
-    },
-    toeic: {
-      id: 'toeic',
-      badge: 'ETS TOEIC',
-      name: 'TOEIC Listening & Reading Official 7-Part Test',
-      scoreLabel: 'TOTAL TOEIC SCORE (10–990)',
-      sections: [
-        {
-          id: 'toeic-lis',
-          title: 'Section 1 of 2 · TOEIC Listening (Parts 1–4 · 45 minutes)',
-          type: 'listening',
-          durationSec: 2700,
-          sprintSec: 900,
-          parts: [
-            { id: 'tl-p1', label: 'Part 1 (Q1–2)', instruction: 'PART 1 · Photographs — Select the one statement (A–D) that best describes what you see in each photograph.', photos: [TOEIC_PHOTO_1, TOEIC_PHOTO_2] },
-            { id: 'tl-p2', label: 'Part 2 (Q3–6)', instruction: 'PART 2 · Question-Response — Listen to each question and select the best response (A, B or C).' },
-            { id: 'tl-p3', label: 'Part 3 (Q7–9)', instruction: 'PART 3 · Conversations — Listen to the conversation and answer Questions 7–9.' },
-            { id: 'tl-p4', label: 'Part 4 (Q10–12)', instruction: 'PART 4 · Talks — Listen to the office announcement and answer Questions 10–12.' }
-          ],
-          audioIntro: 'ETS Official Listening audio plays continuously from Part 1 through Part 4 ONCE only (no pause or rewind). Part 1 displays two photographs below; Part 2 is audio-only just like the real test.',
-          audioSegments: [
-            { partId: 'tl-p1', speaker: 'Part 1 · Photo 1', pitch: 1.0, text: 'Part One. Look at Photo One. A. People are packing suitcases in an airport. B. A presenter is pointing to a bar chart during a meeting. C. Chairs are stacked outside a restaurant. D. Two engineers are repairing a ceiling light.' },
-            { partId: 'tl-p1', speaker: 'Part 1 · Photo 2', pitch: 1.0, text: 'Look at Photo Two. A. A worker wearing a safety helmet is inspecting boxes on warehouse shelves. B. Trucks are parked along a rainy highway. C. Customers are paying at a grocery register. D. Empty crates are floating on a river.' },
-            { partId: 'tl-p2', speaker: 'Part 2 · Q3',      pitch: 1.04, text: 'Part Two. Question Three. When will the revised marketing budget be approved? A. At the downtown supermarket. B. By Friday afternoon at the latest. C. Yes, I approved the printer ink.' },
-            { partId: 'tl-p2', speaker: 'Part 2 · Q4',      pitch: 0.94, text: 'Question Four. Who is responsible for organizing the client luncheon? A. Ms. Lin from the public relations team. B. Because the conference room was full. C. Around twelve thirty tomorrow.' },
-            { partId: 'tl-p2', speaker: 'Part 2 · Q5',      pitch: 1.04, text: 'Question Five. Why was the delivery truck delayed this morning? A. Please leave the packages at reception. B. There was heavy highway construction near exit nine. C. No, the truck is brand new.' },
-            { partId: 'tl-p2', speaker: 'Part 2 · Q6',      pitch: 0.94, text: 'Question Six. Would you like me to reserve a shuttle to the convention center? A. Yes, that would save us a lot of time. B. The hotel was built in 2018. C. Every Tuesday morning.' },
-            { partId: 'tl-p3', speaker: 'Part 3 · Woman',   pitch: 1.08, text: 'Part Three. Questions Seven through Nine refer to the following conversation. Daniel, did the promotional brochures for the Singapore trade expo arrive yet?' },
-            { partId: 'tl-p3', speaker: 'Part 3 · Man',     pitch: 0.92, text: 'Not yet. The printing vendor called to say there was a paper shortage, so they will ship them directly to our hotel in Singapore by Tuesday night.' },
-            { partId: 'tl-p3', speaker: 'Part 3 · Woman',   pitch: 1.08, text: 'Good thing we checked! I will email the hotel concierge now so they store the five boxes safely until we check in on Wednesday morning.' },
-            { partId: 'tl-p4', speaker: 'Part 4 · Manager', pitch: 0.95, text: 'Part Four. Questions Ten through Twelve refer to the following office announcement. Good afternoon everyone. This Friday our IT security team will upgrade the building Wi-Fi network starting at six P.M. Please save all cloud documents and log out of your workstations before five forty-five. During the weekend, employees who need urgent file access can use the secure mobile backup portal.' }
-          ],
-          questions: [
-            { id: 'tl1', partId: 'tl-p1', category: 'TOEIC Part 1 · Photographs', inputType: 'choice', prompt: 'Look at Photo 1 on the left. Listen and select the statement that best describes the photograph.', options: [{ v: 'a', t: '(A)' }, { v: 'b', t: '(B)' }, { v: 'c', t: '(C)' }, { v: 'd', t: '(D)' }], answer: 'b', explain: '(B) "A presenter is pointing to a bar chart during a meeting."' },
-            { id: 'tl2', partId: 'tl-p1', category: 'TOEIC Part 1 · Photographs', inputType: 'choice', prompt: 'Look at Photo 2 on the left. Listen and select the statement that best describes the photograph.', options: [{ v: 'a', t: '(A)' }, { v: 'b', t: '(B)' }, { v: 'c', t: '(C)' }, { v: 'd', t: '(D)' }], answer: 'a', explain: '(A) "A worker wearing a safety helmet is inspecting boxes on warehouse shelves."' },
-            { id: 'tl3', partId: 'tl-p2', category: 'TOEIC Part 2 · Question-Response', inputType: 'choice', prompt: 'Mark your answer on the screen for Question 3 (Audio only).', options: [{ v: 'a', t: '(A)' }, { v: 'b', t: '(B)' }, { v: 'c', t: '(C)' }], answer: 'b', explain: 'When…? → (B) "By Friday afternoon at the latest."' },
-            { id: 'tl4', partId: 'tl-p2', category: 'TOEIC Part 2 · Question-Response', inputType: 'choice', prompt: 'Mark your answer on the screen for Question 4 (Audio only).', options: [{ v: 'a', t: '(A)' }, { v: 'b', t: '(B)' }, { v: 'c', t: '(C)' }], answer: 'a', explain: 'Who…? → (A) "Ms. Lin from the public relations team."' },
-            { id: 'tl5', partId: 'tl-p2', category: 'TOEIC Part 2 · Question-Response', inputType: 'choice', prompt: 'Mark your answer on the screen for Question 5 (Audio only).', options: [{ v: 'a', t: '(A)' }, { v: 'b', t: '(B)' }, { v: 'c', t: '(C)' }], answer: 'b', explain: 'Why…? → (B) "There was heavy highway construction near exit nine."' },
-            { id: 'tl6', partId: 'tl-p2', category: 'TOEIC Part 2 · Question-Response', inputType: 'choice', prompt: 'Mark your answer on the screen for Question 6 (Audio only).', options: [{ v: 'a', t: '(A)' }, { v: 'b', t: '(B)' }, { v: 'c', t: '(C)' }], answer: 'a', explain: 'Would you like me to reserve a shuttle…? → (A) "Yes, that would save us a lot of time."' },
-            { id: 'tl7', partId: 'tl-p3', category: 'TOEIC Part 3 · Conversations', inputType: 'choice', prompt: 'Why have the promotional brochures not arrived at the office yet?', options: [{ v: 'a', t: 'A. The company logo was printed incorrectly' }, { v: 'b', t: 'B. The printing vendor experienced a paper shortage' }, { v: 'c', t: 'C. The trade expo in Singapore was cancelled' }], answer: 'b', explain: '"The printing vendor called to say there was a paper shortage."' },
-            { id: 'tl8', partId: 'tl-p3', category: 'TOEIC Part 3 · Conversations', inputType: 'choice', prompt: 'Where will the printing vendor ship the five boxes directly?', options: [{ v: 'a', t: 'A. To the team’s hotel in Singapore' }, { v: 'b', t: 'B. To the international airport cargo terminal' }, { v: 'c', t: 'C. To a regional branch warehouse' }], answer: 'a', explain: '"ship them directly to our hotel in Singapore by Tuesday night."' },
-            { id: 'tl9', partId: 'tl-p3', category: 'TOEIC Part 3 · Conversations', inputType: 'choice', prompt: 'What will the woman do next?', options: [{ v: 'a', t: 'A. Rebook the team’s flights' }, { v: 'b', t: 'B. Email the hotel concierge to store the five boxes' }, { v: 'c', t: 'C. Reprint the brochures at the office' }], answer: 'b', explain: '"I will email the hotel concierge now so they store the five boxes safely."' },
-            { id: 'tl10', partId: 'tl-p4', category: 'TOEIC Part 4 · Talks', inputType: 'choice', prompt: 'What is scheduled to begin at 6:00 P.M. this Friday?', options: [{ v: 'a', t: 'A. A client reception in the lobby' }, { v: 'b', t: 'B. A building-wide Wi-Fi network upgrade' }, { v: 'c', t: 'C. Replacement of office printers' }], answer: 'b', explain: '"upgrade the building Wi-Fi network starting at six P.M."' },
-            { id: 'tl11', partId: 'tl-p4', category: 'TOEIC Part 4 · Talks', inputType: 'choice', prompt: 'By what time must employees log out of their workstations?', options: [{ v: 'a', t: 'A. 5:15 P.M.' }, { v: 'b', t: 'B. 5:45 P.M.' }, { v: 'c', t: 'C. 6:30 P.M.' }], answer: 'b', explain: '"log out of your workstations before five forty-five."' },
-            { id: 'tl12', partId: 'tl-p4', category: 'TOEIC Part 4 · Talks', inputType: 'choice', prompt: 'How can staff access urgent files over the weekend?', options: [{ v: 'a', t: 'A. By calling the operations director' }, { v: 'b', t: 'B. Through the secure mobile backup portal' }, { v: 'c', t: 'C. By waiting until Monday morning' }], answer: 'b', explain: '"use the secure mobile backup portal."' }
-          ]
-        },
-        {
-          id: 'toeic-read',
-          title: 'Section 2 of 2 · TOEIC Reading (Parts 5–7 · 75 minutes)',
-          type: 'reading',
-          durationSec: 4500,
-          sprintSec: 1500,
-          parts: [
-            {
-              id: 'tr-p5', label: 'Part 5 (Q1–7)',
-              instruction: 'PART 5 · Incomplete Sentences — Select the word or phrase that best completes each sentence.',
-              passageTitle: 'PART 5 — Incomplete Sentences Directions',
-              paragraphs: [
-                'A word or phrase is missing in each of the sentences on the right. Four answer choices are given below each sentence. Select the best answer to complete the sentence.',
-                'Recommended pacing: aim for 25–30 seconds per question in Part 5 to reserve sufficient time for Part 7 Reading Comprehension.'
-              ]
-            },
-            {
-              id: 'tr-p6', label: 'Part 6 (Q8–10)',
-              instruction: 'PART 6 · Text Completion — Read the memo on the left and select the best word, phrase, or sentence for blanks [8]–[10].',
-              passageTitle: 'PART 6 — Internal Memo: Automated Ticket Portal Rollout',
-              paragraphs: [
-                '<strong>To:</strong> All Regional Branch Managers<br><strong>From:</strong> Operations Director<br><strong>Subject:</strong> Rollout of Automated Ticket Portal',
-                'Starting May 1, Horizon Logistics will launch its redesigned customer portal to handle shipment inquiries more efficiently. <strong>[8]</strong> _________, clients had to call our regional hotline and wait up to twenty minutes during peak seasons.',
-                'Branch supervisors should ensure that all staff members complete the online orientation module by April 25. <strong>[9]</strong> _________.',
-                'If you encounter any technical issues during training, please submit a report to our helpdesk <strong>[10]</strong> _________ delay so engineers can resolve it promptly.'
-              ]
-            },
-            {
-              id: 'tr-p7a', label: 'Part 7 Single (Q11–12)',
-              instruction: 'PART 7 · Single Passage — Read the notice on the left and answer Questions 11–12.',
-              passageTitle: 'PART 7 (Single Passage) — Notice: Annual Customer Summit',
-              paragraphs: [
-                '<strong>APEX CLOUD SOLUTIONS — ANNUAL CUSTOMER SUMMIT</strong><br>Date: October 18 · Venue: Grand Marina Conference Center, Hall B',
-                'Join over 400 IT leaders for live product demonstrations, cybersecurity workshops, and executive Q&A panels. Attendees who register before September 30 receive a complimentary pass to the afternoon Cloud Optimization Lab (regularly priced at $120).',
-                'Note: On-site badge pickup opens at 8:00 A.M. Because parking spaces at the Marina Garage are limited, we strongly advise guests to take the free shuttle departing every fifteen minutes from Central Metro Station.'
-              ]
-            },
-            {
-              id: 'tr-p7b', label: 'Part 7 Double (Q13–15)',
-              instruction: 'PART 7 · Double Passage — Read both documents on the left and answer Questions 13–15.',
-              passageTitle: 'PART 7 (Double Passage) — Email & Revised Equipment Invoice',
-              paragraphs: [
-                '<strong>[Document 1 — Email]</strong><br><strong>From:</strong> Hannah Ngo &lt;hngo@brightstudio.com&gt;<br><strong>To:</strong> orders@apexoffice.com<br><strong>Date:</strong> March 12<br>Dear Support Team, we received Order #4092 yesterday, and the 10 ergonomic chairs are in perfect condition. However, one of the two 4K conference monitors arrived with a cracked screen. Could you send a replacement unit by Friday and confirm whether our 15% corporate loyalty discount still applies to the updated invoice?',
-                '<strong>[Document 2 — Updated Invoice #4092-R · Issued March 13]</strong><br>• 10× Ergonomic Mesh Chairs (@ $180): <strong>$1,800</strong><br>• 2× 4K Conference Monitors (@ $450): <strong>$900</strong> <em>(1 damaged unit replaced free via Express Courier — ETA March 14, 10:00 A.M.)</em><br>• Subtotal: $2,700 · Corporate Loyalty Discount (15%): <strong>-$405</strong><br>• Express Replacement Shipping Fee: <strong>$0 (Waived)</strong><br>• <strong>Final Balance Due: $2,295</strong> (Payment due within 14 days of invoice date).'
-              ]
-            }
-          ],
-          questions: [
-            { id: 'tr1', partId: 'tr-p5', category: 'Part 5 · Word Forms', inputType: 'choice', prompt: 'The finance team submitted a highly _________ report ahead of the board meeting.', options: [{ v: 'a', t: 'A. detail' }, { v: 'b', t: 'B. detailed' }, { v: 'c', t: 'C. detailing' }, { v: 'd', t: 'D. details' }], answer: 'b', explain: 'An adjective ("detailed") is required after the adverb "highly" to modify the noun "report".' },
-            { id: 'tr2', partId: 'tr-p5', category: 'Part 5 · Word Forms', inputType: 'choice', prompt: 'All applicants must demonstrate strong _________ in analyzing quarterly sales data.', options: [{ v: 'a', t: 'A. proficient' }, { v: 'b', t: 'B. proficiently' }, { v: 'c', t: 'C. proficiency' }, { v: 'd', t: 'D. proficiencies' }], answer: 'c', explain: 'The uncountable noun "proficiency" is required after the adjective "strong".' },
-            { id: 'tr3', partId: 'tr-p5', category: 'Part 5 · Word Forms', inputType: 'choice', prompt: 'Our warehouse sensors _________ check inventory levels every thirty minutes.', options: [{ v: 'a', t: 'A. automate' }, { v: 'b', t: 'B. automatic' }, { v: 'c', t: 'C. automation' }, { v: 'd', t: 'D. automatically' }], answer: 'd', explain: 'An adverb ("automatically") is needed to modify the verb "check".' },
-            { id: 'tr4', partId: 'tr-p5', category: 'Part 5 · Word Forms', inputType: 'choice', prompt: 'Early _________ to the webinar guarantees access to downloadable slide decks.', options: [{ v: 'a', t: 'A. register' }, { v: 'b', t: 'B. registered' }, { v: 'c', t: 'C. registration' }, { v: 'd', t: 'D. registering' }], answer: 'c', explain: 'A noun ("registration") is needed as the subject following the adjective "Early".' },
-            { id: 'tr5', partId: 'tr-p5', category: 'Part 5 · Grammar & Prepositions', inputType: 'choice', prompt: 'By the time the auditors arrive next Monday, our accountants _________ all expense receipts.', options: [{ v: 'a', t: 'A. verify' }, { v: 'b', t: 'B. verified' }, { v: 'c', t: 'C. will have verified' }, { v: 'd', t: 'D. were verifying' }], answer: 'c', explain: '"By the time + present simple (future reference)" pairs with future perfect ("will have verified").' },
-            { id: 'tr6', partId: 'tr-p5', category: 'Part 5 · Grammar & Prepositions', inputType: 'choice', prompt: 'The outdoor product launch was moved indoors _________ the sudden thunderstorm.', options: [{ v: 'a', t: 'A. although' }, { v: 'b', t: 'B. because of' }, { v: 'c', t: 'C. while' }, { v: 'd', t: 'D. even though' }], answer: 'b', explain: 'The prepositional phrase "because of" is required before the noun phrase "the sudden thunderstorm".' },
-            { id: 'tr7', partId: 'tr-p5', category: 'Part 5 · Grammar & Prepositions', inputType: 'choice', prompt: 'All factory employees are required to comply _________ the updated safety checklist.', options: [{ v: 'a', t: 'A. with' }, { v: 'b', t: 'B. for' }, { v: 'c', t: 'C. at' }, { v: 'd', t: 'D. about' }], answer: 'a', explain: 'Fixed prepositional verb: "comply with".' },
-            { id: 'tr8', partId: 'tr-p6', category: 'Part 6 · Text Completion', inputType: 'choice', prompt: 'Refer to blank [8] in the memo on the left. Choose the best transition adverb:', options: [{ v: 'a', t: 'A. Previously' }, { v: 'b', t: 'B. Consequently' }, { v: 'c', t: 'C. Otherwise' }, { v: 'd', t: 'D. Moreover' }], answer: 'a', explain: '"Previously" contrasts the old hotline process with the newly launching automated portal.' },
-            { id: 'tr9', partId: 'tr-p6', category: 'Part 6 · Text Completion', inputType: 'choice', prompt: 'Refer to blank [9] in the memo on the left. Choose the sentence that best fits the context:', options: [{ v: 'a', t: 'A. The parking lot will be repainted next month.' }, { v: 'b', t: 'B. Completion certificates will be recorded automatically in the HR system.' }, { v: 'c', t: 'C. Please return the borrowed office chairs immediately.' }, { v: 'd', t: 'D. Our annual profit exceeded expectations last year.' }], answer: 'b', explain: 'Directly follows up on completing the online orientation module.' },
-            { id: 'tr10', partId: 'tr-p6', category: 'Part 6 · Text Completion', inputType: 'choice', prompt: 'Refer to blank [10]: "...submit a report to our helpdesk _________ delay..."', options: [{ v: 'a', t: 'A. without' }, { v: 'b', t: 'B. between' }, { v: 'c', t: 'C. beneath' }, { v: 'd', t: 'D. against' }], answer: 'a', explain: 'Standard business collocation: "without delay" (immediately).' },
-            { id: 'tr11', partId: 'tr-p7a', category: 'Part 7 · Single & Double Passages', inputType: 'choice', prompt: 'What benefit do attendees receive if they register before September 30?', options: [{ v: 'a', t: 'A. A 50% discount on hotel accommodation' }, { v: 'b', t: 'B. A complimentary pass to the Cloud Optimization Lab ($120 value)' }, { v: 'c', t: 'C. Free garage parking for the entire week' }], answer: 'b', explain: '"receive a complimentary pass to the afternoon Cloud Optimization Lab (regularly priced at $120)."' },
-            { id: 'tr12', partId: 'tr-p7a', category: 'Part 7 · Single & Double Passages', inputType: 'choice', prompt: 'Why do event organisers advise guests to use the free shuttle?', options: [{ v: 'a', t: 'A. The metro station is temporarily closed' }, { v: 'b', t: 'B. Parking spaces at the Marina Garage are limited' }, { v: 'c', t: 'C. The conference ends after midnight' }], answer: 'b', explain: '"Because parking spaces at the Marina Garage are limited..."' },
-            { id: 'tr13', partId: 'tr-p7b', category: 'Part 7 · Single & Double Passages', inputType: 'choice', prompt: 'According to Hannah Ngo’s email, which item arrived damaged?', options: [{ v: 'a', t: 'A. Two ergonomic mesh chairs' }, { v: 'b', t: 'B. One 4K conference monitor with a cracked screen' }, { v: 'c', t: 'C. The entire shipment was lost in transit' }], answer: 'b', explain: 'Document 1: "one of the two 4K conference monitors arrived with a cracked screen."' },
-            { id: 'tr14', partId: 'tr-p7b', category: 'Part 7 · Single & Double Passages', inputType: 'choice', prompt: 'What is the final amount due after the 15% corporate loyalty discount is applied?', options: [{ v: 'a', t: 'A. $2,700' }, { v: 'b', t: 'B. $2,295' }, { v: 'c', t: 'C. $1,800' }], answer: 'b', explain: 'Document 2: Subtotal $2,700 − $405 (15%) + $0 waived shipping = $2,295.' },
-            { id: 'tr15', partId: 'tr-p7b', category: 'Part 7 · Single & Double Passages', inputType: 'choice', prompt: 'When is payment due for Updated Invoice #4092-R (14 days from March 13)?', options: [{ v: 'a', t: 'A. March 14' }, { v: 'b', t: 'B. March 20' }, { v: 'c', t: 'C. March 27' }], answer: 'c', explain: 'Document 2: Issued March 13 + 14 days = March 27.' }
-          ]
-        }
-      ]
-    }
-  };
+  const EXAM_CATALOG = {"ielts":{"id":"ielts","badge":"IELTS","name":"IELTS Academic Computer-Delivered Test (Official 40+40+2)","scoreLabel":"OVERALL BAND SCORE","sections":[{"id":"ielts-lis","title":"Section 1 of 3 · IELTS Listening (40 Questions · 30 minutes)","type":"listening","durationSec":1800,"sprintSec":600,"startNumber":1,"parts":[{"id":"il-p1","label":"Part 1 (Q1–10)","instruction":"Questions 1–10 · Complete the registration notes below. Write ONE WORD AND/OR A NUMBER for each answer."},{"id":"il-p2","label":"Part 2 (Q11–20)","instruction":"Questions 11–15 · Choose the correct letter, A, B or C. Questions 16–20 · Match each campus facility with the correct feature."},{"id":"il-p3","label":"Part 3 (Q21–30)","instruction":"Questions 21–25 · Choose the correct letter, A, B or C. Questions 26–30 · Decide what the students agree to do for each research stage."},{"id":"il-p4","label":"Part 4 (Q31–40)","instruction":"Questions 31–40 · Complete the lecture notes below. Write ONE WORD ONLY for each answer."}],"audioIntro":"Official IELTS Listening format: 40 questions across Parts 1–4 (10 questions per part). The recording plays ONCE only (no pause or rewind).","audioSegments":[{"partId":"il-p1","speaker":"Part 1 · Coordinator","pitch":1.06,"text":"Part One. You will hear a university student calling the Academic Skills Office to register for a Research Writing Workshop. Good morning, Academic Skills Office. How can I help you?"},{"partId":"il-p1","speaker":"Part 1 · Student","pitch":0.93,"text":"Good morning. I would like to register for the Research Writing Workshop next week. My surname is Callahan, spelt C-A-L-L-A-H-A-N, and I am studying Civil Engineering."},{"partId":"il-p1","speaker":"Part 1 · Coordinator","pitch":1.06,"text":"Lovely, I have entered Callahan. Now, our leaflet originally listed Room 204, but because of high demand we relocated the workshop to Room 315 in the West Building."},{"partId":"il-p1","speaker":"Part 1 · Student","pitch":0.93,"text":"Got it, Room 315. What time does the morning session begin, and how much is the fee?"},{"partId":"il-p1","speaker":"Part 1 · Coordinator","pitch":1.06,"text":"Registration opens at nine, and the workshop itself starts promptly at nine-thirty. External guests pay twenty-five dollars, whereas current university students pay only twelve dollars, due by Thursday."},{"partId":"il-p1","speaker":"Part 1 · Student","pitch":0.93,"text":"Twelve dollars by Thursday—great. Do I need to bring a printed textbook or anything else?"},{"partId":"il-p1","speaker":"Part 1 · Coordinator","pitch":1.06,"text":"No textbook is required, just bring your laptop and a draft outline of your essay. We also provide complimentary coffee and vegetarian sandwiches during the break—do you have any dietary requests?"},{"partId":"il-p1","speaker":"Part 1 · Student","pitch":0.93,"text":"Yes, please note that I am allergic to peanuts. Also, is there bicycle parking near the West Building?"},{"partId":"il-p1","speaker":"Part 1 · Coordinator","pitch":1.06,"text":"Yes, there is a covered rack right beside the north entrance. After you complete the workshop, we email an official certificate within five days. Your booking reference is W-R-4-8-2."},{"partId":"il-p2","speaker":"Part 2 · Engineer","pitch":0.95,"text":"Part Two. You will hear a campus sustainability engineer briefing new students on the Campus Solar Microgrid and Eco-Centre. Welcome everyone! Last year we installed rooftop photovoltaic panels across six academic buildings. While some critics worried about routine maintenance costs, our biggest real challenge turned out to be battery storage capacity during cloudy winter weeks."},{"partId":"il-p2","speaker":"Part 2 · Engineer","pitch":0.95,"text":"Even with winter clouds, daytime electricity bills dropped by twenty-eight percent across the campus. Next autumn, instead of touching the sports field, we will build shaded solar canopies over the student parking area. All real-time generation data is streamed on public screens inside the library atrium, and any student can join the volunteer energy-audit team by attending Tuesday briefings."},{"partId":"il-p2","speaker":"Part 2 · Engineer","pitch":0.95,"text":"Now let me briefly introduce five eco-facilities around the green zone. First, the Rainwater Pavilion collects roof runoff to irrigate the botanical courtyard. Second, the Repair Workshop lets students borrow soldering irons and fix broken electronics free of charge. Third, the Composting Hub turns canteen food scraps into rich soil for local community plots. Fourth, the Mobility Depot offers free twenty-four-hour electric bicycle loans with your student card. Finally, the Quiet Conservatory serves as a screen-free reading greenhouse heated naturally by winter sunlight."},{"partId":"il-p3","speaker":"Part 3 · Mia","pitch":1.09,"text":"Part Three. You will hear two biomedical engineering students, Mia and Liam, discussing their final-year dissertation on diagnostic AI. Liam, should we train our model on hospital X-ray archives or patient wearable heart-rate logs?"},{"partId":"il-p3","speaker":"Part 3 · Liam","pitch":0.91,"text":"Hospital X-rays require strict multi-month ethics clearance, which we simply don’t have time for. Wearable heart-rate datasets are already anonymised and open-source."},{"partId":"il-p3","speaker":"Part 3 · Mia","pitch":1.09,"text":"Good call—let’s stick with wearable datasets. Also, Professor Tran reviewed our outline yesterday and said our literature review relies too heavily on technology blogs; she wants recent 2024 peer-reviewed clinical journals instead."},{"partId":"il-p3","speaker":"Part 3 · Liam","pitch":0.91,"text":"Fair enough. Another concern she raised was sample bias—our initial pilot only tested athletic twenty-year-olds, so we must include older adults over sixty to make our predictions medically valid. For our final presentation, she recommended keeping the slide deck concise and demonstrating a live dashboard rather than reading dense tables."},{"partId":"il-p3","speaker":"Part 3 · Mia","pitch":1.09,"text":"Let’s divide the remaining research stages clearly. For data cleaning, I think we should write an automated Python script to remove corrupted sensor readings. For participant recruitment, let’s ask the university health clinic to post our flyer rather than advertising on social media. For statistical validation, we should consult the postgraduate tutor in the Maths Department. For the hardware prototype, let’s borrow the wrist sensors from Lab Four instead of buying new ones. And for drafting the final report, let’s schedule weekly peer-editing sessions every Friday afternoon."},{"partId":"il-p4","speaker":"Part 4 · Lecturer","pitch":0.94,"text":"Part Four. You will hear part of a university lecture on biomimicry in sustainable architecture and materials engineering. Good morning. Biomimicry is the discipline of solving human design problems by studying strategies perfected by nature over billions of years."},{"partId":"il-p4","speaker":"Part 4 · Lecturer","pitch":0.94,"text":"One celebrated architectural landmark is the Eastgate Centre in Zimbabwe. Architect Mick Pearce studied natural termite mounds, which maintain remarkably stable internal temperatures despite extreme desert swings. By using porous concrete chimneys that draw cool night air indoors, the centre operates without conventional air conditioning, cutting energy consumption by nearly ninety percent."},{"partId":"il-p4","speaker":"Part 4 · Lecturer","pitch":0.94,"text":"Transport engineers apply similar biological principles. When Japan’s Shinkansen bullet train exited tunnels at high speed, it originally produced a deafening sonic boom. Chief engineer Eiji Nakatsu, an avid birdwatcher, reshaped the train’s nose to imitate the streamlined beak of a kingfisher diving smoothly into water. That single change eliminated tunnel noise while reducing electricity usage by fifteen percent."},{"partId":"il-p4","speaker":"Part 4 · Lecturer","pitch":0.94,"text":"In healthcare and coatings, materials scientists replicate the microscopic diamond-shaped ridges of shark skin to manufacture antibacterial hospital surfaces that stop microbes from attaching without toxic chemicals. Meanwhile, researchers copy the waxy micro-bumps of lotus leaves to produce self-cleaning exterior glass that sheds rainwater and dust automatically."},{"partId":"il-p4","speaker":"Part 4 · Lecturer","pitch":0.94,"text":"Finally, structural engineers now mimic the hollow honeycomb geometry of bird bones to build ultra-lightweight aircraft wings, and study coastal mussel adhesive proteins to invent waterproof surgical glue. Looking ahead, urban planners believe biomimicry will shift modern cities from resource consumers into regenerative ecosystems."}],"questions":[{"id":"il1","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Applicant’s surname: _________","placeholder":"ONE WORD…","answers":["callahan"],"explain":"Spelt clearly: C-A-L-L-A-H-A-N."},{"id":"il2","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Applicant’s academic department: Civil _________","placeholder":"ONE WORD…","answers":["engineering"],"explain":"\"I am studying Civil Engineering.\""},{"id":"il3","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Relocated workshop venue: Room _________ (West Building).","placeholder":"A NUMBER…","answers":["315","room 315"],"explain":"Relocated from Room 204 (distractor) to Room 315."},{"id":"il4","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Workshop official start time: _________ A.M.","placeholder":"e.g. 9:30…","answers":["9:30","9.30","nine thirty","nine-thirty"],"explain":"Registration opens at 9:00, workshop starts promptly at 9:30."},{"id":"il5","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Registration fee for current university students: $_________","placeholder":"A NUMBER…","answers":["12","$12","twelve"],"explain":"External guests pay $25; current students pay $12."},{"id":"il6","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Final payment deadline: _________","placeholder":"ONE WORD…","answers":["thursday"],"explain":"\"due by Thursday.\""},{"id":"il7","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Required items to bring: a _________ and a draft essay outline.","placeholder":"ONE WORD…","answers":["laptop"],"explain":"\"just bring your laptop and a draft outline of your essay.\""},{"id":"il8","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Dietary allergy noted on form: _________","placeholder":"ONE WORD…","answers":["peanuts","peanut"],"explain":"\"please note that I am allergic to peanuts.\""},{"id":"il9","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Covered bicycle rack location: beside the _________ entrance.","placeholder":"ONE WORD…","answers":["north"],"explain":"\"right beside the north entrance.\""},{"id":"il10","partId":"il-p1","category":"IELTS Listening · Part 1 Form Completion","inputType":"text","prompt":"Workshop booking reference code: _________","placeholder":"CODE…","answers":["wr482","wr-482"],"explain":"\"Your booking reference is W-R-4-8-2.\""},{"id":"il11","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"How many academic buildings received rooftop photovoltaic panels last year?","options":[{"v":"a","t":"A. Four buildings"},{"v":"b","t":"B. Six buildings"},{"v":"c","t":"C. Eight buildings"}],"answer":"b","explain":"\"installed rooftop photovoltaic panels across six academic buildings.\""},{"id":"il12","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"What was the biggest actual challenge faced by the campus solar microgrid?","options":[{"v":"a","t":"A. High routine maintenance expenses"},{"v":"b","t":"B. Battery storage capacity during cloudy winter weeks"},{"v":"c","t":"C. Lack of student interest in clean energy"}],"answer":"b","explain":"\"biggest real challenge turned out to be battery storage capacity during cloudy winter weeks.\""},{"id":"il13","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"By what percentage did daytime electricity bills fall?","options":[{"v":"a","t":"A. 18%"},{"v":"b","t":"B. 28%"},{"v":"c","t":"C. 38%"}],"answer":"b","explain":"\"daytime electricity bills dropped by twenty-eight percent.\""},{"id":"il14","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"Where will shaded solar canopies be constructed next autumn?","options":[{"v":"a","t":"A. Across the university sports field"},{"v":"b","t":"B. Over the student parking area"},{"v":"c","t":"C. Along the central bus terminal"}],"answer":"b","explain":"\"instead of touching the sports field, we will build shaded solar canopies over the student parking area.\""},{"id":"il15","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"How can students join the volunteer energy-audit team?","options":[{"v":"a","t":"A. By attending Tuesday briefings"},{"v":"b","t":"B. By submitting a printed essay"},{"v":"c","t":"C. By paying a laboratory deposit"}],"answer":"a","explain":"\"join the volunteer energy-audit team by attending Tuesday briefings.\""},{"id":"il16","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"Match facility — Rainwater Pavilion:","options":[{"v":"a","t":"A. Irrigates the botanical courtyard with roof runoff"},{"v":"b","t":"B. Lends electric bicycles for 24 hours"},{"v":"c","t":"C. Provides free electronics repair tools"},{"v":"d","t":"D. Converts canteen scraps into soil"}],"answer":"a","explain":"\"the Rainwater Pavilion collects roof runoff to irrigate the botanical courtyard.\""},{"id":"il17","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"Match facility — Repair Workshop:","options":[{"v":"a","t":"A. Screen-free reading greenhouse"},{"v":"b","t":"B. Lets students borrow soldering irons to fix electronics free"},{"v":"c","t":"C. Streams live power generation data"},{"v":"d","t":"D. Irrigates the botanical courtyard"}],"answer":"b","explain":"\"the Repair Workshop lets students borrow soldering irons and fix broken electronics free of charge.\""},{"id":"il18","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"Match facility — Composting Hub:","options":[{"v":"a","t":"A. Turns canteen food scraps into soil for community plots"},{"v":"b","t":"B. Lends electric bicycles free of charge"},{"v":"c","t":"C. Stores backup solar batteries"},{"v":"d","t":"D. Hosts Tuesday volunteer briefings"}],"answer":"a","explain":"\"the Composting Hub turns canteen food scraps into rich soil for local community plots.\""},{"id":"il19","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"Match facility — Mobility Depot:","options":[{"v":"a","t":"A. Sells discounted bus passes"},{"v":"b","t":"B. Offers free 24-hour electric bicycle loans"},{"v":"c","t":"C. Repairs student laptops free of charge"},{"v":"d","t":"D. Provides shaded car parking"}],"answer":"b","explain":"\"the Mobility Depot offers free twenty-four-hour electric bicycle loans with your student card.\""},{"id":"il20","partId":"il-p2","category":"IELTS Listening · Part 2 Multiple Choice","inputType":"choice","prompt":"Match facility — Quiet Conservatory:","options":[{"v":"a","t":"A. Houses the main server racks"},{"v":"b","t":"B. Serves as a screen-free reading greenhouse heated by winter sun"},{"v":"c","t":"C. Collects rainwater for sports fields"},{"v":"d","t":"D. Displays real-time electricity pricing"}],"answer":"b","explain":"\"serves as a screen-free reading greenhouse heated naturally by winter sunlight.\""},{"id":"il21","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"Why does Liam advise AGAINST using hospital X-ray archives?","options":[{"v":"a","t":"A. The images have too much noise"},{"v":"b","t":"B. Obtaining ethics clearance takes several months"},{"v":"c","t":"C. The hospital charges high licensing fees"}],"answer":"b","explain":"\"Hospital X-rays require strict multi-month ethics clearance.\""},{"id":"il22","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"Which dataset do Mia and Liam finally agree to use?","options":[{"v":"a","t":"A. Anonymised open-source wearable heart-rate logs"},{"v":"b","t":"B. Hospital radiology scans"},{"v":"c","t":"C. Self-reported paper diaries"}],"answer":"a","explain":"\"let’s stick with wearable datasets.\""},{"id":"il23","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"What criticism did Professor Tran make about their literature review?","options":[{"v":"a","t":"A. It was far too long"},{"v":"b","t":"B. It relied too heavily on technology blogs instead of 2024 clinical journals"},{"v":"c","t":"C. It omitted historical textbooks from the 1990s"}],"answer":"b","explain":"\"relies too heavily on technology blogs; she wants recent 2024 peer-reviewed clinical journals instead.\""},{"id":"il24","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"How will the students fix the sample bias in their pilot study?","options":[{"v":"a","t":"A. By recruiting more athletic twenty-year-olds"},{"v":"b","t":"B. By including older adults aged over sixty"},{"v":"c","t":"C. By halving the total participant count"}],"answer":"b","explain":"\"we must include older adults over sixty to make our predictions medically valid.\""},{"id":"il25","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"What did Professor Tran recommend for their final oral presentation?","options":[{"v":"a","t":"A. Reading dense numerical tables aloud"},{"v":"b","t":"B. Showing a live dashboard with concise slides"},{"v":"c","t":"C. Playing a twenty-minute pre-recorded video"}],"answer":"b","explain":"\"keeping the slide deck concise and demonstrating a live dashboard.\""},{"id":"il26","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"Agreed plan — Data cleaning stage:","options":[{"v":"a","t":"A. Write an automated Python script to remove corrupted readings"},{"v":"b","t":"B. Check every spreadsheet row manually"},{"v":"c","t":"C. Hire an external data analyst"}],"answer":"a","explain":"\"write an automated Python script to remove corrupted sensor readings.\""},{"id":"il27","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"Agreed plan — Participant recruitment:","options":[{"v":"a","t":"A. Run paid social media adverts"},{"v":"b","t":"B. Ask the university health clinic to display their flyer"},{"v":"c","t":"C. Send flyers to local gyms only"}],"answer":"b","explain":"\"ask the university health clinic to post our flyer rather than advertising on social media.\""},{"id":"il28","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"Agreed plan — Statistical validation:","options":[{"v":"a","t":"A. Consult the postgraduate tutor in the Maths Department"},{"v":"b","t":"B. Skip statistical validation altogether"},{"v":"c","t":"C. Use an unverified online calculator"}],"answer":"a","explain":"\"consult the postgraduate tutor in the Maths Department.\""},{"id":"il29","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"Agreed plan — Hardware prototype:","options":[{"v":"a","t":"A. Purchase brand-new commercial smartwatches"},{"v":"b","t":"B. Borrow wrist sensors from Lab Four"},{"v":"c","t":"C. Build custom printed circuit boards from scratch"}],"answer":"b","explain":"\"borrow the wrist sensors from Lab Four instead of buying new ones.\""},{"id":"il30","partId":"il-p3","category":"IELTS Listening · Part 3 Academic Discussion","inputType":"choice","prompt":"Agreed plan — Drafting the final report:","options":[{"v":"a","t":"A. Write separately and merge on the night before submission"},{"v":"b","t":"B. Hold weekly peer-editing sessions every Friday afternoon"},{"v":"c","t":"C. Submit rough notes without proofreading"}],"answer":"b","explain":"\"schedule weekly peer-editing sessions every Friday afternoon.\""},{"id":"il31","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"The Eastgate Centre in Zimbabwe mimics natural _________ mounds to stabilise indoor temperature.","placeholder":"ONE WORD…","answers":["termite","termites"],"explain":"\"Architect Mick Pearce studied natural termite mounds.\""},{"id":"il32","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Porous concrete _________ draw cool night air through the building without standard air conditioning.","placeholder":"ONE WORD…","answers":["chimneys","chimney"],"explain":"\"using porous concrete chimneys that draw cool night air indoors.\""},{"id":"il33","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"This passive cooling design cuts energy consumption by nearly _________ percent.","placeholder":"A NUMBER…","answers":["90","90%","ninety"],"explain":"\"cutting energy consumption by nearly ninety percent.\""},{"id":"il34","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Japan’s Shinkansen bullet train nose was redesigned to copy the beak of a _________.","placeholder":"ONE WORD…","answers":["kingfisher"],"explain":"\"imitate the streamlined beak of a kingfisher diving smoothly into water.\""},{"id":"il35","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Reshaping the train’s nose eliminated tunnel noise and lowered electricity usage by _________ percent.","placeholder":"A NUMBER…","answers":["15","15%","fifteen"],"explain":"\"reducing electricity usage by fifteen percent.\""},{"id":"il36","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Antibacterial hospital surfaces copy the microscopic ridges found on _________ skin.","placeholder":"ONE WORD…","answers":["shark"],"explain":"\"microscopic diamond-shaped ridges of shark skin.\""},{"id":"il37","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Self-cleaning exterior glass coatings replicate the waxy bumps of _________ leaves.","placeholder":"ONE WORD…","answers":["lotus"],"explain":"\"waxy micro-bumps of lotus leaves.\""},{"id":"il38","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Engineers imitate the hollow _________ geometry of bird bones to lighten aircraft wings.","placeholder":"ONE WORD…","answers":["honeycomb"],"explain":"\"hollow honeycomb geometry of bird bones.\""},{"id":"il39","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Waterproof surgical glue is developed by studying adhesive proteins from coastal _________.","placeholder":"ONE WORD…","answers":["mussels","mussel"],"explain":"\"study coastal mussel adhesive proteins to invent waterproof surgical glue.\""},{"id":"il40","partId":"il-p4","category":"IELTS Listening · Part 4 Lecture","inputType":"text","prompt":"Planners hope biomimicry will turn modern cities into regenerative _________.","placeholder":"ONE WORD…","answers":["ecosystems","ecosystem"],"explain":"\"shift modern cities from resource consumers into regenerative ecosystems.\""}]},{"id":"ielts-read","title":"Section 2 of 3 · IELTS Academic Reading (40 Questions · 60 minutes)","type":"reading","durationSec":3600,"sprintSec":1200,"startNumber":1,"parts":[{"id":"ir-p1","label":"Passage 1 (Q1–13)","instruction":"Questions 1–6 · Choose TRUE, FALSE or NOT GIVEN. Questions 7–13 · Complete the notes below. Write ONE WORD ONLY from the passage.","passageTitle":"Reading Passage 1 — The Paradox of Remote Work and Urban Innovation","paragraphs":["<strong>A</strong> Over the past decade, cloud collaboration suites and high-speed fibre networks have allowed millions of knowledge workers to perform complex analytical tasks outside traditional corporate headquarters. Longitudinal surveys across fifteen OECD economies consistently reveal that employees working remotely two days per week report significantly higher job satisfaction and reclaim roughly five hours of commuting time every week. Employers initially feared a sharp plunge in output, yet measured productivity for solo deliverables remained steady or rose slightly.","<strong>B</strong> Nevertheless, urban economists highlight a subtler long-term trade-off. While individual concentration tasks—such as writing software code, drafting legal briefs, or auditing spreadsheets—often flourish in quiet home offices, breakthrough innovation depends heavily on unplanned encounters in shared corridors and cafés. A landmark 2025 analysis of 60,000 software engineers demonstrated that fully remote teams formed thirty-eight percent fewer cross-departmental ties, slowing the diffusion of novel technical practices across firms.","<strong>C</strong> Early-career graduates appear particularly vulnerable to this spatial isolation. New hires who rarely share physical space with senior specialists miss informal corridor mentorship—the spontaneous five-minute troubleshooting chats that rarely justify scheduling a formal video call. Several major engineering firms consequently introduced structured hybrid timetables, clustering collaborative design sprints on Tuesdays and Wednesdays while preserving quiet remote days for deep work.","<strong>D</strong> Beyond corporate offices, shifting commuting patterns have sent fiscal ripples through downtown districts. Transit authorities that once depended on five-day peak-hour ticket revenue have adjusted fare bundles toward flexible three-day passes, while central cafés and print shops experienced steep declines in weekday footfall. Conversely, suburban neighbourhood bakeries, libraries, and local co-working lounges recorded brisk midweek growth as residents spent more time near home.","<strong>E</strong> Forward-looking municipal planners argue that cities should stop waiting for pre-pandemic office occupancy to return in full. Instead, metropolitan councils in London, Toronto, and Singapore are revising zoning laws to convert underused glass office towers into mixed-use residential apartments, rooftop farms, and public makerspaces. By weaving housing, green corridors, and cultural studios into formerly mono-functional business districts, planners aim to foster resilient, vibrant eighteen-hour neighbourhoods."]},{"id":"ir-p2","label":"Passage 2 (Q14–26)","instruction":"Questions 14–18 · Which paragraph (A–E) contains the following information? Questions 19–22 · Choose A, B or C. Questions 23–26 · Write ONE WORD ONLY from the passage.","passageTitle":"Reading Passage 2 — Ocean Kelp Forests and Blue Carbon Economics","paragraphs":["<strong>A</strong> Beneath temperate coastlines from Norway to Tasmania, giant kelp forests form underwater cathedrals capable of growing up to half a metre per day. Through rapid photosynthesis, marine macroalgae absorb dissolved carbon dioxide at rates rivalling lush tropical rainforests. Unlike terrestrial crops or tree plantations, offshore seaweed cultivation requires neither freshwater irrigation, arable soil, nor synthetic chemical fertilisers, positioning marine aquaculture as an increasingly attractive climate instrument.","<strong>B</strong> Despite surging commercial enthusiasm, verifying durable carbon credits from farmed kelp remains scientifically contentious. Carbon absorbed by growing fronds is only permanently sequestered if detached biomass sinks below one thousand metres into cold deep-ocean sediments, where it can remain locked away for centuries. Biomass consumed by grazing sea urchins or decomposed near warm coastal waters releases its carbon back into the atmosphere within mere months.","<strong>C</strong> Ecological benefits extend well beyond carbon accounting. Dense kelp canopies dampen storm-driven wave energy, reducing shoreline erosion during severe winter cyclones. Simultaneously, the leafy fronds absorb excess nitrogen and phosphorus runoff discharged from inland agriculture, curbing toxic algal blooms and creating sheltered nurseries where juvenile crabs, lobsters, and reef fish thrive.","<strong>D</strong> Coastal enterprises are now unlocking diversified revenue streams from harvested macroalgae rather than waiting for uncertain carbon markets. Food scientists extract natural alginates for biodegradable packaging films that dissolve harmlessly in compost within weeks, replacing single-use plastic sachets. Meanwhile, agricultural trials in Australia and California confirmed that adding a tiny fraction of red seaweed supplement to cattle feed reduces livestock methane emissions by up to sixty percent without lowering milk yields.","<strong>E</strong> Scaling sustainable ocean farming nonetheless demands careful marine governance. Unregulated megafarms could shade native seagrass beds or entangle migrating whales in slack mooring ropes. Marine biologists therefore advocate strict spatial licensing, tensioned biodegradable lines, and co-management cooperatives that ensure coastal fishing families share fairly in the emerging blue economy."]},{"id":"ir-p3","label":"Passage 3 (Q27–40)","instruction":"Questions 27–32 · Do the statements agree with the writer’s claims? Choose YES, NO or NOT GIVEN. Questions 33–36 · Choose A, B or C. Questions 37–40 · Write ONE WORD ONLY from the passage.","passageTitle":"Reading Passage 3 — Algorithmic Transparency in Public Decision-Making","paragraphs":["<strong>A</strong> Across municipal and national administrations, public agencies increasingly deploy predictive scoring models to prioritise tax audits, allocate healthcare grants, detect welfare fraud, and screen university scholarship applications. Proponents contend that statistical systems process massive caseloads far faster than overburdened civil servants while curbing arbitrary personal favouritism when clear quantitative criteria are applied consistently.","<strong>B</strong> Yet constitutional lawyers and data ethicists warn that opaque proprietary algorithms pose a profound threat to democratic accountability. When citizens are denied housing assistance or flagged for investigation solely because a commercial vendor’s secret code produced a low score, traditional due process becomes hollow. Without an intelligible explanation of which variables drove the outcome, affected individuals cannot meaningfully challenge factual errors or appeal unfair rulings.","<strong>C</strong> Equally troubling is the illusion of mathematical neutrality. Machine-learning models do not invent values in a vacuum; they learn statistical patterns embedded in historical administrative files. If past policing or lending records reflected regional underfunding or demographic bias, an unexamined algorithm will inevitably replicate and even amplify those historical disparities at institutional scale.","<strong>D</strong> Recent empirical field studies show that simply keeping a human official in the loop does not automatically guarantee fair judgment. Because busy caseworkers face relentless caseload quotas, many succumb to automation bias—rubber-stamping software recommendations even when contextual evidence points the other way. Effective human oversight therefore requires training staff to question anomalous outputs and granting them real authority to override flawed scores.","<strong>E</strong> Rather than imposing a blanket prohibition on public-sector analytics, the authors argue for a balanced governance framework. High-stakes public algorithms should undergo mandatory independent audits prior to launch, maintain public registries disclosing their data sources, and provide plain-language decision notices to citizens. Embedding transparency by design allows governments to capture computational efficiency without sacrificing civic trust."]}],"questions":[{"id":"ir1","partId":"ir-p1","category":"Reading · True / False / Not Given","inputType":"choice","prompt":"Employees working remotely two days per week save approximately five hours of commuting time weekly.","options":[{"v":"T","t":"TRUE"},{"v":"F","t":"FALSE"},{"v":"NG","t":"NOT GIVEN"}],"answer":"T","explain":"Paragraph A: \"reclaim roughly five hours of commuting time every week.\" → TRUE."},{"id":"ir2","partId":"ir-p1","category":"Reading · True / False / Not Given","inputType":"choice","prompt":"Individual concentration tasks such as writing software code generally decline in quality in home offices.","options":[{"v":"T","t":"TRUE"},{"v":"F","t":"FALSE"},{"v":"NG","t":"NOT GIVEN"}],"answer":"F","explain":"Paragraph B says solo concentration tasks \"often flourish in quiet home offices.\" → FALSE."},{"id":"ir3","partId":"ir-p1","category":"Reading · True / False / Not Given","inputType":"choice","prompt":"The 2025 study of 60,000 software engineers was funded by European government ministries.","options":[{"v":"T","t":"TRUE"},{"v":"F","t":"FALSE"},{"v":"NG","t":"NOT GIVEN"}],"answer":"NG","explain":"Paragraph B gives no information on who funded the 2025 study → NOT GIVEN."},{"id":"ir4","partId":"ir-p1","category":"Reading · True / False / Not Given","inputType":"choice","prompt":"Early-career graduates who rarely work in person with senior specialists risk missing informal mentorship.","options":[{"v":"T","t":"TRUE"},{"v":"F","t":"FALSE"},{"v":"NG","t":"NOT GIVEN"}],"answer":"T","explain":"Paragraph C: \"miss informal corridor mentorship—the spontaneous five-minute troubleshooting chats.\" → TRUE."},{"id":"ir5","partId":"ir-p1","category":"Reading · True / False / Not Given","inputType":"choice","prompt":"Suburban bakeries and local co-working lounges experienced a sharp drop in midweek visitors.","options":[{"v":"T","t":"TRUE"},{"v":"F","t":"FALSE"},{"v":"NG","t":"NOT GIVEN"}],"answer":"F","explain":"Paragraph D states suburban bakeries and lounges \"recorded brisk midweek growth.\" → FALSE."},{"id":"ir6","partId":"ir-p1","category":"Reading · True / False / Not Given","inputType":"choice","prompt":"Converting underused office towers into apartments costs less in Toronto than in Singapore.","options":[{"v":"T","t":"TRUE"},{"v":"F","t":"FALSE"},{"v":"NG","t":"NOT GIVEN"}],"answer":"NG","explain":"Paragraph E mentions London, Toronto, and Singapore but makes no cost comparison between them → NOT GIVEN."},{"id":"ir7","partId":"ir-p1","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Employers originally worried output would plunge, yet solo _________ stayed steady or rose slightly. (ONE WORD)","placeholder":"ONE WORD…","answers":["deliverables"],"explain":"Paragraph A: \"measured productivity for solo deliverables remained steady or rose slightly.\""},{"id":"ir8","partId":"ir-p1","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Fully remote engineering teams formed 38% fewer cross-departmental _________. (ONE WORD)","placeholder":"ONE WORD…","answers":["ties"],"explain":"Paragraph B: \"formed thirty-eight percent fewer cross-departmental ties.\""},{"id":"ir9","partId":"ir-p1","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Some engineering firms cluster collaborative design _________ on Tuesdays and Wednesdays. (ONE WORD)","placeholder":"ONE WORD…","answers":["sprints"],"explain":"Paragraph C: \"clustering collaborative design sprints on Tuesdays and Wednesdays.\""},{"id":"ir10","partId":"ir-p1","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Transit agencies shifted fare bundles toward flexible three-day _________. (ONE WORD)","placeholder":"ONE WORD…","answers":["passes"],"explain":"Paragraph D: \"adjusted fare bundles toward flexible three-day passes.\""},{"id":"ir11","partId":"ir-p1","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Downtown cafés and print shops saw steep declines in weekday _________. (ONE WORD)","placeholder":"ONE WORD…","answers":["footfall"],"explain":"Paragraph D: \"experienced steep declines in weekday footfall.\""},{"id":"ir12","partId":"ir-p1","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Councils are revising _________ laws to allow office-to-apartment conversions. (ONE WORD)","placeholder":"ONE WORD…","answers":["zoning"],"explain":"Paragraph E: \"revising zoning laws to convert underused glass office towers.\""},{"id":"ir13","partId":"ir-p1","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Converted towers include residential units, rooftop farms, and public _________. (ONE WORD)","placeholder":"ONE WORD…","answers":["makerspaces"],"explain":"Paragraph E: \"mixed-use residential apartments, rooftop farms, and public makerspaces.\""},{"id":"ir14","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"Which paragraph mentions how kelp forests protect coastlines during severe storms?","options":[{"v":"A","t":"Paragraph A"},{"v":"B","t":"Paragraph B"},{"v":"C","t":"Paragraph C"},{"v":"D","t":"Paragraph D"},{"v":"E","t":"Paragraph E"}],"answer":"C","explain":"Paragraph C: \"Dense kelp canopies dampen storm-driven wave energy, reducing shoreline erosion.\""},{"id":"ir15","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"Which paragraph explains why certifying seaweed carbon credits remains debated?","options":[{"v":"A","t":"Paragraph A"},{"v":"B","t":"Paragraph B"},{"v":"C","t":"Paragraph C"},{"v":"D","t":"Paragraph D"},{"v":"E","t":"Paragraph E"}],"answer":"B","explain":"Paragraph B: \"verifying durable carbon credits from farmed kelp remains scientifically contentious.\""},{"id":"ir16","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"Which paragraph outlines environmental risks if giant seaweed farms are poorly regulated?","options":[{"v":"A","t":"Paragraph A"},{"v":"B","t":"Paragraph B"},{"v":"C","t":"Paragraph C"},{"v":"D","t":"Paragraph D"},{"v":"E","t":"Paragraph E"}],"answer":"E","explain":"Paragraph E warns unregulated megafarms \"could shade native seagrass beds or entangle migrating whales.\""},{"id":"ir17","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"Which paragraph compares kelp’s farming inputs with those of land-based crops?","options":[{"v":"A","t":"Paragraph A"},{"v":"B","t":"Paragraph B"},{"v":"C","t":"Paragraph C"},{"v":"D","t":"Paragraph D"},{"v":"E","t":"Paragraph E"}],"answer":"A","explain":"Paragraph A: \"Unlike terrestrial crops... requires neither freshwater irrigation, arable soil, nor synthetic chemical fertilisers.\""},{"id":"ir18","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"Which paragraph describes commercial products made from harvested seaweed?","options":[{"v":"A","t":"Paragraph A"},{"v":"B","t":"Paragraph B"},{"v":"C","t":"Paragraph C"},{"v":"D","t":"Paragraph D"},{"v":"E","t":"Paragraph E"}],"answer":"D","explain":"Paragraph D details biodegradable packaging films and cattle feed supplements."},{"id":"ir19","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"According to Paragraph A, how fast can giant kelp grow under favourable conditions?","options":[{"v":"a","t":"A. Up to 5 centimetres per day"},{"v":"b","t":"B. Up to half a metre per day"},{"v":"c","t":"C. Up to five metres per day"}],"answer":"b","explain":"Paragraph A: \"capable of growing up to half a metre per day.\""},{"id":"ir20","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"Below what depth must kelp biomass sink for long-term carbon sequestration?","options":[{"v":"a","t":"A. 100 metres"},{"v":"b","t":"B. 500 metres"},{"v":"c","t":"C. 1,000 metres"}],"answer":"c","explain":"Paragraph B: \"sinks below one thousand metres into cold deep-ocean sediments.\""},{"id":"ir21","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"What happened to milk yields during trials using red seaweed cattle feed supplements?","options":[{"v":"a","t":"A. They dropped sharply"},{"v":"b","t":"B. They were not reduced"},{"v":"c","t":"C. They doubled overnight"}],"answer":"b","explain":"Paragraph D: \"reduces livestock methane emissions by up to sixty percent without lowering milk yields.\""},{"id":"ir22","partId":"ir-p2","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"What mooring design do marine biologists recommend to protect migrating whales?","options":[{"v":"a","t":"A. Slack steel chains"},{"v":"b","t":"B. Tensioned biodegradable lines"},{"v":"c","t":"C. Floating concrete anchors"}],"answer":"b","explain":"Paragraph E: \"strict spatial licensing, tensioned biodegradable lines.\""},{"id":"ir23","partId":"ir-p2","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Biomass eaten near the surface by grazing sea _________ releases carbon within months. (ONE WORD)","placeholder":"ONE WORD…","answers":["urchins"],"explain":"Paragraph B: \"Biomass consumed by grazing sea urchins.\""},{"id":"ir24","partId":"ir-p2","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Kelp absorbs excess nitrogen and _________ runoff from inland farms. (ONE WORD)","placeholder":"ONE WORD…","answers":["phosphorus"],"explain":"Paragraph C: \"absorb excess nitrogen and phosphorus runoff.\""},{"id":"ir25","partId":"ir-p2","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Food scientists extract natural _________ to manufacture compostable packaging films. (ONE WORD)","placeholder":"ONE WORD…","answers":["alginates"],"explain":"Paragraph D: \"extract natural alginates for biodegradable packaging films.\""},{"id":"ir26","partId":"ir-p2","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Co-management _________ help ensure local fishing families benefit fairly. (ONE WORD)","placeholder":"ONE WORD…","answers":["cooperatives"],"explain":"Paragraph E: \"co-management cooperatives that ensure coastal fishing families share fairly.\""},{"id":"ir27","partId":"ir-p3","category":"Reading · Yes / No / Not Given","inputType":"choice","prompt":"Supporters believe statistical scoring tools can process cases more quickly than stretched civil servants.","options":[{"v":"Y","t":"YES"},{"v":"N","t":"NO"},{"v":"NG","t":"NOT GIVEN"}],"answer":"Y","explain":"Paragraph A: \"process massive caseloads far faster than overburdened civil servants.\" → YES."},{"id":"ir28","partId":"ir-p3","category":"Reading · Yes / No / Not Given","inputType":"choice","prompt":"Secret vendor algorithms make it easier for citizens to appeal factual mistakes in eligibility decisions.","options":[{"v":"Y","t":"YES"},{"v":"N","t":"NO"},{"v":"NG","t":"NOT GIVEN"}],"answer":"N","explain":"Paragraph B argues the exact opposite: citizens \"cannot meaningfully challenge factual errors.\" → NO."},{"id":"ir29","partId":"ir-p3","category":"Reading · Yes / No / Not Given","inputType":"choice","prompt":"Algorithms trained on skewed historical files inevitably reproduce earlier institutional disparities.","options":[{"v":"Y","t":"YES"},{"v":"N","t":"NO"},{"v":"NG","t":"NOT GIVEN"}],"answer":"Y","explain":"Paragraph C: \"inevitably replicate and even amplify those historical disparities.\" → YES."},{"id":"ir30","partId":"ir-p3","category":"Reading · Yes / No / Not Given","inputType":"choice","prompt":"Simply placing a human official in the workflow is sufficient on its own to guarantee fair outcomes.","options":[{"v":"Y","t":"YES"},{"v":"N","t":"NO"},{"v":"NG","t":"NOT GIVEN"}],"answer":"N","explain":"Paragraph D: \"simply keeping a human official in the loop does not automatically guarantee fair judgment.\" → NO."},{"id":"ir31","partId":"ir-p3","category":"Reading · Yes / No / Not Given","inputType":"choice","prompt":"The writer advocates permanently banning all public-sector predictive analytics.","options":[{"v":"Y","t":"YES"},{"v":"N","t":"NO"},{"v":"NG","t":"NOT GIVEN"}],"answer":"N","explain":"Paragraph E: \"Rather than imposing a blanket prohibition... argue for a balanced governance framework.\" → NO."},{"id":"ir32","partId":"ir-p3","category":"Reading · Yes / No / Not Given","inputType":"choice","prompt":"Most European taxpayers support higher local taxes to finance public algorithm registries.","options":[{"v":"Y","t":"YES"},{"v":"N","t":"NO"},{"v":"NG","t":"NOT GIVEN"}],"answer":"NG","explain":"No survey of European taxpayers appears in the text → NOT GIVEN."},{"id":"ir33","partId":"ir-p3","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"According to Paragraph B, why does opaque commercial code weaken due process?","options":[{"v":"a","t":"A. Citizens receive no intelligible explanation of the variables affecting their score"},{"v":"b","t":"B. Software licences expire every thirty days"},{"v":"c","t":"C. Government servers cannot store historical records"}],"answer":"a","explain":"Paragraph B: \"Without an intelligible explanation of which variables drove the outcome.\""},{"id":"ir34","partId":"ir-p3","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"What does 'automation bias' in Paragraph D refer to?","options":[{"v":"a","t":"A. Refusing to use any computer software at work"},{"v":"b","t":"B. Uncritically accepting software outputs despite conflicting real-world evidence"},{"v":"c","t":"C. Hiring more civil servants to reduce workloads"}],"answer":"b","explain":"Paragraph D: \"rubber-stamping software recommendations even when contextual evidence points the other way.\""},{"id":"ir35","partId":"ir-p3","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"What makes human oversight genuinely effective according to Paragraph D?","options":[{"v":"a","t":"A. Increasing daily caseload quotas"},{"v":"b","t":"B. Training staff to question anomalies and giving them authority to override flawed scores"},{"v":"c","t":"C. Hiding scoring outputs from caseworkers"}],"answer":"b","explain":"Paragraph D: \"training staff to question anomalous outputs and granting them real authority to override flawed scores.\""},{"id":"ir36","partId":"ir-p3","category":"Reading · Matching & Multiple Choice","inputType":"choice","prompt":"Which safeguard is proposed in Paragraph E before launching high-stakes public algorithms?","options":[{"v":"a","t":"A. Mandatory independent audits and public data-source registries"},{"v":"b","t":"B. Keeping vendor code exempt from legal review"},{"v":"c","t":"C. Replacing all public appeals courts with chatbots"}],"answer":"a","explain":"Paragraph E: \"mandatory independent audits prior to launch, maintain public registries disclosing their data sources.\""},{"id":"ir37","partId":"ir-p3","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Proponents argue quantitative rules help curb arbitrary personal _________. (ONE WORD)","placeholder":"ONE WORD…","answers":["favouritism","favoritism"],"explain":"Paragraph A: \"curbing arbitrary personal favouritism.\""},{"id":"ir38","partId":"ir-p3","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Unexamined models learn bias embedded in historical administrative _________. (ONE WORD)","placeholder":"ONE WORD…","answers":["files"],"explain":"Paragraph C: \"statistical patterns embedded in historical administrative files.\""},{"id":"ir39","partId":"ir-p3","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Busy caseworkers face relentless caseload _________, encouraging automation bias. (ONE WORD)","placeholder":"ONE WORD…","answers":["quotas"],"explain":"Paragraph D: \"face relentless caseload quotas.\""},{"id":"ir40","partId":"ir-p3","category":"Reading · Summary & Note Completion","inputType":"text","prompt":"Embedding transparency helps agencies preserve efficiency without sacrificing civic _________. (ONE WORD)","placeholder":"ONE WORD…","answers":["trust"],"explain":"Paragraph E: \"without sacrificing civic trust.\""}]},{"id":"ielts-write","title":"Section 3 of 3 · IELTS Academic Writing (2 Tasks · 60 minutes)","type":"writing","durationSec":3600,"sprintSec":1200,"startNumber":1,"parts":[{"id":"iw-t1","label":"Task 1 (20m · ≥150w)","instruction":"Academic Writing Task 1 · Spend about 20 minutes on this task. Write at least 150 words.","chartSvgKey":"IELTS_TASK1_CHART","promptTitle":"Academic Writing Task 1 — Report (Minimum 150 words)","promptText":"The chart shows the percentage of electricity generated from renewable sources in Denmark, Germany, Vietnam, and Japan in 2015 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."},{"id":"iw-t2","label":"Task 2 (40m · ≥250w)","instruction":"Academic Writing Task 2 · Spend about 40 minutes on this task. Write at least 250 words.","promptTitle":"Academic Writing Task 2 — Essay (Minimum 250 words)","promptText":"As artificial intelligence automates routine tasks, some argue that universities should focus primarily on practical technical skills rather than theoretical knowledge. To what extent do you agree or disagree?"}],"questions":[{"id":"iw1","partId":"iw-t1","category":"IELTS Writing · Task 1 (≥150 words)","inputType":"essay","minWords":150,"prompt":"Write your Academic Writing Task 1 report below based on the chart on the left:"},{"id":"iw2","partId":"iw-t2","category":"IELTS Writing · Task 2 (≥250 words)","inputType":"essay","minWords":250,"prompt":"Write your Academic Writing Task 2 essay below in response to the prompt on the left:"}]}]},"toeic":{"id":"toeic","badge":"ETS TOEIC","name":"TOEIC Listening & Reading Official 200-Question Test (7 Parts)","scoreLabel":"TOTAL TOEIC SCORE (10–990)","sections":[{"id":"toeic-lis","title":"Section 1 of 2 · TOEIC Listening (100 Questions · Parts 1–4 · 45 minutes)","type":"listening","durationSec":2700,"sprintSec":900,"startNumber":1,"parts":[{"id":"tl-p1","label":"Part 1 (Q1–6)","instruction":"PART 1 · Photographs (6 Questions) — Select the one statement (A–D) that best describes what you see in the photograph."},{"id":"tl-p2","label":"Part 2 (Q7–31)","instruction":"PART 2 · Question-Response (25 Questions) — Audio only. Select the best response (A, B or C)."},{"id":"tl-p3","label":"Part 3 (Q32–70)","instruction":"PART 3 · Conversations (39 Questions · 13 Dialogues) — Listen and select the best answer (A–D)."},{"id":"tl-p4","label":"Part 4 (Q71–100)","instruction":"PART 4 · Talks (30 Questions · 10 Talks) — Listen and select the best answer (A–D)."}],"photosMap":{"p1":"<svg viewBox=\"0 0 420 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"TOEIC Part 1 · Photo 1 — Conference Room Presentation\"><rect width=\"420\" height=\"210\" rx=\"10\" fill=\"#132a2e\"/><rect x=\"28\" y=\"20\" width=\"170\" height=\"104\" rx=\"6\" fill=\"#f8fafc\" stroke=\"#4cc8bb\" stroke-width=\"2.5\"/><rect x=\"48\" y=\"86\" width=\"22\" height=\"26\" fill=\"#0d9488\"/><rect x=\"82\" y=\"66\" width=\"22\" height=\"46\" fill=\"#14b8a6\"/><rect x=\"116\" y=\"46\" width=\"22\" height=\"66\" fill=\"#f59e0b\"/><rect x=\"150\" y=\"34\" width=\"22\" height=\"78\" fill=\"#0f766e\"/><circle cx=\"234\" cy=\"62\" r=\"16\" fill=\"#fcd34d\"/><path d=\"M214 146 v-44 c0-12 8-20 20-20 s20 8 20 20 v44 z\" fill=\"#38bdf8\"/><line x1=\"214\" y1=\"94\" x2=\"182\" y2=\"70\" stroke=\"#fcd34d\" stroke-width=\"6\" stroke-linecap=\"round\"/><rect x=\"274\" y=\"128\" width=\"122\" height=\"12\" rx=\"4\" fill=\"#64748b\"/><circle cx=\"308\" cy=\"96\" r=\"13\" fill=\"#fde68a\"/><rect x=\"294\" y=\"112\" width=\"28\" height=\"16\" rx=\"4\" fill=\"#a78bfa\"/><circle cx=\"358\" cy=\"96\" r=\"13\" fill=\"#fed7aa\"/><rect x=\"344\" y=\"112\" width=\"28\" height=\"16\" rx=\"4\" fill=\"#34d399\"/><text x=\"210\" y=\"194\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"11.5\" font-family=\"sans-serif\">TOEIC Part 1 · Photo 1 — Conference Room Presentation</text></svg>","p2":"<svg viewBox=\"0 0 420 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"TOEIC Part 1 · Photo 2 — Warehouse Inventory Inspection\"><rect width=\"420\" height=\"210\" rx=\"10\" fill=\"#17242b\"/><rect x=\"30\" y=\"22\" width=\"160\" height=\"140\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"4\"/><line x1=\"30\" y1=\"70\" x2=\"190\" y2=\"70\" stroke=\"#64748b\" stroke-width=\"4\"/><line x1=\"30\" y1=\"118\" x2=\"190\" y2=\"118\" stroke=\"#64748b\" stroke-width=\"4\"/><rect x=\"42\" y=\"40\" width=\"38\" height=\"28\" rx=\"3\" fill=\"#d97706\"/><rect x=\"88\" y=\"40\" width=\"44\" height=\"28\" rx=\"3\" fill=\"#b45309\"/><rect x=\"44\" y=\"88\" width=\"46\" height=\"28\" rx=\"3\" fill=\"#f59e0b\"/><rect x=\"102\" y=\"88\" width=\"40\" height=\"28\" rx=\"3\" fill=\"#d97706\"/><rect x=\"46\" y=\"132\" width=\"52\" height=\"28\" rx=\"3\" fill=\"#b45309\"/><rect x=\"110\" y=\"132\" width=\"44\" height=\"28\" rx=\"3\" fill=\"#f59e0b\"/><circle cx=\"272\" cy=\"60\" r=\"16\" fill=\"#fde68a\"/><path d=\"M254 52 c4-14 32-14 36 0 z\" fill=\"#facc15\"/><path d=\"M252 152 v-54 c0-10 8-18 20-18 s20 8 20 18 v54 z\" fill=\"#14b8a6\"/><rect x=\"292\" y=\"96\" width=\"30\" height=\"38\" rx=\"3\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"210\" y=\"194\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"11.5\" font-family=\"sans-serif\">TOEIC Part 1 · Photo 2 — Warehouse Inventory Inspection</text></svg>","p3":"<svg viewBox=\"0 0 420 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"TOEIC Part 1 · Photo 3 — Café Outdoor Seating Area\"><rect width=\"420\" height=\"210\" rx=\"10\" fill=\"#162635\"/><rect x=\"24\" y=\"132\" width=\"372\" height=\"36\" rx=\"4\" fill=\"#334155\"/><line x1=\"120\" y1=\"54\" x2=\"120\" y2=\"146\" stroke=\"#cbd5e1\" stroke-width=\"4\"/><path d=\"M56 64 Q120 16 184 64 Z\" fill=\"#0d9488\"/><rect x=\"78\" y=\"114\" width=\"84\" height=\"8\" rx=\"3\" fill=\"#e2e8f0\"/><rect x=\"64\" y=\"122\" width=\"12\" height=\"26\" fill=\"#94a3b8\"/><rect x=\"164\" y=\"122\" width=\"12\" height=\"26\" fill=\"#94a3b8\"/><line x1=\"294\" y1=\"54\" x2=\"294\" y2=\"146\" stroke=\"#cbd5e1\" stroke-width=\"4\"/><path d=\"M230 64 Q294 16 358 64 Z\" fill=\"#f59e0b\"/><rect x=\"252\" y=\"114\" width=\"84\" height=\"8\" rx=\"3\" fill=\"#e2e8f0\"/><rect x=\"238\" y=\"122\" width=\"12\" height=\"26\" fill=\"#94a3b8\"/><rect x=\"338\" y=\"122\" width=\"12\" height=\"26\" fill=\"#94a3b8\"/><text x=\"210\" y=\"194\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"11.5\" font-family=\"sans-serif\">TOEIC Part 1 · Photo 3 — Café Outdoor Seating Area</text></svg>","p4":"<svg viewBox=\"0 0 420 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"TOEIC Part 1 · Photo 4 — Colleagues Reviewing a Laptop Together\"><rect width=\"420\" height=\"210\" rx=\"10\" fill=\"#15222d\"/><rect x=\"60\" y=\"124\" width=\"300\" height=\"14\" rx=\"4\" fill=\"#475569\"/><rect x=\"166\" y=\"76\" width=\"88\" height=\"48\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#38bdf8\" stroke-width=\"3\"/><rect x=\"150\" y=\"120\" width=\"120\" height=\"6\" rx=\"2\" fill=\"#94a3b8\"/><circle cx=\"118\" cy=\"64\" r=\"16\" fill=\"#fde68a\"/><path d=\"M98 124 v-26 c0-10 8-18 20-18 s20 8 20 18 v26 z\" fill=\"#2dd4bf\"/><circle cx=\"302\" cy=\"64\" r=\"16\" fill=\"#fed7aa\"/><path d=\"M282 124 v-26 c0-10 8-18 20-18 s20 8 20 18 v26 z\" fill=\"#818cf8\"/><text x=\"210\" y=\"194\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"11.5\" font-family=\"sans-serif\">TOEIC Part 1 · Photo 4 — Colleagues Reviewing a Laptop Together</text></svg>","p5":"<svg viewBox=\"0 0 420 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"TOEIC Part 1 · Photo 5 — Commuters Waiting on a Train Platform\"><rect width=\"420\" height=\"210\" rx=\"10\" fill=\"#10202b\"/><rect x=\"20\" y=\"138\" width=\"380\" height=\"30\" fill=\"#334155\"/><rect x=\"20\" y=\"138\" width=\"380\" height=\"5\" fill=\"#facc15\"/><rect x=\"20\" y=\"34\" width=\"150\" height=\"84\" rx=\"10\" fill=\"#e2e8f0\"/><rect x=\"36\" y=\"50\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#38bdf8\"/><rect x=\"92\" y=\"50\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#38bdf8\"/><circle cx=\"242\" cy=\"68\" r=\"14\" fill=\"#fde68a\"/><rect x=\"228\" y=\"84\" width=\"28\" height=\"54\" rx=\"6\" fill=\"#0d9488\"/><rect x=\"262\" y=\"106\" width=\"20\" height=\"32\" rx=\"3\" fill=\"#f97316\"/><circle cx=\"324\" cy=\"70\" r=\"14\" fill=\"#fed7aa\"/><rect x=\"310\" y=\"86\" width=\"28\" height=\"52\" rx=\"6\" fill=\"#6366f1\"/><text x=\"210\" y=\"194\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"11.5\" font-family=\"sans-serif\">TOEIC Part 1 · Photo 5 — Commuters Waiting on a Train Platform</text></svg>","p6":"<svg viewBox=\"0 0 420 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"TOEIC Part 1 · Photo 6 — Technician Installing Ceiling Lighting\"><rect width=\"420\" height=\"210\" rx=\"10\" fill=\"#1b222c\"/><rect x=\"20\" y=\"20\" width=\"380\" height=\"12\" fill=\"#475569\"/><rect x=\"176\" y=\"32\" width=\"68\" height=\"10\" rx=\"4\" fill=\"#fef08a\"/><line x1=\"158\" y1=\"168\" x2=\"188\" y2=\"74\" stroke=\"#94a3b8\" stroke-width=\"5\"/><line x1=\"234\" y1=\"168\" x2=\"204\" y2=\"74\" stroke=\"#94a3b8\" stroke-width=\"5\"/><line x1=\"172\" y1=\"120\" x2=\"220\" y2=\"120\" stroke=\"#cbd5e1\" stroke-width=\"3\"/><line x1=\"180\" y1=\"96\" x2=\"212\" y2=\"96\" stroke=\"#cbd5e1\" stroke-width=\"3\"/><circle cx=\"206\" cy=\"58\" r=\"13\" fill=\"#fcd34d\"/><rect x=\"194\" y=\"72\" width=\"24\" height=\"44\" rx=\"6\" fill=\"#f59e0b\"/><text x=\"210\" y=\"194\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"11.5\" font-family=\"sans-serif\">TOEIC Part 1 · Photo 6 — Technician Installing Ceiling Lighting</text></svg>"},"audioIntro":"Official ETS TOEIC Listening format: 100 questions across Parts 1–4 (45 minutes). Audio plays ONCE only without pause or rewind.","audioSegments":[{"partId":"tl-p1","speaker":"Part 1 · Photo 1 (Q1)","pitch":1.0,"text":"Part One. Look at Photo One. A. People are packing suitcases in an airport. B. A presenter is pointing to a bar chart during a meeting. C. Chairs are stacked outside a restaurant. D. Engineers are paving a highway."},{"partId":"tl-p1","speaker":"Part 1 · Photo 2 (Q2)","pitch":1.0,"text":"Look at Photo Two. A. A worker wearing a safety helmet is inspecting boxes on warehouse shelves. B. Trucks are parked along a rainy street. C. Customers are paying at a grocery register. D. Empty crates are floating on a river."},{"partId":"tl-p1","speaker":"Part 1 · Photo 3 (Q3)","pitch":1.0,"text":"Look at Photo Three. A. Waiters are carrying trays across a crowded patio. B. A chef is slicing vegetables beside a stove. C. Empty outdoor tables are shaded by umbrellas. D. Guests are folding tablecloths inside a hall."},{"partId":"tl-p1","speaker":"Part 1 · Photo 4 (Q4)","pitch":1.0,"text":"Look at Photo Four. A. A woman is sweeping a wooden floor. B. Several monitors are being unpacked from crates. C. Two cyclists are riding beside a canal. D. Two colleagues are looking at a laptop on a desk."},{"partId":"tl-p1","speaker":"Part 1 · Photo 5 (Q5)","pitch":1.0,"text":"Look at Photo Five. A. Passengers are standing on a train platform behind a yellow line. B. A conductor is collecting tickets inside a bus. C. Mechanics are repainting a railway bridge. D. Suitcases are being loaded into a delivery van."},{"partId":"tl-p1","speaker":"Part 1 · Photo 6 (Q6)","pitch":1.0,"text":"Look at Photo Six. A. A gardener is trimming hedges in a courtyard. B. A technician on a ladder is working on a ceiling light fixture. C. Office workers are arranging books on a shelf. D. Painters are rolling paint onto a brick wall."},{"partId":"tl-p2","speaker":"Part 2 · Q7","pitch":1.04,"text":"Question 7. When will the revised marketing budget be approved? A. At the downtown supermarket. B. By Friday afternoon at the latest. C. Yes, I ordered printer ink."},{"partId":"tl-p2","speaker":"Part 2 · Q8","pitch":0.93,"text":"Question 8. Who is responsible for organizing the client luncheon? A. Ms. Lin from public relations. B. Because the conference room was full. C. Around twelve thirty tomorrow."},{"partId":"tl-p2","speaker":"Part 2 · Q9","pitch":1.04,"text":"Question 9. Why was the delivery truck delayed this morning? A. Leave the packages at reception. B. Heavy highway construction near exit nine. C. No, the truck is brand new."},{"partId":"tl-p2","speaker":"Part 2 · Q10","pitch":0.93,"text":"Question 10. Would you like me to reserve a shuttle to the convention center? A. Yes, that would save us a lot of time. B. The hotel was built in 2018. C. Every Tuesday morning."},{"partId":"tl-p2","speaker":"Part 2 · Q11","pitch":1.04,"text":"Question 11. Where did you store the extra projector cables? A. In the top drawer of the supply cabinet. B. For about forty-five minutes. C. Mr. Park gave a great speech."},{"partId":"tl-p2","speaker":"Part 2 · Q12","pitch":0.93,"text":"Question 12. How often does the building security badge need to be renewed? A. At the front security desk. B. Once every twelve months. C. No, I already printed it."},{"partId":"tl-p2","speaker":"Part 2 · Q13","pitch":1.04,"text":"Question 13. Didn’t you already submit the travel reimbursement receipts? A. The flight lands at gate twelve. B. Two round-trip train tickets. C. I uploaded them to the portal this morning."},{"partId":"tl-p2","speaker":"Part 2 · Q14","pitch":0.93,"text":"Question 14. Should we schedule the design review for Monday or Wednesday? A. Wednesday works better for the Tokyo team. B. Yes, she designed the new logo. C. In Conference Room B."},{"partId":"tl-p2","speaker":"Part 2 · Q15","pitch":1.04,"text":"Question 15. Could you send me the updated spreadsheet before noon? A. About twenty-five pages long. B. Sure, I will email it right after this call. C. The noon express train."},{"partId":"tl-p2","speaker":"Part 2 · Q16","pitch":0.93,"text":"Question 16. How many trainees have signed up for the cybersecurity seminar? A. On the third floor auditorium. B. Last Thursday afternoon. C. Roughly thirty-five so far."},{"partId":"tl-p2","speaker":"Part 2 · Q17","pitch":1.04,"text":"Question 17. The air conditioning in Studio Two seems unusually noisy today, doesn’t it? A. I called maintenance ten minutes ago. B. Yes, two studio cameras. C. They moved downtown last spring."},{"partId":"tl-p2","speaker":"Part 2 · Q18","pitch":0.93,"text":"Question 18. Which courier company handles our international fragile shipments? A. Every Monday and Thursday. B. Mostly Pacific Express Logistics. C. Because the boxes were sealed."},{"partId":"tl-p2","speaker":"Part 2 · Q19","pitch":1.04,"text":"Question 19. Have you met the new regional operations director yet? A. Not yet, I was on leave all last week. B. The regional branch opens at nine. C. Direct flight to Frankfurt."},{"partId":"tl-p2","speaker":"Part 2 · Q20","pitch":0.93,"text":"Question 20. Why don’t we move the prototype display closer to the main entrance? A. It weighs about twelve kilograms. B. That is a great way to attract more visitors. C. The entrance closes at six."},{"partId":"tl-p2","speaker":"Part 2 · Q21","pitch":1.04,"text":"Question 21. Whose signature is still missing from the vendor contract? A. We signed up for the newsletter. B. Three hundred copies. C. The legal department still has to sign off."},{"partId":"tl-p2","speaker":"Part 2 · Q22","pitch":0.93,"text":"Question 22. Are you driving to the warehouse inspection, or taking the company van? A. I am riding in the van with Carlos. B. Yes, the inspection passed. C. Two miles east of the bridge."},{"partId":"tl-p2","speaker":"Part 2 · Q23","pitch":1.04,"text":"Question 23. Do you know if the quarterly earnings report is ready for distribution? A. No, I report directly to Hannah. B. Let me check with the accounting lead. C. Quarter past four."},{"partId":"tl-p2","speaker":"Part 2 · Q24","pitch":0.93,"text":"Question 24. How long does it take to reach the central rail station on foot? A. Platform four on the left. B. Just ten minutes if you cut through the park. C. Only five dollars each way."},{"partId":"tl-p2","speaker":"Part 2 · Q25","pitch":1.04,"text":"Question 25. Excuse me, is this seat next to the aisle taken? A. No, please go right ahead. B. Aisle three has office paper. C. I took the earlier bus."},{"partId":"tl-p2","speaker":"Part 2 · Q26","pitch":0.93,"text":"Question 26. What caused the sudden drop in online checkout conversions? A. Yes, it converted into euros. B. Our payment gateway experienced a brief outage. C. At the customer service desk."},{"partId":"tl-p2","speaker":"Part 2 · Q27","pitch":1.04,"text":"Question 27. You remembered to attach the revised floor plan, right? A. The second floor elevator. B. We plan to hire four interns. C. Oh, thanks for reminding me—I will resend it now."},{"partId":"tl-p2","speaker":"Part 2 · Q28","pitch":0.93,"text":"Question 28. Where can I pick up a replacement parking permit? A. At the facilities counter in the basement lobby. B. No, parking is free on Sundays. C. Yesterday afternoon."},{"partId":"tl-p2","speaker":"Part 2 · Q29","pitch":1.04,"text":"Question 29. Would you prefer dark roast coffee or green tea during the break? A. A fifteen-minute break. B. Green tea would be wonderful, thank you. C. Yes, I broke the ceramic mug."},{"partId":"tl-p2","speaker":"Part 2 · Q30","pitch":0.93,"text":"Question 30. When is the keynote speaker arriving from Singapore? A. In the Grand Ballroom. B. Her flight touches down at six fifteen tonight. C. About international trade."},{"partId":"tl-p2","speaker":"Part 2 · Q31","pitch":1.04,"text":"Question 31. I heard the café downstairs started serving hot lunches. A. Really? Let’s try it after the stand-up meeting. B. Down the hallway on your right. C. Yes, it is quite cold outside."},{"partId":"tl-p3","speaker":"Part 3 · Conv 1 (Q32–34)","pitch":1.02,"text":"Questions 32 through 34 refer to the following conversation. Woman: Daniel, did the promotional brochures for the Singapore trade expo arrive yet? Man: Not yet. The printing vendor had a paper shortage, so they will ship them directly to our hotel in Singapore by Tuesday night. Woman: Good thing we checked! I will email the hotel concierge now so they store the five boxes safely until we check in on Wednesday."},{"partId":"tl-p3","speaker":"Part 3 · Conv 2 (Q35–37)","pitch":0.95,"text":"Questions 35 through 37 refer to the following conversation. Man: Excuse me, I booked a compact rental car online under the name Hiroshi Tanaka, but I need space for four large trade-show display cases. Woman: Let me check our lot, Mr. Tanaka. We don’t have an SUV ready right now, though a hybrid hatchback with folding rear seats is available for just ten dollars more per day. Man: That sounds ideal, and please add GPS navigation as well."},{"partId":"tl-p3","speaker":"Part 3 · Conv 3 (Q38–40)","pitch":1.02,"text":"Questions 38 through 40 refer to the following conversation. Woman: Kevin, our quarterly client survey just closed. Good news—satisfaction with our mobile app jumped to ninety-two percent. Man: Fantastic! Were there any weak spots? Woman: Quite a few customers noted that phone hold times on Monday mornings exceed fifteen minutes. Man: Let’s shift two chat specialists onto the phone queue between eight and eleven every Monday."},{"partId":"tl-p3","speaker":"Part 3 · Conv 4 (Q41–43)","pitch":0.95,"text":"Questions 41 through 43 refer to the following conversation. Man: Sarah, have you finished testing the automated payroll update? Woman: Almost—everything calculates overtime accurately except part-time contractors paid in Canadian dollars. There is a tiny rounding bug. Man: Let’s hold off releasing it until tomorrow afternoon so you can patch the currency module and run one more verification check."},{"partId":"tl-p3","speaker":"Part 3 · Conv 5 (Q44–46)","pitch":1.02,"text":"Questions 44 through 46 refer to the following conversation. Woman: Good morning, Crestview Dental Clinic. How may I assist you? Man: Hi, I have a routine cleaning booked with Dr. Patel at two o’clock today, but an urgent client meeting just came up. Could I move it to later this week? Woman: Dr. Patel is fully booked until Thursday, when she has an opening at ten-fifteen A.M. Man: Thursday at ten-fifteen works great—please book that."},{"partId":"tl-p3","speaker":"Part 3 · Conv 6 (Q47–49)","pitch":0.95,"text":"Questions 47 through 49 refer to the following conversation. Man: Claire, the bakery supplier for Friday’s shareholder breakfast just informed us they cannot deliver gluten-free pastries on time. Woman: Don’t worry—Greenleaf Bakery two blocks away specializes in allergen-friendly platters. I will walk over during lunch to place an order for sixty assorted pieces and pick up a printed invoice for accounting."},{"partId":"tl-p3","speaker":"Part 3 · Conv 7 (Q50–52)","pitch":1.02,"text":"Questions 50 through 52 refer to the following conversation. Woman: Professor Evans, thanks for reviewing my manuscript draft. Did the statistical charts look clear? Man: Your charts are crisp, though the introduction spends too long summarising 2015 background studies. Trim that section by one page and add a short paragraph comparing your findings with last year’s Nordic urban transit report. Woman: Great advice—I will revise it and send the updated file by Friday."},{"partId":"tl-p3","speaker":"Part 3 · Conv 8 (Q53–55)","pitch":0.95,"text":"Questions 53 through 55 refer to the following conversation. Man: Welcome to Harbor Hardware. Looking for anything specific today? Woman: Yes, I’m repainting my balcony railings and need weatherproof matte black paint that resists coastal salt air. Man: Our MarineShield enamel in Aisle Six is built exactly for coastal climates. One litre covers ten square metres, and we also have anti-rust primer on promotion right beside it."},{"partId":"tl-p3","speaker":"Part 3 · Conv 9 (Q56–58)","pitch":1.02,"text":"Questions 56 through 58 refer to the following conversation. Woman: Mark, our podcast downloads doubled this quarter, and two software brands asked about sponsoring our next four episodes. Man: That’s exciting! Before we quote rates, let’s check our listener demographics so we pick sponsors whose tools genuinely fit university students and junior engineers. Woman: Smart—I will export the analytics report right now."},{"partId":"tl-p3","speaker":"Part 3 · Conv 10 (Q59–61)","pitch":0.95,"text":"Questions 59 through 61 refer to the following conversation. Man: Good afternoon, I bought this ergonomic keyboard here three weeks ago, and the spacebar has started sticking. Do you handle warranty exchanges in-store? Woman: We certainly do, provided you have the receipt or loyalty number. I see your purchase on file—we have the exact same model in stock, so I can swap it for a sealed box right now."},{"partId":"tl-p3","speaker":"Part 3 · Conv 11 (Q62–64)","pitch":1.02,"text":"Questions 62 through 64 refer to the following conversation. Woman: Look at the TechExpo booth price list. Our event budget caps booth rental at two thousand dollars, and we need at least twelve square metres to fit both demo kiosks. Man: Let’s see—the entrance zone exceeds our budget, and the balcony is too small. The three-by-four corner space fits both our size requirement and our budget! Woman: Perfect, I will submit the reservation form before five o’clock."},{"partId":"tl-p3","speaker":"Part 3 · Conv 12 (Q65–67)","pitch":0.95,"text":"Questions 65 through 67 refer to the following conversation. Man: Elena, it’s already two-fifteen P.M., and the signed contract must reach our client in Boston by ten A.M. tomorrow. Woman: Checking the courier chart, we missed the same-day cutoff, so our best choice is the middle tier—it guarantees arrival by nine A.M. tomorrow as long as we hand it over before four-thirty. Man: Great, I’ll seal the envelope and take it down to the mailroom now."},{"partId":"tl-p3","speaker":"Part 3 · Conv 13 (Q68–70)","pitch":1.02,"text":"Questions 68 through 70 refer to the following conversation. Woman: David, the fourth-floor renovation started early, so we cannot hold the client video call in the room being repainted today. Man: Good catch—let’s move the call into Room 403, which is still open and already equipped with studio microphones and lighting. Woman: Brilliant, I will update the calendar invite right away."},{"partId":"tl-p4","speaker":"Part 4 · Talk 1 (Q71–73)","pitch":0.94,"text":"Questions 71 through 73 refer to the following talk. Good afternoon everyone. This Friday our IT security team will upgrade the building Wi-Fi network starting at six P.M. Please save all cloud documents and log out of your workstations before five forty-five. During the weekend, employees who need urgent file access can log into the secure mobile backup portal."},{"partId":"tl-p4","speaker":"Part 4 · Talk 2 (Q74–76)","pitch":1.05,"text":"Questions 74 through 76 refer to the following talk. Hello Ms. Rivera, this is Tom calling from Sterling Optics on Oak Street. Your prescription blue-light glasses have arrived two days ahead of schedule. Our shop stays open until seven P.M. on weekdays, and when you come by, our optician will adjust the nose pads at no extra cost. Call us back if you need Saturday pickup."},{"partId":"tl-p4","speaker":"Part 4 · Talk 3 (Q77–79)","pitch":0.94,"text":"Questions 77 through 79 refer to the following talk. Attention passengers at Central Bus Terminal. Due to road resurfacing along Riverside Boulevard, the eleven-fifteen express coach to Brighton will depart from Bay Twelve instead of Bay Five. Passengers holding mobile tickets may board immediately, and complimentary bottled water is available near the information kiosk."},{"partId":"tl-p4","speaker":"Part 4 · Talk 4 (Q80–82)","pitch":1.05,"text":"Questions 80 through 82 refer to the following talk. Welcome aboard the Harbor Heritage Boat Tour! Over the next ninety minutes, we will glide past the historic dry docks, the old lighthouse built in 1894, and the modern solar-powered container terminal. Feel free to photograph the skyline from the upper deck, and please note our onboard café accepts contactless cards only."},{"partId":"tl-p4","speaker":"Part 4 · Talk 5 (Q83–85)","pitch":0.94,"text":"Questions 83 through 85 refer to the following talk. Welcome to Northbridge Radio’s Business Spotlight! Looking to cut office energy bills without major renovations? EcoSense Smart Thermostats learn your team’s weekly occupancy patterns and reduce heating waste by up to twenty-two percent. Order through our website before Sunday midnight using code RADIO15 to receive free installation."},{"partId":"tl-p4","speaker":"Part 4 · Talk 6 (Q86–88)","pitch":1.05,"text":"Questions 86 through 88 refer to the following talk. Thank you all for joining our new-hire orientation at Meridian Software. During your first week, each recruit will be paired with a peer buddy to help configure development laptops and explain our code-review checklist. Lunch is provided in the Atrium Café at twelve-thirty, followed by an optional rooftop tour at four P.M."},{"partId":"tl-p4","speaker":"Part 4 · Talk 7 (Q89–91)","pitch":0.94,"text":"Questions 89 through 91 refer to the following talk. Hello everyone, this is Rachel from Facilities with a brief update on the rooftop garden. Last week’s heavy winds damaged two wooden planters, so contractors will replace them with weatherproof recycled composite boxes tomorrow morning. The rooftop terrace will reopen at one P.M., and we have added six extra shaded benches for lunch breaks."},{"partId":"tl-p4","speaker":"Part 4 · Talk 8 (Q92–94)","pitch":1.05,"text":"Questions 92 through 94 refer to the following talk. Welcome to our live Q3 Product Roadmap Webinar! Before our lead architect demonstrates the new offline sync engine, please note that all attendees are muted automatically to keep audio crisp. Submit your questions anytime in the Q&A sidebar—we will answer the top-voted ones during the final fifteen minutes and email a recording link tomorrow."},{"partId":"tl-p4","speaker":"Part 4 · Talk 9 (Q95–97)","pitch":0.94,"text":"Questions 95 through 97 refer to the following talk. Attention GreenTech Summit attendees. We have one quick schedule adjustment for this afternoon: Dr. Cho’s flight arrived late, so the session originally listed for Hall B will move to four-thirty in Hall A right after the closing panel. All other workshops remain on schedule, and refreshments are served outside Hall C."},{"partId":"tl-p4","speaker":"Part 4 · Talk 10 (Q98–100)","pitch":1.05,"text":"Questions 98 through 100 refer to the following talk. Thank you for visiting the City Science Museum! If you enjoyed today’s astronomy dome, consider upgrading your ticket to an annual membership before leaving. Our middle tier gives unlimited solo entry all year plus free guest passes so you can bring friends, and anyone who signs up today receives a ten percent gift-shop voucher."}],"questions":[{"id":"tl1","partId":"tl-p1","photoKey":"p1","category":"TOEIC Part 1 · Photographs","inputType":"choice","prompt":"Look at Photo 1 on the left. Listen carefully and select the statement (A–D) that best describes the photograph.","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"},{"v":"d","t":"(D)"}],"answer":"b","explain":"(B) \"A presenter is pointing to a bar chart during a meeting.\""},{"id":"tl2","partId":"tl-p1","photoKey":"p2","category":"TOEIC Part 1 · Photographs","inputType":"choice","prompt":"Look at Photo 2 on the left. Listen carefully and select the statement (A–D) that best describes the photograph.","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"},{"v":"d","t":"(D)"}],"answer":"a","explain":"(A) \"A worker wearing a safety helmet is inspecting boxes on warehouse shelves.\""},{"id":"tl3","partId":"tl-p1","photoKey":"p3","category":"TOEIC Part 1 · Photographs","inputType":"choice","prompt":"Look at Photo 3 on the left. Listen carefully and select the statement (A–D) that best describes the photograph.","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"},{"v":"d","t":"(D)"}],"answer":"c","explain":"(C) \"Empty outdoor tables are shaded by umbrellas.\""},{"id":"tl4","partId":"tl-p1","photoKey":"p4","category":"TOEIC Part 1 · Photographs","inputType":"choice","prompt":"Look at Photo 4 on the left. Listen carefully and select the statement (A–D) that best describes the photograph.","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"},{"v":"d","t":"(D)"}],"answer":"d","explain":"(D) \"Two colleagues are looking at a laptop on a desk.\""},{"id":"tl5","partId":"tl-p1","photoKey":"p5","category":"TOEIC Part 1 · Photographs","inputType":"choice","prompt":"Look at Photo 5 on the left. Listen carefully and select the statement (A–D) that best describes the photograph.","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"},{"v":"d","t":"(D)"}],"answer":"a","explain":"(A) \"Passengers are standing on a train platform behind a yellow line.\""},{"id":"tl6","partId":"tl-p1","photoKey":"p6","category":"TOEIC Part 1 · Photographs","inputType":"choice","prompt":"Look at Photo 6 on the left. Listen carefully and select the statement (A–D) that best describes the photograph.","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"},{"v":"d","t":"(D)"}],"answer":"b","explain":"(B) \"A technician on a ladder is working on a ceiling light fixture.\""},{"id":"tl7","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 7 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"When…? → (B) \"By Friday afternoon at the latest.\""},{"id":"tl8","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 8 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Who…? → (A) \"Ms. Lin from public relations.\""},{"id":"tl9","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 9 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"Why…? → (B) \"Heavy highway construction near exit nine.\""},{"id":"tl10","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 10 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Offer → (A) \"Yes, that would save us a lot of time.\""},{"id":"tl11","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 11 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Where…? → (A) \"In the top drawer of the supply cabinet.\""},{"id":"tl12","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 12 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"How often…? → (B) \"Once every twelve months.\""},{"id":"tl13","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 13 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"c","explain":"Negative question → (C) \"I uploaded them to the portal this morning.\""},{"id":"tl14","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 14 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Choice question → (A) \"Wednesday works better for the Tokyo team.\""},{"id":"tl15","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 15 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"Request → (B) \"Sure, I will email it right after this call.\""},{"id":"tl16","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 16 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"c","explain":"How many…? → (C) \"Roughly thirty-five so far.\""},{"id":"tl17","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 17 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Tag question → indirect agreement/action (A) \"I called maintenance ten minutes ago.\""},{"id":"tl18","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 18 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"Which…? → (B) \"Mostly Pacific Express Logistics.\""},{"id":"tl19","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 19 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Have you…? → (A) \"Not yet, I was on leave all last week.\""},{"id":"tl20","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 20 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"Suggestion → (B) \"That is a great way to attract more visitors.\""},{"id":"tl21","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 21 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"c","explain":"Whose…? → indirect answer (C) \"The legal department still has to sign off.\""},{"id":"tl22","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 22 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Alternative question → (A) \"I am riding in the van with Carlos.\""},{"id":"tl23","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 23 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"Indirect response → (B) \"Let me check with the accounting lead.\""},{"id":"tl24","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 24 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"How long…? → (B) \"Just ten minutes if you cut through the park.\""},{"id":"tl25","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 25 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Polite check → (A) \"No, please go right ahead.\""},{"id":"tl26","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 26 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"What caused…? → (B) \"Our payment gateway experienced a brief outage.\""},{"id":"tl27","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 27 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"c","explain":"Reminder check → (C) \"Oh, thanks for reminding me—I will resend it now.\""},{"id":"tl28","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 28 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Where…? → (A) \"At the facilities counter in the basement lobby.\""},{"id":"tl29","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 29 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"Choice → (B) \"Green tea would be wonderful, thank you.\""},{"id":"tl30","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 30 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"b","explain":"When…? → (B) \"Her flight touches down at six fifteen tonight.\""},{"id":"tl31","partId":"tl-p2","category":"TOEIC Part 2 · Question-Response","inputType":"choice","prompt":"Mark your answer on the screen for Question 31 (Audio only — select A, B, or C).","options":[{"v":"a","t":"(A)"},{"v":"b","t":"(B)"},{"v":"c","t":"(C)"}],"answer":"a","explain":"Statement → natural reaction (A) \"Really? Let’s try it after the stand-up meeting.\""},{"id":"tl32","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Why have the promotional brochures not arrived at the office yet?","options":[{"v":"a","t":"A. The company logo was wrong"},{"v":"b","t":"B. The printing vendor had a paper shortage"},{"v":"c","t":"C. The expo in Singapore was cancelled"},{"v":"d","t":"D. The courier lost the address"}],"answer":"b","explain":"\"The printing vendor had a paper shortage.\""},{"id":"tl33","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Where will the vendor ship the five boxes directly?","options":[{"v":"a","t":"A. To the team’s hotel in Singapore"},{"v":"b","t":"B. To the airport cargo desk"},{"v":"c","t":"C. To the regional branch"},{"v":"d","t":"D. To the convention centre gate"}],"answer":"a","explain":"\"ship them directly to our hotel in Singapore.\""},{"id":"tl34","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What will the woman do next?","options":[{"v":"a","t":"A. Rebook her flight"},{"v":"b","t":"B. Email the hotel concierge to store the boxes"},{"v":"c","t":"C. Cancel the vendor order"},{"v":"d","t":"D. Print flyers at the office"}],"answer":"b","explain":"\"email the hotel concierge now so they store the five boxes.\""},{"id":"tl35","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Why does the man want to change his car reservation?","options":[{"v":"a","t":"A. His flight was cancelled"},{"v":"b","t":"B. He needs more room for display cases"},{"v":"c","t":"C. He wants a cheaper model"},{"v":"d","t":"D. His driver’s licence expired"}],"answer":"b","explain":"\"need space for four large trade-show display cases.\""},{"id":"tl36","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What vehicle does the woman offer instead?","options":[{"v":"a","t":"A. A luxury sedan"},{"v":"b","t":"B. A passenger van"},{"v":"c","t":"C. A hybrid hatchback with folding rear seats"},{"v":"d","t":"D. An electric motorcycle"}],"answer":"c","explain":"\"a hybrid hatchback with folding rear seats.\""},{"id":"tl37","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What extra item does the man request?","options":[{"v":"a","t":"A. A child safety seat"},{"v":"b","t":"B. GPS navigation"},{"v":"c","t":"C. Winter snow chains"},{"v":"d","t":"D. An extra key card"}],"answer":"b","explain":"\"please add GPS navigation as well.\""},{"id":"tl38","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What positive result appeared in the client survey?","options":[{"v":"a","t":"A. Mobile app satisfaction reached 92%"},{"v":"b","t":"B. Product prices dropped"},{"v":"c","t":"C. New store openings doubled"},{"v":"d","t":"D. Email volume fell by half"}],"answer":"a","explain":"\"satisfaction with our mobile app jumped to ninety-two percent.\""},{"id":"tl39","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What complaint did several customers mention?","options":[{"v":"a","t":"A. Broken checkout links"},{"v":"b","t":"B. Long phone wait times on Monday mornings"},{"v":"c","t":"C. Missing delivery tracking"},{"v":"d","t":"D. Unfriendly branch guards"}],"answer":"b","explain":"\"phone hold times on Monday mornings exceed fifteen minutes.\""},{"id":"tl40","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What solution does the man propose?","options":[{"v":"a","t":"A. Hiring ten external managers"},{"v":"b","t":"B. Moving two chat specialists to phone support on Monday mornings"},{"v":"c","t":"C. Closing the phone line on Mondays"},{"v":"d","t":"D. Sending discount vouchers"}],"answer":"b","explain":"\"shift two chat specialists onto the phone queue between eight and eleven every Monday.\""},{"id":"tl41","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What software feature are the speakers testing?","options":[{"v":"a","t":"A. An automated payroll update"},{"v":"b","t":"B. A video conferencing plugin"},{"v":"c","t":"C. A cafeteria ordering app"},{"v":"d","t":"D. A warehouse barcode scanner"}],"answer":"a","explain":"\"finished testing the automated payroll update?\""},{"id":"tl42","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Where did the woman discover a rounding bug?","options":[{"v":"a","t":"A. In full-time executive bonuses"},{"v":"b","t":"B. In part-time contractor payments in Canadian dollars"},{"v":"c","t":"C. In employee vacation balances"},{"v":"d","t":"D. In printer invoice headers"}],"answer":"b","explain":"\"part-time contractors paid in Canadian dollars. There is a tiny rounding bug.\""},{"id":"tl43","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"When do they plan to release the update?","options":[{"v":"a","t":"A. Immediately"},{"v":"b","t":"B. Tomorrow afternoon"},{"v":"c","t":"C. Next Monday morning"},{"v":"d","t":"D. At the end of the month"}],"answer":"b","explain":"\"hold off releasing it until tomorrow afternoon.\""},{"id":"tl44","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Why is the man calling the dental clinic?","options":[{"v":"a","t":"A. To request a billing receipt"},{"v":"b","t":"B. To reschedule his afternoon appointment"},{"v":"c","t":"C. To ask for driving directions"},{"v":"d","t":"D. To cancel his dental insurance"}],"answer":"b","explain":"\"urgent client meeting just came up. Could I move it to later this week?\""},{"id":"tl45","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"When is Dr. Patel next available?","options":[{"v":"a","t":"A. Wednesday at 2:00 P.M."},{"v":"b","t":"B. Thursday at 10:15 A.M."},{"v":"c","t":"C. Friday at 4:00 P.M."},{"v":"d","t":"D. Saturday morning"}],"answer":"b","explain":"\"Thursday, when she has an opening at ten-fifteen A.M.\""},{"id":"tl46","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What does the man decide to do?","options":[{"v":"a","t":"A. Switch to another dentist today"},{"v":"b","t":"B. Keep his original 2:00 P.M. slot"},{"v":"c","t":"C. Book the Thursday 10:15 A.M. slot"},{"v":"d","t":"D. Call back next month"}],"answer":"c","explain":"\"Thursday at ten-fifteen works great—please book that.\""},{"id":"tl47","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What problem occurred ahead of Friday’s event?","options":[{"v":"a","t":"A. The conference room projector failed"},{"v":"b","t":"B. The original supplier cannot deliver gluten-free pastries"},{"v":"c","t":"C. The guest list was misplaced"},{"v":"d","t":"D. The coffee machine broke"}],"answer":"b","explain":"\"cannot deliver gluten-free pastries on time.\""},{"id":"tl48","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Why does the woman suggest Greenleaf Bakery?","options":[{"v":"a","t":"A. It is the cheapest vendor in town"},{"v":"b","t":"B. It specializes in allergen-friendly platters nearby"},{"v":"c","t":"C. It sponsors the company’s annual report"},{"v":"d","t":"D. It stays open 24 hours"}],"answer":"b","explain":"\"two blocks away specializes in allergen-friendly platters.\""},{"id":"tl49","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What will the woman collect for the accounting team?","options":[{"v":"a","t":"A. A sample menu"},{"v":"b","t":"B. A printed invoice"},{"v":"c","t":"C. A list of ingredients"},{"v":"d","t":"D. A cash refund"}],"answer":"b","explain":"\"pick up a printed invoice for accounting.\""},{"id":"tl50","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Who are the speakers most likely to be?","options":[{"v":"a","t":"A. A museum guide and a tourist"},{"v":"b","t":"B. A graduate researcher and an academic advisor"},{"v":"c","t":"C. A bank teller and a customer"},{"v":"d","t":"D. Two airline pilots"}],"answer":"b","explain":"\"Professor Evans, thanks for reviewing my manuscript draft.\""},{"id":"tl51","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What change does the man suggest for the introduction?","options":[{"v":"a","t":"A. Expanding the 2015 background section"},{"v":"b","t":"B. Shortening the background section by one page"},{"v":"c","t":"C. Removing all statistical charts"},{"v":"d","t":"D. Translating the abstract into French"}],"answer":"b","explain":"\"Trim that section by one page.\""},{"id":"tl52","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What new comparison should the woman include?","options":[{"v":"a","t":"A. A 1990 railway textbook"},{"v":"b","t":"B. Last year’s Nordic urban transit report"},{"v":"c","t":"C. A local newspaper editorial"},{"v":"d","t":"D. A corporate marketing flyer"}],"answer":"b","explain":"\"comparing your findings with last year’s Nordic urban transit report.\""},{"id":"tl53","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Where does the conversation most likely take place?","options":[{"v":"a","t":"A. In an art gallery"},{"v":"b","t":"B. In a hardware store"},{"v":"c","t":"C. At a boat rental pier"},{"v":"d","t":"D. In a furniture showroom"}],"answer":"b","explain":"\"Welcome to Harbor Hardware.\""},{"id":"tl54","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What property does the woman need in the paint?","options":[{"v":"a","t":"A. Quick-drying indoor odourless formula"},{"v":"b","t":"B. Resistance to coastal salt air"},{"v":"c","t":"C. Glossy bright white finish"},{"v":"d","t":"D. Glow-in-the-dark pigment"}],"answer":"b","explain":"\"resists coastal salt air.\""},{"id":"tl55","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What promotional item does the employee mention?","options":[{"v":"a","t":"A. Foam paint rollers"},{"v":"b","t":"B. Anti-rust primer"},{"v":"c","t":"C. Wooden ladders"},{"v":"d","t":"D. Canvas drop cloths"}],"answer":"b","explain":"\"anti-rust primer on promotion right beside it.\""},{"id":"tl56","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What milestone did the speakers’ podcast achieve?","options":[{"v":"a","t":"A. It won a film festival prize"},{"v":"b","t":"B. Its downloads doubled this quarter"},{"v":"c","t":"C. It hired five full-time hosts"},{"v":"d","t":"D. It launched a printed magazine"}],"answer":"b","explain":"\"podcast downloads doubled this quarter.\""},{"id":"tl57","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What does the man want to inspect before quoting sponsorship rates?","options":[{"v":"a","t":"A. Competitor website designs"},{"v":"b","t":"B. Listener demographics"},{"v":"c","t":"C. Studio rent invoices"},{"v":"d","t":"D. Microphone warranties"}],"answer":"b","explain":"\"check our listener demographics so we pick sponsors whose tools genuinely fit.\""},{"id":"tl58","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What will the woman do immediately?","options":[{"v":"a","t":"A. Record a live commercial"},{"v":"b","t":"B. Export the analytics report"},{"v":"c","t":"C. Decline both sponsors"},{"v":"d","t":"D. Buy new headphones"}],"answer":"b","explain":"\"I will export the analytics report right now.\""},{"id":"tl59","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What problem does the man have with his keyboard?","options":[{"v":"a","t":"A. The wireless receiver is missing"},{"v":"b","t":"B. The spacebar has started sticking"},{"v":"c","t":"C. The battery will not charge"},{"v":"d","t":"D. The backlight flickers"}],"answer":"b","explain":"\"the spacebar has started sticking.\""},{"id":"tl60","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"How did the employee verify the man’s purchase?","options":[{"v":"a","t":"A. By calling the factory"},{"v":"b","t":"B. Through his purchase record on file"},{"v":"c","t":"C. By checking a bank statement"},{"v":"d","t":"D. Through a serial photo on email"}],"answer":"b","explain":"\"I see your purchase on file.\""},{"id":"tl61","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"How is the issue resolved?","options":[{"v":"a","t":"A. The store issues a partial store credit"},{"v":"b","t":"B. The keyboard is mailed away for six weeks"},{"v":"c","t":"C. The employee swaps it immediately for a new sealed unit"},{"v":"d","t":"D. The customer pays a repair fee"}],"answer":"c","explain":"\"swap it for a sealed box right now.\""},{"id":"tl62","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What is the company’s maximum budget for booth rental?","options":[{"v":"a","t":"A. $1,100"},{"v":"b","t":"B. $1,650"},{"v":"c","t":"C. $2,000"},{"v":"d","t":"D. $2,400"}],"answer":"c","explain":"\"caps booth rental at two thousand dollars.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>Exhibition Booth Rates — TechExpo</strong><table class=\"me-mini-tbl\"><tr><th>Zone</th><th>Size</th><th>Price</th></tr><tr><td>Zone A (Entrance)</td><td>4×4m</td><td>$2,400</td></tr><tr><td>Zone B (Main Hall)</td><td>3×3m</td><td>$1,650</td></tr><tr><td>Zone C (Corner)</td><td>3×4m</td><td>$1,900</td></tr><tr><td>Zone D (Balcony)</td><td>2×3m</td><td>$1,100</td></tr></table></div>"},{"id":"tl63","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Look at the graphic. Which exhibition zone will the speakers reserve?","options":[{"v":"a","t":"A. Zone A (Entrance)"},{"v":"b","t":"B. Zone B (Main Hall)"},{"v":"c","t":"C. Zone C (Corner — $1,900)"},{"v":"d","t":"D. Zone D (Balcony)"}],"answer":"c","explain":"Zone C is 3×4m = 12 sq m and costs $1,900 (under $2,000).","graphicHtml":"<div class=\"me-graphic-box\"><strong>Exhibition Booth Rates — TechExpo</strong><table class=\"me-mini-tbl\"><tr><th>Zone</th><th>Size</th><th>Price</th></tr><tr><td>Zone A (Entrance)</td><td>4×4m</td><td>$2,400</td></tr><tr><td>Zone B (Main Hall)</td><td>3×3m</td><td>$1,650</td></tr><tr><td>Zone C (Corner)</td><td>3×4m</td><td>$1,900</td></tr><tr><td>Zone D (Balcony)</td><td>2×3m</td><td>$1,100</td></tr></table></div>"},{"id":"tl64","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"When will the woman submit the reservation form?","options":[{"v":"a","t":"A. Before 5:00 P.M."},{"v":"b","t":"B. Tomorrow morning"},{"v":"c","t":"C. Next Wednesday"},{"v":"d","t":"D. After the trade show"}],"answer":"a","explain":"\"submit the reservation form before five o’clock.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>Exhibition Booth Rates — TechExpo</strong><table class=\"me-mini-tbl\"><tr><th>Zone</th><th>Size</th><th>Price</th></tr><tr><td>Zone A (Entrance)</td><td>4×4m</td><td>$2,400</td></tr><tr><td>Zone B (Main Hall)</td><td>3×3m</td><td>$1,650</td></tr><tr><td>Zone C (Corner)</td><td>3×4m</td><td>$1,900</td></tr><tr><td>Zone D (Balcony)</td><td>2×3m</td><td>$1,100</td></tr></table></div>"},{"id":"tl65","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"When must the signed contract reach the client in Boston?","options":[{"v":"a","t":"A. By 6:00 P.M. today"},{"v":"b","t":"B. By 10:00 A.M. tomorrow"},{"v":"c","t":"C. In three business days"},{"v":"d","t":"D. By Friday evening"}],"answer":"b","explain":"\"reach our client in Boston by ten A.M. tomorrow.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>Courier Pickup Windows</strong><table class=\"me-mini-tbl\"><tr><th>Tier</th><th>Cutoff</th><th>Arrival</th></tr><tr><td>Same-Day Air</td><td>11:00 AM</td><td>6:00 PM Today</td></tr><tr><td>Next-Day Priority</td><td>4:30 PM</td><td>9:00 AM Next Day</td></tr><tr><td>Standard Ground</td><td>5:00 PM</td><td>3 Business Days</td></tr></table></div>"},{"id":"tl66","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Look at the graphic. Which courier tier will they use?","options":[{"v":"a","t":"A. Same-Day Air"},{"v":"b","t":"B. Next-Day Priority (Cutoff 4:30 PM)"},{"v":"c","t":"C. Standard Ground"},{"v":"d","t":"D. International Freight"}],"answer":"b","explain":"Next-Day Priority arrives at 9:00 AM next day with a 4:30 PM cutoff.","graphicHtml":"<div class=\"me-graphic-box\"><strong>Courier Pickup Windows</strong><table class=\"me-mini-tbl\"><tr><th>Tier</th><th>Cutoff</th><th>Arrival</th></tr><tr><td>Same-Day Air</td><td>11:00 AM</td><td>6:00 PM Today</td></tr><tr><td>Next-Day Priority</td><td>4:30 PM</td><td>9:00 AM Next Day</td></tr><tr><td>Standard Ground</td><td>5:00 PM</td><td>3 Business Days</td></tr></table></div>"},{"id":"tl67","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"What will the man do next?","options":[{"v":"a","t":"A. Call the Boston office to delay signing"},{"v":"b","t":"B. Take the sealed envelope to the mailroom"},{"v":"c","t":"C. Drive to Boston himself"},{"v":"d","t":"D. Scan and fax the document"}],"answer":"b","explain":"\"seal the envelope and take it down to the mailroom now.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>Courier Pickup Windows</strong><table class=\"me-mini-tbl\"><tr><th>Tier</th><th>Cutoff</th><th>Arrival</th></tr><tr><td>Same-Day Air</td><td>11:00 AM</td><td>6:00 PM Today</td></tr><tr><td>Next-Day Priority</td><td>4:30 PM</td><td>9:00 AM Next Day</td></tr><tr><td>Standard Ground</td><td>5:00 PM</td><td>3 Business Days</td></tr></table></div>"},{"id":"tl68","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Why must the speakers relocate their client video call?","options":[{"v":"a","t":"A. The Wi-Fi router broke"},{"v":"b","t":"B. The original room is being repainted"},{"v":"c","t":"C. The client requested an outdoor café"},{"v":"d","t":"D. The elevator is out of order"}],"answer":"b","explain":"\"cannot hold the client video call in the room being repainted today.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>Office Renovation Floor Map (Floor 4)</strong><table class=\"me-mini-tbl\"><tr><th>Room</th><th>Current Use</th><th>Status</th></tr><tr><td>401</td><td>Reception</td><td>Open</td></tr><tr><td>402</td><td>Boardroom</td><td>Repainting</td></tr><tr><td>403</td><td>Media Studio</td><td>Open</td></tr><tr><td>404</td><td>Break Lounge</td><td>New Flooring</td></tr></table></div>"},{"id":"tl69","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Look at the graphic. Which room was originally scheduled for the meeting?","options":[{"v":"a","t":"A. Room 401 (Reception)"},{"v":"b","t":"B. Room 402 (Boardroom)"},{"v":"c","t":"C. Room 403 (Media Studio)"},{"v":"d","t":"D. Room 404 (Break Lounge)"}],"answer":"b","explain":"Graphic shows Room 402 (Boardroom) status is \"Repainting\".","graphicHtml":"<div class=\"me-graphic-box\"><strong>Office Renovation Floor Map (Floor 4)</strong><table class=\"me-mini-tbl\"><tr><th>Room</th><th>Current Use</th><th>Status</th></tr><tr><td>401</td><td>Reception</td><td>Open</td></tr><tr><td>402</td><td>Boardroom</td><td>Repainting</td></tr><tr><td>403</td><td>Media Studio</td><td>Open</td></tr><tr><td>404</td><td>Break Lounge</td><td>New Flooring</td></tr></table></div>"},{"id":"tl70","partId":"tl-p3","category":"TOEIC Part 3 · Conversations","inputType":"choice","prompt":"Why is Room 403 suitable for the call?","options":[{"v":"a","t":"A. It has fresh coffee machines"},{"v":"b","t":"B. It already has studio microphones and lighting"},{"v":"c","t":"C. It is next to the parking garage"},{"v":"d","t":"D. It seats 200 guests"}],"answer":"b","explain":"\"already equipped with studio microphones and lighting.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>Office Renovation Floor Map (Floor 4)</strong><table class=\"me-mini-tbl\"><tr><th>Room</th><th>Current Use</th><th>Status</th></tr><tr><td>401</td><td>Reception</td><td>Open</td></tr><tr><td>402</td><td>Boardroom</td><td>Repainting</td></tr><tr><td>403</td><td>Media Studio</td><td>Open</td></tr><tr><td>404</td><td>Break Lounge</td><td>New Flooring</td></tr></table></div>"},{"id":"tl71","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What is scheduled to start at 6:00 P.M. this Friday?","options":[{"v":"a","t":"A. A lobby reception"},{"v":"b","t":"B. A building Wi-Fi network upgrade"},{"v":"c","t":"C. A fire drill"},{"v":"d","t":"D. Printer replacement"}],"answer":"b","explain":"\"upgrade the building Wi-Fi network starting at six P.M.\""},{"id":"tl72","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"By what time must employees log out of their workstations?","options":[{"v":"a","t":"A. 5:00 P.M."},{"v":"b","t":"B. 5:45 P.M."},{"v":"c","t":"C. 6:15 P.M."},{"v":"d","t":"D. 7:00 P.M."}],"answer":"b","explain":"\"log out of your workstations before five forty-five.\""},{"id":"tl73","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"How can staff access urgent files over the weekend?","options":[{"v":"a","t":"A. By visiting IT in person"},{"v":"b","t":"B. Via the secure mobile backup portal"},{"v":"c","t":"C. By calling security"},{"v":"d","t":"D. By waiting until Monday"}],"answer":"b","explain":"\"log into the secure mobile backup portal.\""},{"id":"tl74","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Why is Tom leaving a voicemail message?","options":[{"v":"a","t":"A. To confirm a job interview"},{"v":"b","t":"B. To notify a customer that her glasses are ready early"},{"v":"c","t":"C. To reschedule an eye surgery"},{"v":"d","t":"D. To advertise a winter sale"}],"answer":"b","explain":"\"Your prescription blue-light glasses have arrived two days ahead of schedule.\""},{"id":"tl75","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What complimentary service is offered at pickup?","options":[{"v":"a","t":"A. A free pair of sunglasses"},{"v":"b","t":"B. Adjusting the nose pads"},{"v":"c","t":"C. Home courier delivery"},{"v":"d","t":"D. An extended eye exam"}],"answer":"b","explain":"\"adjust the nose pads at no extra cost.\""},{"id":"tl76","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Until what time is Sterling Optics open on weekdays?","options":[{"v":"a","t":"A. 5:00 P.M."},{"v":"b","t":"B. 6:00 P.M."},{"v":"c","t":"C. 7:00 P.M."},{"v":"d","t":"D. 9:00 P.M."}],"answer":"c","explain":"\"stays open until seven P.M. on weekdays.\""},{"id":"tl77","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Why has the Brighton express coach changed bays?","options":[{"v":"a","t":"A. Severe coastal fog"},{"v":"b","t":"B. Road resurfacing along Riverside Boulevard"},{"v":"c","t":"C. A driver schedule swap"},{"v":"d","t":"D. Security maintenance"}],"answer":"b","explain":"\"Due to road resurfacing along Riverside Boulevard.\""},{"id":"tl78","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"From which bay will the 11:15 express coach depart?","options":[{"v":"a","t":"A. Bay Two"},{"v":"b","t":"B. Bay Five"},{"v":"c","t":"C. Bay Nine"},{"v":"d","t":"D. Bay Twelve"}],"answer":"d","explain":"\"depart from Bay Twelve instead of Bay Five.\""},{"id":"tl79","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What is available near the information kiosk?","options":[{"v":"a","t":"A. Printed timetables"},{"v":"b","t":"B. Complimentary bottled water"},{"v":"c","t":"C. Luggage lockers"},{"v":"d","t":"D. Hot sandwiches"}],"answer":"b","explain":"\"complimentary bottled water is available near the information kiosk.\""},{"id":"tl80","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"How long will the Harbor Heritage Boat Tour last?","options":[{"v":"a","t":"A. 45 minutes"},{"v":"b","t":"B. 60 minutes"},{"v":"c","t":"C. 90 minutes"},{"v":"d","t":"D. 120 minutes"}],"answer":"c","explain":"\"Over the next ninety minutes.\""},{"id":"tl81","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"When was the old lighthouse constructed?","options":[{"v":"a","t":"A. 1854"},{"v":"b","t":"B. 1894"},{"v":"c","t":"C. 1924"},{"v":"d","t":"D. 1984"}],"answer":"b","explain":"\"the old lighthouse built in 1894.\""},{"id":"tl82","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What payment rule applies at the onboard café?","options":[{"v":"a","t":"A. Cash only"},{"v":"b","t":"B. Contactless cards only"},{"v":"c","t":"C. Pre-paid meal vouchers only"},{"v":"d","t":"D. Free with tour ticket"}],"answer":"b","explain":"\"our onboard café accepts contactless cards only.\""},{"id":"tl83","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What product is being advertised?","options":[{"v":"a","t":"A. Solar roof tiles"},{"v":"b","t":"B. Smart office thermostats"},{"v":"c","t":"C. LED desk lamps"},{"v":"d","t":"D. Electric office vans"}],"answer":"b","explain":"\"EcoSense Smart Thermostats.\""},{"id":"tl84","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"By up to what percentage can the product reduce heating waste?","options":[{"v":"a","t":"A. 12%"},{"v":"b","t":"B. 15%"},{"v":"c","t":"C. 22%"},{"v":"d","t":"D. 40%"}],"answer":"c","explain":"\"reduce heating waste by up to twenty-two percent.\""},{"id":"tl85","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What benefit do listeners get by using code RADIO15?","options":[{"v":"a","t":"A. A second thermostat free"},{"v":"b","t":"B. Free installation"},{"v":"c","t":"C. A five-year cash rebate"},{"v":"d","t":"D. Express air shipping"}],"answer":"b","explain":"\"using code RADIO15 to receive free installation.\""},{"id":"tl86","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Who is the intended audience for this talk?","options":[{"v":"a","t":"A. Retiring executives"},{"v":"b","t":"B. Newly hired employees"},{"v":"c","t":"C. External investors"},{"v":"d","t":"D. University tour groups"}],"answer":"b","explain":"\"joining our new-hire orientation at Meridian Software.\""},{"id":"tl87","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What will each recruit’s peer buddy assist with?","options":[{"v":"a","t":"A. Setting up laptops and explaining the code-review checklist"},{"v":"b","t":"B. Booking international travel"},{"v":"c","t":"C. Negotiating salary packages"},{"v":"d","t":"D. Designing customer invoices"}],"answer":"a","explain":"\"help configure development laptops and explain our code-review checklist.\""},{"id":"tl88","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What optional activity takes place at 4:00 P.M.?","options":[{"v":"a","t":"A. A coding exam"},{"v":"b","t":"B. A rooftop tour"},{"v":"c","t":"C. A charity run"},{"v":"d","t":"D. A software auction"}],"answer":"b","explain":"\"optional rooftop tour at four P.M.\""},{"id":"tl89","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Why did the rooftop planters need replacement?","options":[{"v":"a","t":"A. They were stolen"},{"v":"b","t":"B. Heavy winds damaged them last week"},{"v":"c","t":"C. The roof leaked"},{"v":"d","t":"D. They were too heavy"}],"answer":"b","explain":"\"Last week’s heavy winds damaged two wooden planters.\""},{"id":"tl90","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What material will be used for the new planters?","options":[{"v":"a","t":"A. Clay bricks"},{"v":"b","t":"B. Recycled composite"},{"v":"c","t":"C. Painted steel"},{"v":"d","t":"D. Tempered glass"}],"answer":"b","explain":"\"weatherproof recycled composite boxes.\""},{"id":"tl91","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"At what time will the rooftop terrace reopen tomorrow?","options":[{"v":"a","t":"A. 9:00 A.M."},{"v":"b","t":"B. 11:30 A.M."},{"v":"c","t":"C. 1:00 P.M."},{"v":"d","t":"D. 5:00 P.M."}],"answer":"c","explain":"\"The rooftop terrace will reopen at one P.M.\""},{"id":"tl92","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What feature will the lead architect demonstrate?","options":[{"v":"a","t":"A. A payroll calculator"},{"v":"b","t":"B. A new offline sync engine"},{"v":"c","t":"C. A 3D game shader"},{"v":"d","t":"D. A print layout tool"}],"answer":"b","explain":"\"demonstrates the new offline sync engine.\""},{"id":"tl93","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"How should attendees submit questions during the webinar?","options":[{"v":"a","t":"A. By unmuting their microphones"},{"v":"b","t":"B. In the Q&A sidebar"},{"v":"c","t":"C. By mailing a postcard"},{"v":"d","t":"D. By texting the host’s phone"}],"answer":"b","explain":"\"Submit your questions anytime in the Q&A sidebar.\""},{"id":"tl94","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What will participants receive by email tomorrow?","options":[{"v":"a","t":"A. A paper certificate"},{"v":"b","t":"B. A link to the webinar recording"},{"v":"c","t":"C. A hardware discount coupon"},{"v":"d","t":"D. A printed user manual"}],"answer":"b","explain":"\"email a recording link tomorrow.\""},{"id":"tl95","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Why is one afternoon workshop being rescheduled?","options":[{"v":"a","t":"A. The projector overheated"},{"v":"b","t":"B. The speaker’s flight arrived late"},{"v":"c","t":"C. Too few guests registered"},{"v":"d","t":"D. The hall lost power"}],"answer":"b","explain":"\"Dr. Cho’s flight arrived late.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>GreenTech Summit — Afternoon Workshops</strong><table class=\"me-mini-tbl\"><tr><th>Time</th><th>Hall</th><th>Session</th></tr><tr><td>1:30 PM</td><td>Hall A</td><td>Battery Recycling</td></tr><tr><td>2:45 PM</td><td>Hall B</td><td>Grid AI Forecasting</td></tr><tr><td>4:00 PM</td><td>Hall C</td><td>Closing Investor Panel</td></tr></table></div>"},{"id":"tl96","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Look at the graphic. Which session is moving to 4:30 P.M. in Hall A?","options":[{"v":"a","t":"A. Battery Recycling"},{"v":"b","t":"B. Grid AI Forecasting"},{"v":"c","t":"C. Closing Investor Panel"},{"v":"d","t":"D. Morning Keynote"}],"answer":"b","explain":"Graphic shows Hall B hosts \"Grid AI Forecasting\".","graphicHtml":"<div class=\"me-graphic-box\"><strong>GreenTech Summit — Afternoon Workshops</strong><table class=\"me-mini-tbl\"><tr><th>Time</th><th>Hall</th><th>Session</th></tr><tr><td>1:30 PM</td><td>Hall A</td><td>Battery Recycling</td></tr><tr><td>2:45 PM</td><td>Hall B</td><td>Grid AI Forecasting</td></tr><tr><td>4:00 PM</td><td>Hall C</td><td>Closing Investor Panel</td></tr></table></div>"},{"id":"tl97","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Where are afternoon refreshments being served?","options":[{"v":"a","t":"A. Inside Hall A"},{"v":"b","t":"B. In the parking lobby"},{"v":"c","t":"C. Outside Hall C"},{"v":"d","t":"D. On the second-floor balcony"}],"answer":"c","explain":"\"refreshments are served outside Hall C.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>GreenTech Summit — Afternoon Workshops</strong><table class=\"me-mini-tbl\"><tr><th>Time</th><th>Hall</th><th>Session</th></tr><tr><td>1:30 PM</td><td>Hall A</td><td>Battery Recycling</td></tr><tr><td>2:45 PM</td><td>Hall B</td><td>Grid AI Forecasting</td></tr><tr><td>4:00 PM</td><td>Hall C</td><td>Closing Investor Panel</td></tr></table></div>"},{"id":"tl98","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Where is this announcement most likely being made?","options":[{"v":"a","t":"A. At a city zoo"},{"v":"b","t":"B. At a science museum"},{"v":"c","t":"C. At an airport lounge"},{"v":"d","t":"D. At a university library"}],"answer":"b","explain":"\"visiting the City Science Museum!\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>City Museum Membership Tiers</strong><table class=\"me-mini-tbl\"><tr><th>Tier</th><th>Annual Fee</th><th>Guest Passes</th></tr><tr><td>Student</td><td>$25</td><td>1 pass</td></tr><tr><td>Individual</td><td>$55</td><td>2 passes</td></tr><tr><td>Family</td><td>$95</td><td>6 passes</td></tr></table></div>"},{"id":"tl99","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"Look at the graphic. How much does the membership tier highlighted by the speaker cost annually?","options":[{"v":"a","t":"A. $25"},{"v":"b","t":"B. $55 (Individual Tier)"},{"v":"c","t":"C. $95"},{"v":"d","t":"D. $120"}],"answer":"b","explain":"The middle tier in the table is Individual ($55/year, 2 guest passes).","graphicHtml":"<div class=\"me-graphic-box\"><strong>City Museum Membership Tiers</strong><table class=\"me-mini-tbl\"><tr><th>Tier</th><th>Annual Fee</th><th>Guest Passes</th></tr><tr><td>Student</td><td>$25</td><td>1 pass</td></tr><tr><td>Individual</td><td>$55</td><td>2 passes</td></tr><tr><td>Family</td><td>$95</td><td>6 passes</td></tr></table></div>"},{"id":"tl100","partId":"tl-p4","category":"TOEIC Part 4 · Talks","inputType":"choice","prompt":"What bonus is offered to visitors who sign up today?","options":[{"v":"a","t":"A. Free rooftop parking"},{"v":"b","t":"B. A 10% gift-shop voucher"},{"v":"c","t":"C. A private dinner"},{"v":"d","t":"D. Free planetarium posters"}],"answer":"b","explain":"\"receives a ten percent gift-shop voucher.\"","graphicHtml":"<div class=\"me-graphic-box\"><strong>City Museum Membership Tiers</strong><table class=\"me-mini-tbl\"><tr><th>Tier</th><th>Annual Fee</th><th>Guest Passes</th></tr><tr><td>Student</td><td>$25</td><td>1 pass</td></tr><tr><td>Individual</td><td>$55</td><td>2 passes</td></tr><tr><td>Family</td><td>$95</td><td>6 passes</td></tr></table></div>"}]},{"id":"toeic-read","title":"Section 2 of 2 · TOEIC Reading (100 Questions · Parts 5–7 · 75 minutes)","type":"reading","durationSec":4500,"sprintSec":1500,"startNumber":101,"parts":[{"id":"tr-p5","label":"Part 5 (Q101–130)","instruction":"PART 5 · Incomplete Sentences (30 Questions) — Select the word or phrase that best completes each sentence.","passageTitle":"PART 5 — Incomplete Sentences Directions (Questions 101–130)","paragraphs":["A word or phrase is missing in each of the 30 sentences on the right. Four answer choices are given below each sentence. Select the best answer to complete the sentence.","<strong>Official Pacing Tip:</strong> Aim for 20–25 seconds per question in Part 5 (~12 minutes total) so you reserve ample time for Part 6 and Part 7 Reading Comprehension."]},{"id":"tr-p6","label":"Part 6 (Q131–146)","instruction":"PART 6 · Text Completion (16 Questions · 4 Passages) — Select the best word, phrase, or sentence for each blank."},{"id":"tr-p7s","label":"Part 7 Single (Q147–175)","instruction":"PART 7 · Single Passages (29 Questions · 10 Documents) — Read the document on the left and answer each question."},{"id":"tr-p7d","label":"Part 7 Double (Q176–185)","instruction":"PART 7 · Double Passages (10 Questions · 2 Sets) — Cross-reference both documents on the left to answer each question."},{"id":"tr-p7t","label":"Part 7 Triple (Q186–200)","instruction":"PART 7 · Triple Passages (15 Questions · 3 Sets) — Cross-reference all three documents on the left to answer each question."}],"passagesMap":{"p6-1":{"title":"PART 6 (Questions 131–134) — Internal Memo: Automated Ticket Portal","paragraphs":["<strong>To:</strong> All Regional Branch Managers<br><strong>From:</strong> Operations Director<br><strong>Subject:</strong> Rollout of Automated Ticket Portal","Starting May 1, Horizon Logistics will launch its redesigned customer portal to handle shipment inquiries more efficiently. <strong>[131]</strong> _________, clients had to call our regional hotline and wait up to twenty minutes during peak seasons.","Branch supervisors should ensure that all staff members complete the online orientation module by April 25. <strong>[132]</strong> _________.","Our engineering desk has also prepared a downloadable reference booklet for quick troubleshooting. If you encounter any technical issues during training, please submit a report to our helpdesk <strong>[133]</strong> _________ delay so engineers can resolve it <strong>[134]</strong> _________."]},"p6-2":{"title":"PART 6 (Questions 135–138) — Customer Notice: Loyalty Rewards Update","paragraphs":["<strong>BLUEWAVE COFFEE ROASTERS — MEMBER UPDATE</strong>","Dear Valued Member, thank you for supporting BlueWave Coffee over the past year. Beginning June 1, we are upgrading our mobile rewards programme to make earning free drinks even more <strong>[135]</strong> _________.","Under the updated tier rules, members will earn two points for every dollar spent on beverages, pastries, or whole-bean bags. <strong>[136]</strong> _________.","Any unused points collected under the previous system will transfer automatically <strong>[137]</strong> _________ your updated account balance. Simply update the BlueWave mobile app before May 31 to <strong>[138]</strong> _________ a complimentary birthday drink voucher."]},"p6-3":{"title":"PART 6 (Questions 139–142) — Press Release: GreenGrid Battery Plant","paragraphs":["<strong>FOR IMMEDIATE RELEASE — GREENGRID ENERGY</strong>","GreenGrid Energy announced today that it will open a next-generation battery recycling facility in Da Nang early next year. The plant is projected to recover ninety-five percent of lithium and cobalt from retired electric-vehicle packs, <strong>[139]</strong> _________ reducing reliance on raw mineral mining.","Construction is already seventy percent complete, and local recruitment drives will begin in September. <strong>[140]</strong> _________.","Chief Executive Officer Minh Tran stated that the investment reflects GreenGrid’s long-term <strong>[141]</strong> _________ to circular manufacturing in Southeast Asia. Interested engineers may submit their résumés <strong>[142]</strong> _________ the company’s careers portal."]},"p6-4":{"title":"PART 6 (Questions 143–146) — Email: Library HVAC Maintenance","paragraphs":["<strong>From:</strong> Campus Facilities Office &lt;facilities@metrouni.edu&gt;<br><strong>To:</strong> All Students and Faculty<br><strong>Subject:</strong> Main Library Cooling System Upgrade","This Saturday, August 16, technicians will replace the central cooling units serving the East Wing of the Main Library. As a result, study rooms on floors two and three will be <strong>[143]</strong> _________ closed from 7:00 A.M. until 4:00 P.M.","<strong>[144]</strong> _________. Students needing quiet computer terminals may use the Science Annex reading hall, which will extend its Saturday hours until midnight.","Book-return drop boxes outside the north entrance will remain <strong>[145]</strong> _________ throughout the day. We apologise for any inconvenience and appreciate your <strong>[146]</strong> _________ as we improve campus comfort."]},"p7s-1":{"title":"PART 7 (Questions 147–148) — Notice: Annual Customer Summit","paragraphs":["<strong>APEX CLOUD SOLUTIONS — ANNUAL CUSTOMER SUMMIT</strong><br>Date: October 18 · Venue: Grand Marina Conference Center, Hall B","Join over 400 IT leaders for live product demonstrations, cybersecurity workshops, and executive Q&A panels. Attendees who register before September 30 receive a complimentary pass to the afternoon Cloud Optimization Lab (regularly priced at $120).","Note: On-site badge pickup opens at 8:00 A.M. Because parking spaces at the Marina Garage are limited, we strongly advise guests to take the free shuttle departing every fifteen minutes from Central Metro Station."]},"p7s-2":{"title":"PART 7 (Questions 149–150) — Text Message Chain: Catering Delivery","paragraphs":["<strong>Maya (9:12 A.M.):</strong> Hi Leo, are you already at the Riverside Conference Hall with the morning pastry trays?","<strong>Leo (9:14 A.M.):</strong> Just pulled into the loading dock! Security told me the north elevator is being serviced, so I’m bringing the carts up via the west freight lift.","<strong>Maya (9:15 A.M.):</strong> Got it! I’ll hold the door to Room 302 open. Also, the keynote host asked if we packed oat milk alongside regular milk.","<strong>Leo (9:16 A.M.):</strong> Four cartons of oat milk are right on the bottom shelf. See you in three minutes!"]},"p7s-3":{"title":"PART 7 (Questions 151–153) — Job Advertisement: UX Researcher","paragraphs":["<strong>NOW HIRING: JUNIOR UX RESEARCHER — NOVABYTE LEARNING (HYBRID · HANOI)</strong>","NovaByte builds adaptive language-learning applications used by 600,000 university students across Asia. We are seeking a curious Junior UX Researcher to plan usability interviews, analyse onboarding funnels, and partner closely with product designers.","<strong>Requirements:</strong> Bachelor’s degree in HCI, Psychology, Computer Science, or related field; fluency in English and Vietnamese; portfolio showing at least two user-testing case studies (academic capstone projects welcome).","<strong>Benefits:</strong> Flexible hybrid schedule (two remote days/week), annual $600 learning stipend, and full health coverage. Apply by November 12 at careers.novabyte.io."]},"p7s-4":{"title":"PART 7 (Questions 154–156) — Memo: New Bike-to-Work Incentive","paragraphs":["<strong>MEMORANDUM — GREEN COMMUTE PROGRAMME</strong><br>From: Human Resources · To: All Full-Time &amp; Part-Time Staff · Date: April 3","To support employee wellness and lower our headquarters’ carbon footprint, Meridian Group is launching a Bike-to-Work Incentive starting May 1. Staff who cycle to the office at least ten days per month will receive a $45 monthly wellness bonus plus complimentary tune-ups from Velox Bike Clinic every second Friday in the courtyard.","To enrol, register your bicycle frame number on the HR portal so Security can activate your badge for the heated ground-floor shower rooms and indoor bike lockers."]},"p7s-5":{"title":"PART 7 (Questions 157–159) — Webpage: QuickFix Electronics Repair","paragraphs":["<strong>QUICKFIX CAMPUS LAB — SAME-DAY LAPTOP &amp; TABLET REPAIR</strong>","Cracked screen before final exams? QuickFix technicians repair most screens, batteries, and charging ports within three hours while you study in our Wi-Fi lounge. All genuine replacement parts carry a twelve-month warranty.","<strong>Pricing:</strong> Battery replacement $49 · Screen replacement from $89 · Free diagnostic check (no fee if you decline repair). University students receive 15% off labour upon showing a valid student ID. Walk-ins welcome Monday–Saturday, 9:00 A.M.–7:00 P.M."]},"p7s-6":{"title":"PART 7 (Questions 160–162) — News Article: Night Rail Revival in Europe","paragraphs":["<strong>SLEEPER TRAINS SURGE IN POPULARITY AMONG BUSINESS TRAVELLERS</strong>","Across central Europe, overnight sleeper rail routes connecting Vienna, Zurich, Amsterdam, and Paris recorded a thirty-four percent jump in corporate bookings this year. Sustainability pledges have prompted major consultancies to replace short-haul flights under six hours with rail travel.","Rail operators have responded by introducing private mini-cabins featuring acoustic insulation, ergonomic work desks, and high-speed satellite Wi-Fi. Analysts expect further growth once unified cross-border booking platforms launch next spring, eliminating the need to buy separate national tickets."]},"p7s-7":{"title":"PART 7 (Questions 163–165) — Email: Software Licence Renewal","paragraphs":["<strong>From:</strong> Claire Brooks &lt;cbrooks@clouddesk.io&gt;<br><strong>To:</strong> IT Procurement &lt;procurement@brightedu.org&gt;<br><strong>Subject:</strong> Renewal Notice — Account #88412","Dear Procurement Team, your institution’s annual 50-seat CloudDesk Analytics licence is scheduled to expire on July 31. Because BrightEdu has been a partner for three consecutive years, we are pleased to lock in your current rate of $4,200/year rather than applying our upcoming 8% standard price increase.","If you wish to upgrade to the 75-seat Campus Plan ($5,600/year), please reply with a signed purchase order by July 20 so there is zero interruption to faculty dashboards."]},"p7s-8":{"title":"PART 7 (Questions 166–168) — Schedule: Community Makerspace Workshops","paragraphs":["<strong>RIVERFRONT MAKERSPACE — OCTOBER EVENING WORKSHOPS</strong><br>• <strong>Oct 7 (6:00–8:30 PM):</strong> Intro to 3D Printing &amp; CAD — $30 (Filament included)<br>• <strong>Oct 14 (6:00–8:30 PM):</strong> Soldering &amp; Arduino Sensors — $35 (Take-home kit included)<br>• <strong>Oct 21 (6:00–8:00 PM):</strong> Laser-Cut Wood Packaging — $25<br>• <strong>Oct 28 (6:30–8:30 PM):</strong> Repair Café: Fix Your Own Headphones — Free (Donations welcome)","All classes are capped at twelve participants to ensure hands-on guidance. Closed-toe shoes are mandatory inside the workshop studio."]},"p7s-9":{"title":"PART 7 (Questions 169–171) — Online Chat: Website Launch Check","paragraphs":["<strong>Tuan (3:05 P.M.):</strong> Hi team, I just deployed the dark-mode contrast patch to staging. Could someone test it on iOS Safari?","<strong>Linh (3:07 P.M.):</strong> Checking now on my iPhone! The navbar and flashcards look crisp, though the Boxing Arena score badge slightly overlaps the HP bar in portrait mode.","<strong>Ken (3:09 P.M.):</strong> Good eye, Linh! I can push a two-line CSS flexbox fix in five minutes. Let’s hold production release until 4:00 P.M. so we can re-verify both iPhone and Android.","<strong>Tuan (3:10 P.M.):</strong> Agreed—better to ship spotless at four than rush at three-fifteen!"]},"p7s-10":{"title":"PART 7 (Questions 172–175) — Article: Urban Vertical Herb Farms","paragraphs":["<strong>SUPERMARKETS PARTNER WITH IN-STORE VERTICAL HERB FARMS</strong>","A growing number of European grocery chains are replacing traditional refrigerated herb displays with glass-enclosed vertical hydroponic cabinets right inside the produce aisle. Built by Berlin start-up LeafCube, each cabinet uses precision LED lighting and misted mineral water to grow basil, mint, and coriander directly on site.","Because shoppers harvest living plants centimetres from the checkout counter, stores report an eighty percent drop in plastic clamshell packaging and virtually zero transport spoilage. [1] Retail analysts note that upfront cabinet leasing fees remain steep for independent corner grocers. [2] However, large supermarkets recover costs within fourteen months through higher produce sales and lower waste disposal bills."]},"p7d-1":{"title":"PART 7 (Questions 176–180) — Double Passage: Order Email & Revised Invoice","paragraphs":["<strong>[Document 1 — Customer Email]</strong><br><strong>From:</strong> Hannah Ngo &lt;hngo@brightstudio.com&gt;<br><strong>To:</strong> orders@apexoffice.com<br><strong>Date:</strong> March 12<br>Dear Support Team, we received Order #4092 yesterday, and the 10 ergonomic chairs are in perfect condition. However, one of the two 4K conference monitors arrived with a cracked screen. Could you send a replacement unit by Friday (March 14) and confirm whether our 15% corporate loyalty discount still applies to the updated invoice?","<strong>[Document 2 — Updated Invoice #4092-R · Issued March 13]</strong><br>• 10× Ergonomic Mesh Chairs (@ $180): <strong>$1,800</strong><br>• 2× 4K Conference Monitors (@ $450): <strong>$900</strong> <em>(1 damaged unit replaced free via Express Courier — ETA March 14, 10:00 A.M.)</em><br>• Subtotal: $2,700 · Corporate Loyalty Discount (15%): <strong>-$405</strong><br>• Express Replacement Shipping Fee: <strong>$0 (Waived)</strong><br>• <strong>Final Balance Due: $2,295</strong> (Payment due within 14 days of invoice date)."]},"p7d-2":{"title":"PART 7 (Questions 181–185) — Double Passage: Hotel Conference Quote & Reply","paragraphs":["<strong>[Document 1 — Event Quote · Bayview Grand Hotel]</strong><br><strong>Client:</strong> Southeast EdTech Forum · <strong>Date:</strong> November 8<br>• Lotus Ballroom (seats 150, includes stage &amp; dual projectors): <strong>$1,800</strong><br>• Full-Day Catering (2 coffee breaks + buffet lunch, $32/guest × 120 guests): <strong>$3,840</strong><br>• Optional Live-Stream Video Crew: <strong>$650</strong><br><em>Note: A 30% deposit secures the venue. Final headcount adjustments are accepted up to 7 days before the event.</em>","<strong>[Document 2 — Email Reply]</strong><br><strong>From:</strong> Kevin Vo &lt;kvo@edtechforum.org&gt;<br><strong>To:</strong> events@bayviewgrand.com<br><strong>Date:</strong> October 10<br>Hi Marina, thank you for the clear quotation. Our board approved the Lotus Ballroom and Full-Day Catering, though we will bring our own university media team instead of hiring the hotel’s video crew. Also, registrations just rose to 135 attendees—could you update the catering line accordingly and send the deposit link?"]},"p7t-1":{"title":"PART 7 (Questions 186–190) — Triple Passage: Conference Schedule, Registration & Update Email","paragraphs":["<strong>[Document 1 — Web Schedule: Asia AI in Education Expo · Dec 5]</strong><br>• 09:00 · Keynote: Human-Centred AI (Auditorium)<br>• 10:45 · Track A: Speech AI Labs (Room 201) | Track B: Exam Integrity (Room 204)<br>• 13:30 · Hands-on Prompt Engineering Lab (Lab 105 — max 30 seats)<br>• 15:30 · Closing Networking Mixer (Sky Terrace)","<strong>[Document 2 — Registration Receipt #EX-904]</strong><br>Attendee: <strong>Dr. Minh Pham</strong> · Pass Type: Academic Speaker ($0 — Waived)<br>Selected Afternoon Workshop: <em>Hands-on Prompt Engineering Lab (13:30)</em> · Dietary Preference: Vegetarian.","<strong>[Document 3 — Urgent Venue Email · Dec 4]</strong><br>Dear Lab 105 Participants, because registrations for the Prompt Engineering Lab reached 48 attendees, we are relocating the 13:30 session to <strong>Room 204</strong>, which seats 60 and offers full Wi-Fi. Vegetarian lunch boxes will be distributed right outside the Auditorium at 12:15."]},"p7t-2":{"title":"PART 7 (Questions 191–195) — Triple Passage: Product Page, Customer Review & Warranty Reply","paragraphs":["<strong>[Document 1 — Product Catalogue: AeroQuiet Pro Headphones]</strong><br>Model: AQ-Pro2 · Price: $179 · Battery: 42 hours ANC on · Weight: 235g.<br>Includes braided USB-C cable, aeroplane adapter, and hard travel case. Covered by a <strong>2-year CarePlus warranty</strong> against manufacturing defects (excludes water immersion).","<strong>[Document 2 — Verified Customer Review · Posted Aug 4 by Owen Park]</strong><br>★★★★☆ (4/5) — Bought the AQ-Pro2 in January for daily train commutes. Sound isolation is superb and the ear cushions stay comfortable for hours. Only gripe: after seven months, the left hinge began creaking slightly whenever I fold it into the hard case.","<strong>[Document 3 — Support Email · Aug 5]</strong><br>Hi Owen, thank you for your honest review of your AQ-Pro2! A creaking hinge within seven months falls well inside your CarePlus warranty. Reply with your order number and we will dispatch a reinforced replacement headband unit free of charge—plus a complimentary pair of velvet earpads."]},"p7t-3":{"title":"PART 7 (Questions 196–200) — Triple Passage: Office Move Memo, Crate Table & Mover Quote","paragraphs":["<strong>[Document 1 — Internal Memo: Office Relocation · May 2]</strong><br>All departments will relocate from Harbor Tower to GreenPark Hub over the weekend of May 24–25. Each employee will receive colour-coded plastic crates on May 19. Please label every crate with your new floor and desk ID before 4:00 P.M. on Friday, May 23.","<strong>[Document 2 — GreenPark Hub Floor Assignment Table]</strong><br>• Floor 2: Customer Support &amp; HR (40 desks)<br>• Floor 3: Engineering &amp; Product Design (65 desks)<br>• Floor 4: Finance, Legal &amp; Executive Suite (30 desks)<br><em>Server racks will be transported separately by SecureIT Specialists on Sunday morning.</em>","<strong>[Document 3 — SwiftMove Commercial Quote #SM-712]</strong><br>Standard Weekend Office Move (up to 140 workstations): <strong>$6,400</strong><br>Includes 350 reusable eco-crates delivered May 19, two air-ride trucks, and Sunday evening empty-crate pickup. <em>Note: Quote excludes specialised IT server-rack transport.</em>"]}},"questions":[{"id":"tr101","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"The finance team submitted a highly _________ report ahead of the board meeting.","options":[{"v":"a","t":"A. detail"},{"v":"b","t":"B. detailed"},{"v":"c","t":"C. detailing"},{"v":"d","t":"D. details"}],"answer":"b","explain":"Adjective 'detailed' modifies the noun 'report' after adverb 'highly'."},{"id":"tr102","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"All technicians must comply _________ the updated laboratory safety regulations.","options":[{"v":"a","t":"A. to"},{"v":"b","t":"B. for"},{"v":"c","t":"C. with"},{"v":"d","t":"D. at"}],"answer":"c","explain":"Fixed collocation: 'comply with' regulations."},{"id":"tr103","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"The redesigned customer portal operates far more _________ than the legacy version.","options":[{"v":"a","t":"A. efficient"},{"v":"b","t":"B. efficiency"},{"v":"c","t":"C. efficiently"},{"v":"d","t":"D. efficiencies"}],"answer":"c","explain":"Adverb 'efficiently' modifies the verb 'operates'."},{"id":"tr104","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"_________ heavy monsoon rain, the outdoor ribbon-cutting ceremony moved indoors.","options":[{"v":"a","t":"A. Although"},{"v":"b","t":"B. Because of"},{"v":"c","t":"C. Even though"},{"v":"d","t":"D. Unless"}],"answer":"b","explain":"Preposition phrase 'Because of' precedes a noun phrase ('heavy monsoon rain')."},{"id":"tr105","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"By the time the CEO arrives at noon, the logistics staff _________ all display booths.","options":[{"v":"a","t":"A. will set up"},{"v":"b","t":"B. will have set up"},{"v":"c","t":"C. have set up"},{"v":"d","t":"D. sets up"}],"answer":"b","explain":"'By the time + present simple' pairs with Future Perfect ('will have set up')."},{"id":"tr106","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Strong customer _________ helped the retail chain expand into three new markets.","options":[{"v":"a","t":"A. loyal"},{"v":"b","t":"B. loyally"},{"v":"c","t":"C. loyalty"},{"v":"d","t":"D. loyalties"}],"answer":"c","explain":"Noun 'loyalty' completes the subject 'Strong customer loyalty'."},{"id":"tr107","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"Ms. Patel asked whether anyone in accounting had reviewed the invoice _________.","options":[{"v":"a","t":"A. herself"},{"v":"b","t":"B. himself"},{"v":"c","t":"C. yet"},{"v":"d","t":"D. already"}],"answer":"c","explain":"'yet' is standard at the end of indirect/interrogative perfect clauses."},{"id":"tr108","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Applicants must provide written _________ of their previous employment dates.","options":[{"v":"a","t":"A. confirm"},{"v":"b","t":"B. confirmed"},{"v":"c","t":"C. confirmation"},{"v":"d","t":"D. confirming"}],"answer":"c","explain":"Noun 'confirmation' follows the adjective 'written'."},{"id":"tr109","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"Neither the regional director _________ the branch managers were notified of the change.","options":[{"v":"a","t":"A. or"},{"v":"b","t":"B. nor"},{"v":"c","t":"C. and"},{"v":"d","t":"D. but"}],"answer":"b","explain":"Correlative conjunction pair: 'Neither ... nor'."},{"id":"tr110","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"The software update introduced several _________ features requested by subscribers.","options":[{"v":"a","t":"A. innovate"},{"v":"b","t":"B. innovation"},{"v":"c","t":"C. innovative"},{"v":"d","t":"D. innovatively"}],"answer":"c","explain":"Adjective 'innovative' modifies 'features'."},{"id":"tr111","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"Should you require further assistance, please contact our helpdesk _________ extension 408.","options":[{"v":"a","t":"A. at"},{"v":"b","t":"B. to"},{"v":"c","t":"C. into"},{"v":"d","t":"D. from"}],"answer":"a","explain":"Telephone extensions take the preposition 'at' ('at extension 408')."},{"id":"tr112","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Management praised the interns for their remarkable _________ during the audit.","options":[{"v":"a","t":"A. dedicate"},{"v":"b","t":"B. dedicated"},{"v":"c","t":"C. dedication"},{"v":"d","t":"D. dedicating"}],"answer":"c","explain":"Noun 'dedication' follows possessive + adjective ('their remarkable')."},{"id":"tr113","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"The shipment was delayed _________ the supplier failed to attach customs forms.","options":[{"v":"a","t":"A. because"},{"v":"b","t":"B. despite"},{"v":"c","t":"C. during"},{"v":"d","t":"D. due to"}],"answer":"a","explain":"Conjunction 'because' introduces a full subject-verb clause."},{"id":"tr114","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Every proposal undergoes a _________ review by two independent engineers.","options":[{"v":"a","t":"A. thorough"},{"v":"b","t":"B. thoroughly"},{"v":"c","t":"C. thoroughness"},{"v":"d","t":"D. through"}],"answer":"a","explain":"Adjective 'thorough' modifies the noun 'review'."},{"id":"tr115","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"The training seminar is mandatory for all staff _________ in customer support.","options":[{"v":"a","t":"A. work"},{"v":"b","t":"B. worked"},{"v":"c","t":"C. working"},{"v":"d","t":"D. to working"}],"answer":"c","explain":"Reduced relative clause: 'all staff (who are) working in customer support'."},{"id":"tr116","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Rising raw-material prices forced the automaker to adjust its pricing _________.","options":[{"v":"a","t":"A. strategy"},{"v":"b","t":"B. strategic"},{"v":"c","t":"C. strategically"},{"v":"d","t":"D. strategize"}],"answer":"a","explain":"Compound noun: 'pricing strategy'."},{"id":"tr117","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"Please return the signed nondisclosure form _________ Friday at 5:00 P.M.","options":[{"v":"a","t":"A. until"},{"v":"b","t":"B. by"},{"v":"c","t":"C. since"},{"v":"d","t":"D. among"}],"answer":"b","explain":"'by' expresses a deadline ('no later than Friday at 5:00 P.M.')."},{"id":"tr118","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"The new warehouse layout has _________ shortened order-picking times.","options":[{"v":"a","t":"A. drama"},{"v":"b","t":"B. dramatic"},{"v":"c","t":"C. dramatically"},{"v":"d","t":"D. dramatize"}],"answer":"c","explain":"Adverb 'dramatically' modifies the verb 'shortened'."},{"id":"tr119","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"Dr. Cho, _________ research on solid-state batteries won a national grant, will speak today.","options":[{"v":"a","t":"A. who"},{"v":"b","t":"B. whom"},{"v":"c","t":"C. whose"},{"v":"d","t":"D. which"}],"answer":"c","explain":"Possessive relative pronoun 'whose' modifies 'research'."},{"id":"tr120","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Our support desk remains _________ twenty-four hours a day for enterprise clients.","options":[{"v":"a","t":"A. access"},{"v":"b","t":"B. accessible"},{"v":"c","t":"C. accessibly"},{"v":"d","t":"D. accessing"}],"answer":"b","explain":"Linking verb 'remains' takes an adjective ('accessible')."},{"id":"tr121","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"The committee recommended that the clinic _________ its evening hours on Thursdays.","options":[{"v":"a","t":"A. extends"},{"v":"b","t":"B. extended"},{"v":"c","t":"C. extend"},{"v":"d","t":"D. extending"}],"answer":"c","explain":"Subjunctive after 'recommended that': bare infinitive 'extend'."},{"id":"tr122","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Accurate inventory _________ prevents costly stockouts during holiday sales.","options":[{"v":"a","t":"A. forecast"},{"v":"b","t":"B. forecasting"},{"v":"c","t":"C. forecaster"},{"v":"d","t":"D. forecasted"}],"answer":"b","explain":"Gerund/noun 'inventory forecasting' acts as singular subject."},{"id":"tr123","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"_________ completing the safety briefing, visitors must wear protective eyewear.","options":[{"v":"a","t":"A. Prior to"},{"v":"b","t":"B. In addition"},{"v":"c","t":"C. Even if"},{"v":"d","t":"D. As though"}],"answer":"a","explain":"'Prior to + V-ing' means 'before completing'."},{"id":"tr124","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"The merger is expected to generate _________ savings in global shipping.","options":[{"v":"a","t":"A. substance"},{"v":"b","t":"B. substantial"},{"v":"c","t":"C. substantially"},{"v":"d","t":"D. substantiate"}],"answer":"b","explain":"Adjective 'substantial' modifies 'savings'."},{"id":"tr125","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"Employees may claim meal expenses only _________ they attach itemised receipts.","options":[{"v":"a","t":"A. provided that"},{"v":"b","t":"B. in spite of"},{"v":"c","t":"C. instead of"},{"v":"d","t":"D. regardless of"}],"answer":"a","explain":"Conditional conjunction 'provided that' introduces a clause."},{"id":"tr126","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"The architect presented an _________ clear overview of the green-roof budget.","options":[{"v":"a","t":"A. exception"},{"v":"b","t":"B. exceptional"},{"v":"c","t":"C. exceptionally"},{"v":"d","t":"D. except"}],"answer":"c","explain":"Adverb 'exceptionally' modifies the adjective 'clear'."},{"id":"tr127","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"A large proportion of the workshop budget was allocated _________ hands-on equipment.","options":[{"v":"a","t":"A. to"},{"v":"b","t":"B. with"},{"v":"c","t":"C. over"},{"v":"d","t":"D. by"}],"answer":"a","explain":"Fixed collocation: 'allocate (funds) to something'."},{"id":"tr128","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Customer feedback showed high _________ with the redesigned check-in kiosks.","options":[{"v":"a","t":"A. satisfy"},{"v":"b","t":"B. satisfied"},{"v":"c","t":"C. satisfactory"},{"v":"d","t":"D. satisfaction"}],"answer":"d","explain":"Noun 'satisfaction' follows the adjective 'high'."},{"id":"tr129","partId":"tr-p5","category":"Part 5 · Grammar & Prepositions","inputType":"choice","prompt":"Had the vendor shipped the parts on Monday, assembly _________ yesterday.","options":[{"v":"a","t":"A. will finish"},{"v":"b","t":"B. would have finished"},{"v":"c","t":"C. finishes"},{"v":"d","t":"D. had finished"}],"answer":"b","explain":"Inverted 3rd Conditional: 'Had + S + V3, S + would have + V3'."},{"id":"tr130","partId":"tr-p5","category":"Part 5 · Word Forms","inputType":"choice","prompt":"Ms. Nguyen was appointed _________ director of the Hanoi operations hub.","options":[{"v":"a","t":"A. manage"},{"v":"b","t":"B. manager"},{"v":"c","t":"C. managing"},{"v":"d","t":"D. management"}],"answer":"c","explain":"Standard business title: 'managing director'."},{"id":"tr131","partId":"tr-p6","passageId":"p6-1","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [131]:","options":[{"v":"a","t":"A. Previously"},{"v":"b","t":"B. Consequently"},{"v":"c","t":"C. Otherwise"},{"v":"d","t":"D. Meanwhile"}],"answer":"a","explain":"'Previously' contrasts the old hotline process with the new portal."},{"id":"tr132","partId":"tr-p6","passageId":"p6-1","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best sentence for blank [132]:","options":[{"v":"a","t":"A. The cafeteria menu will change next month."},{"v":"b","t":"B. The module takes thirty minutes and includes a short certification quiz."},{"v":"c","t":"C. Parking fees will increase slightly in June."},{"v":"d","t":"D. Several international flights were cancelled due to fog."}],"answer":"b","explain":"Directly explains the online orientation module mentioned in the previous sentence."},{"id":"tr133","partId":"tr-p6","passageId":"p6-1","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [133]:","options":[{"v":"a","t":"A. within"},{"v":"b","t":"B. without"},{"v":"c","t":"C. among"},{"v":"d","t":"D. during"}],"answer":"b","explain":"Fixed expression: 'without delay' = immediately."},{"id":"tr134","partId":"tr-p6","passageId":"p6-1","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [134]:","options":[{"v":"a","t":"A. prompt"},{"v":"b","t":"B. promptness"},{"v":"c","t":"C. promptly"},{"v":"d","t":"D. prompting"}],"answer":"c","explain":"Adverb 'promptly' modifies the verb 'resolve'."},{"id":"tr135","partId":"tr-p6","passageId":"p6-2","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [135]:","options":[{"v":"a","t":"A. reward"},{"v":"b","t":"B. rewarding"},{"v":"c","t":"C. rewarded"},{"v":"d","t":"D. rewards"}],"answer":"b","explain":"Adjective 'rewarding' describes the programme ('more rewarding')."},{"id":"tr136","partId":"tr-p6","passageId":"p6-2","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best sentence for blank [136]:","options":[{"v":"a","t":"A. Points can be redeemed in-store or ahead of time for express counter pickup."},{"v":"b","t":"B. Our downtown warehouse recently installed solar lighting."},{"v":"c","t":"C. Applicants for barista positions should apply in person."},{"v":"d","t":"D. Cold weather delayed coffee bean harvesting last winter."}],"answer":"a","explain":"Logically explains how the earned points described in the prior sentence are used."},{"id":"tr137","partId":"tr-p6","passageId":"p6-2","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [137]:","options":[{"v":"a","t":"A. into"},{"v":"b","t":"B. between"},{"v":"c","t":"C. under"},{"v":"d","t":"D. across"}],"answer":"a","explain":"'transfer into your account balance'."},{"id":"tr138","partId":"tr-p6","passageId":"p6-2","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [138]:","options":[{"v":"a","t":"A. claim"},{"v":"b","t":"B. claimed"},{"v":"c","t":"C. claiming"},{"v":"d","t":"D. claimant"}],"answer":"a","explain":"Infinitive 'to claim' expresses purpose."},{"id":"tr139","partId":"tr-p6","passageId":"p6-3","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [139]:","options":[{"v":"a","t":"A. significance"},{"v":"b","t":"B. significant"},{"v":"c","t":"C. significantly"},{"v":"d","t":"D. signify"}],"answer":"c","explain":"Adverb 'significantly' modifies the participle 'reducing'."},{"id":"tr140","partId":"tr-p6","passageId":"p6-3","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best sentence for blank [140]:","options":[{"v":"a","t":"A. The facility expects to hire over 180 process technicians and quality specialists."},{"v":"b","t":"B. Ticket prices for the harbour ferry remain unchanged."},{"v":"c","t":"C. Battery warranties expire after five years of heavy use."},{"v":"d","t":"D. Office furniture was donated to nearby primary schools."}],"answer":"a","explain":"Connects directly to 'local recruitment drives will begin in September'."},{"id":"tr141","partId":"tr-p6","passageId":"p6-3","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [141]:","options":[{"v":"a","t":"A. commit"},{"v":"b","t":"B. committed"},{"v":"c","t":"C. commitment"},{"v":"d","t":"D. committing"}],"answer":"c","explain":"Noun 'commitment' follows 'long-term' and pairs with 'to'."},{"id":"tr142","partId":"tr-p6","passageId":"p6-3","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [142]:","options":[{"v":"a","t":"A. through"},{"v":"b","t":"B. among"},{"v":"c","t":"C. against"},{"v":"d","t":"D. beside"}],"answer":"a","explain":"'submit résumés through the portal'."},{"id":"tr143","partId":"tr-p6","passageId":"p6-4","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [143]:","options":[{"v":"a","t":"A. temporary"},{"v":"b","t":"B. temporarily"},{"v":"c","t":"C. temporaries"},{"v":"d","t":"D. temporal"}],"answer":"b","explain":"Adverb 'temporarily' modifies 'closed'."},{"id":"tr144","partId":"tr-p6","passageId":"p6-4","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best sentence for blank [144]:","options":[{"v":"a","t":"A. The West Wing quiet zone and ground-floor borrowing desk will remain open as usual."},{"v":"b","t":"B. Library membership cards are valid for four academic years."},{"v":"c","t":"C. New fiction titles arrive every second Tuesday."},{"v":"d","t":"D. Parking permits must be displayed on windscreens."}],"answer":"a","explain":"Clarifies which parts of the library remain open during the East Wing closure."},{"id":"tr145","partId":"tr-p6","passageId":"p6-4","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [145]:","options":[{"v":"a","t":"A. operate"},{"v":"b","t":"B. operation"},{"v":"c","t":"C. operational"},{"v":"d","t":"D. operator"}],"answer":"c","explain":"Adjective 'operational' follows linking verb 'remain'."},{"id":"tr146","partId":"tr-p6","passageId":"p6-4","category":"Part 6 · Text Completion","inputType":"choice","prompt":"Select the best word for blank [146]:","options":[{"v":"a","t":"A. patient"},{"v":"b","t":"B. patiently"},{"v":"c","t":"C. patience"},{"v":"d","t":"D. patients"}],"answer":"c","explain":"Noun 'patience' follows possessive 'your'."},{"id":"tr147","partId":"tr-p7s","passageId":"p7s-1","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What perk is offered to attendees who register before September 30?","options":[{"v":"a","t":"A. A free hotel room"},{"v":"b","t":"B. A complimentary pass to the Cloud Optimization Lab"},{"v":"c","t":"C. Reserved garage parking"},{"v":"d","t":"D. A 50% software licence rebate"}],"answer":"b","explain":"\"receive a complimentary pass to the afternoon Cloud Optimization Lab.\""},{"id":"tr148","partId":"tr-p7s","passageId":"p7s-1","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Why does the notice recommend taking the shuttle from Central Metro Station?","options":[{"v":"a","t":"A. The main highway is closed"},{"v":"b","t":"B. Parking at the Marina Garage is limited"},{"v":"c","t":"C. Shuttle riders receive free lunch"},{"v":"d","t":"D. Badge pickup is inside the metro station"}],"answer":"b","explain":"\"Because parking spaces at the Marina Garage are limited.\""},{"id":"tr149","partId":"tr-p7s","passageId":"p7s-2","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Why is Leo using the west freight lift?","options":[{"v":"a","t":"A. It is closer to the café"},{"v":"b","t":"B. The north elevator is undergoing service"},{"v":"c","t":"C. The trays are too hot"},{"v":"d","t":"D. Security closed Room 302"}],"answer":"b","explain":"\"the north elevator is being serviced.\""},{"id":"tr150","partId":"tr-p7s","passageId":"p7s-2","category":"Part 7 · Single Passages","inputType":"choice","prompt":"At 9:16 A.M., what does Leo confirm?","options":[{"v":"a","t":"A. He forgot the coffee urns"},{"v":"b","t":"B. He needs help unloading the van"},{"v":"c","t":"C. Oat milk is included on the cart"},{"v":"d","t":"D. He will arrive thirty minutes late"}],"answer":"c","explain":"\"Four cartons of oat milk are right on the bottom shelf.\""},{"id":"tr151","partId":"tr-p7s","passageId":"p7s-3","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Who is eligible to use academic capstone projects in their portfolio?","options":[{"v":"a","t":"A. Only PhD graduates"},{"v":"b","t":"B. Applicants meeting the portfolio requirement"},{"v":"c","t":"C. External freelance agencies"},{"v":"d","t":"D. Former managers only"}],"answer":"b","explain":"\"portfolio showing at least two user-testing case studies (academic capstone projects welcome).\""},{"id":"tr152","partId":"tr-p7s","passageId":"p7s-3","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What is NOT listed as a job benefit?","options":[{"v":"a","t":"A. Two remote work days per week"},{"v":"b","t":"B. An annual $600 learning stipend"},{"v":"c","t":"C. Company-provided housing"},{"v":"d","t":"D. Full health coverage"}],"answer":"c","explain":"Housing is never mentioned among the listed benefits."},{"id":"tr153","partId":"tr-p7s","passageId":"p7s-3","category":"Part 7 · Single Passages","inputType":"choice","prompt":"When is the application deadline?","options":[{"v":"a","t":"A. October 18"},{"v":"b","t":"B. November 12"},{"v":"c","t":"C. December 1"},{"v":"d","t":"D. Rolling with no deadline"}],"answer":"b","explain":"\"Apply by November 12 at careers.novabyte.io.\""},{"id":"tr154","partId":"tr-p7s","passageId":"p7s-4","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What is the minimum monthly cycling requirement to earn the $45 bonus?","options":[{"v":"a","t":"A. 5 days per month"},{"v":"b","t":"B. 10 days per month"},{"v":"c","t":"C. 15 days per month"},{"v":"d","t":"D. Every weekday"}],"answer":"b","explain":"\"cycle to the office at least ten days per month.\""},{"id":"tr155","partId":"tr-p7s","passageId":"p7s-4","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What service will Velox Bike Clinic provide every second Friday?","options":[{"v":"a","t":"A. Free bicycle rentals"},{"v":"b","t":"B. Complimentary bike tune-ups in the courtyard"},{"v":"c","t":"C. Helmet sales at 50% off"},{"v":"d","t":"D. Guided city bike tours"}],"answer":"b","explain":"\"complimentary tune-ups from Velox Bike Clinic every second Friday.\""},{"id":"tr156","partId":"tr-p7s","passageId":"p7s-4","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Why should participating employees register their bicycle frame number?","options":[{"v":"a","t":"A. To enter a prize draw"},{"v":"b","t":"B. To activate badge access for showers and indoor bike lockers"},{"v":"c","t":"C. To apply for municipal tax rebates"},{"v":"d","t":"D. To purchase theft insurance"}],"answer":"b","explain":"\"so Security can activate your badge for the heated ground-floor shower rooms and indoor bike lockers.\""},{"id":"tr157","partId":"tr-p7s","passageId":"p7s-5","category":"Part 7 · Single Passages","inputType":"choice","prompt":"How long do most repairs take at QuickFix Campus Lab?","options":[{"v":"a","t":"A. 30 minutes"},{"v":"b","t":"B. Within 3 hours"},{"v":"c","t":"C. Two business days"},{"v":"d","t":"D. One full week"}],"answer":"b","explain":"\"repair most screens, batteries, and charging ports within three hours.\""},{"id":"tr158","partId":"tr-p7s","passageId":"p7s-5","category":"Part 7 · Single Passages","inputType":"choice","prompt":"How much does a diagnostic check cost if a customer decides not to proceed with a repair?","options":[{"v":"a","t":"A. $0 (Free)"},{"v":"b","t":"B. $15"},{"v":"c","t":"C. $49"},{"v":"d","t":"D. $89"}],"answer":"a","explain":"\"Free diagnostic check (no fee if you decline repair).\""},{"id":"tr159","partId":"tr-p7s","passageId":"p7s-5","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What must university students show to receive 15% off labour?","options":[{"v":"a","t":"A. A printed coupon"},{"v":"b","t":"B. A valid student ID"},{"v":"c","t":"C. A previous repair receipt"},{"v":"d","t":"D. A professor’s email"}],"answer":"b","explain":"\"upon showing a valid student ID.\""},{"id":"tr160","partId":"tr-p7s","passageId":"p7s-6","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Why have many consulting firms shifted from short-haul flights to overnight trains?","options":[{"v":"a","t":"A. Airports banned business travellers"},{"v":"b","t":"B. Corporate sustainability pledges"},{"v":"c","t":"C. Train tickets are always free"},{"v":"d","t":"D. Flights take longer than ten hours"}],"answer":"b","explain":"\"Sustainability pledges have prompted major consultancies to replace short-haul flights.\""},{"id":"tr161","partId":"tr-p7s","passageId":"p7s-6","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Which amenity is mentioned in the newly upgraded mini-cabins?","options":[{"v":"a","t":"A. In-cabin swimming pools"},{"v":"b","t":"B. Ergonomic work desks and satellite Wi-Fi"},{"v":"c","t":"C. Complimentary bicycles"},{"v":"d","t":"D. Private conference halls"}],"answer":"b","explain":"\"acoustic insulation, ergonomic work desks, and high-speed satellite Wi-Fi.\""},{"id":"tr162","partId":"tr-p7s","passageId":"p7s-6","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What upcoming improvement do analysts expect next spring?","options":[{"v":"a","t":"A. Double-decker dining cars"},{"v":"b","t":"B. Unified cross-border ticket booking platforms"},{"v":"c","t":"C. Free overnight stays at station hotels"},{"v":"d","t":"D. Supersonic rail tunnels"}],"answer":"b","explain":"\"once unified cross-border booking platforms launch next spring.\""},{"id":"tr163","partId":"tr-p7s","passageId":"p7s-7","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Why is BrightEdu exempt from the upcoming 8% price increase?","options":[{"v":"a","t":"A. It paid in cash"},{"v":"b","t":"B. It has been a partner for three consecutive years"},{"v":"c","t":"C. It referred ten other schools"},{"v":"d","t":"D. It uses fewer than 10 seats"}],"answer":"b","explain":"\"Because BrightEdu has been a partner for three consecutive years.\""},{"id":"tr164","partId":"tr-p7s","passageId":"p7s-7","category":"Part 7 · Single Passages","inputType":"choice","prompt":"How much does the 75-seat Campus Plan cost per year?","options":[{"v":"a","t":"A. $4,200"},{"v":"b","t":"B. $4,536"},{"v":"c","t":"C. $5,600"},{"v":"d","t":"D. $6,400"}],"answer":"c","explain":"\"75-seat Campus Plan ($5,600/year).\""},{"id":"tr165","partId":"tr-p7s","passageId":"p7s-7","category":"Part 7 · Single Passages","inputType":"choice","prompt":"By what date should BrightEdu reply to upgrade smoothly without service interruption?","options":[{"v":"a","t":"A. July 1"},{"v":"b","t":"B. July 20"},{"v":"c","t":"C. July 31"},{"v":"d","t":"D. August 15"}],"answer":"b","explain":"\"reply with a signed purchase order by July 20.\""},{"id":"tr166","partId":"tr-p7s","passageId":"p7s-8","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Which workshop provides participants with a kit they can take home?","options":[{"v":"a","t":"A. Intro to 3D Printing & CAD"},{"v":"b","t":"B. Soldering & Arduino Sensors"},{"v":"c","t":"C. Laser-Cut Wood Packaging"},{"v":"d","t":"D. Repair Café"}],"answer":"b","explain":"\"Oct 14: Soldering & Arduino Sensors — $35 (Take-home kit included).\""},{"id":"tr167","partId":"tr-p7s","passageId":"p7s-8","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Which event has no mandatory registration fee?","options":[{"v":"a","t":"A. Oct 7 workshop"},{"v":"b","t":"B. Oct 14 workshop"},{"v":"c","t":"C. Oct 21 workshop"},{"v":"d","t":"D. Oct 28 Repair Café"}],"answer":"d","explain":"\"Oct 28: Repair Café — Free (Donations welcome).\""},{"id":"tr168","partId":"tr-p7s","passageId":"p7s-8","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What safety rule applies to every workshop?","options":[{"v":"a","t":"A. Bringing a personal laptop"},{"v":"b","t":"B. Wearing closed-toe shoes"},{"v":"c","t":"C. Having prior engineering certification"},{"v":"d","t":"D. Signing up in pairs"}],"answer":"b","explain":"\"Closed-toe shoes are mandatory inside the workshop studio.\""},{"id":"tr169","partId":"tr-p7s","passageId":"p7s-9","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What visual issue did Linh discover on her iPhone?","options":[{"v":"a","t":"A. Flashcards failed to flip"},{"v":"b","t":"B. The Boxing Arena score badge slightly overlapped the HP bar"},{"v":"c","t":"C. Dark mode buttons disappeared"},{"v":"d","t":"D. Audio refused to play"}],"answer":"b","explain":"\"Boxing Arena score badge slightly overlaps the HP bar in portrait mode.\""},{"id":"tr170","partId":"tr-p7s","passageId":"p7s-9","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Who volunteered to write the CSS fix?","options":[{"v":"a","t":"A. Tuan"},{"v":"b","t":"B. Linh"},{"v":"c","t":"C. Ken"},{"v":"d","t":"D. An external contractor"}],"answer":"c","explain":"Ken: \"I can push a two-line CSS flexbox fix in five minutes.\""},{"id":"tr171","partId":"tr-p7s","passageId":"p7s-9","category":"Part 7 · Single Passages","inputType":"choice","prompt":"When does the team agree to release to production?","options":[{"v":"a","t":"A. 3:15 P.M."},{"v":"b","t":"B. 4:00 P.M."},{"v":"c","t":"C. Tomorrow morning"},{"v":"d","t":"D. Next Friday"}],"answer":"b","explain":"\"hold production release until 4:00 P.M.\""},{"id":"tr172","partId":"tr-p7s","passageId":"p7s-10","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What is the main topic of the article?","options":[{"v":"a","t":"A. Organic dairy export tariffs"},{"v":"b","t":"B. Hydroponic herb cabinets installed inside supermarkets"},{"v":"c","t":"C. Home gardening mobile apps"},{"v":"d","t":"D. Plastic recycling laws in Asia"}],"answer":"b","explain":"Explains supermarkets adopting LeafCube vertical hydroponic herb cabinets."},{"id":"tr173","partId":"tr-p7s","passageId":"p7s-10","category":"Part 7 · Single Passages","inputType":"choice","prompt":"Which benefit is reported by stores using LeafCube cabinets?","options":[{"v":"a","t":"A. 80% reduction in plastic clamshell packaging"},{"v":"b","t":"B. Zero electricity consumption"},{"v":"c","t":"C. Double the store parking area"},{"v":"d","t":"D. Lower staff wages"}],"answer":"a","explain":"\"eighty percent drop in plastic clamshell packaging and virtually zero transport spoilage.\""},{"id":"tr174","partId":"tr-p7s","passageId":"p7s-10","category":"Part 7 · Single Passages","inputType":"choice","prompt":"What drawback is mentioned for small independent grocers?","options":[{"v":"a","t":"A. Customers dislike fresh basil"},{"v":"b","t":"B. High upfront cabinet leasing fees"},{"v":"c","t":"C. Shortage of mineral water"},{"v":"d","t":"D. Frequent glass breakage"}],"answer":"b","explain":"\"upfront cabinet leasing fees remain steep for independent corner grocers.\""},{"id":"tr175","partId":"tr-p7s","passageId":"p7s-10","category":"Part 7 · Single Passages","inputType":"choice","prompt":"How quickly do large supermarkets typically recover their investment?","options":[{"v":"a","t":"A. Within 3 months"},{"v":"b","t":"B. Within 6 months"},{"v":"c","t":"C. Within 14 months"},{"v":"d","t":"D. Within 5 years"}],"answer":"c","explain":"\"recover costs within fourteen months.\""},{"id":"tr176","partId":"tr-p7d","passageId":"p7d-1","category":"Part 7 · Double Passages","inputType":"choice","prompt":"What problem did Hannah Ngo report regarding Order #4092?","options":[{"v":"a","t":"A. Two chairs were missing wheels"},{"v":"b","t":"B. One 4K conference monitor arrived with a cracked screen"},{"v":"c","t":"C. The invoice was sent to the wrong address"},{"v":"d","t":"D. The delivery arrived one week late"}],"answer":"b","explain":"Doc 1: \"one of the two 4K conference monitors arrived with a cracked screen.\""},{"id":"tr177","partId":"tr-p7d","passageId":"p7d-1","category":"Part 7 · Double Passages","inputType":"choice","prompt":"When is the replacement monitor scheduled to arrive?","options":[{"v":"a","t":"A. March 12 at 5:00 P.M."},{"v":"b","t":"B. March 13 at noon"},{"v":"c","t":"C. March 14 at 10:00 A.M."},{"v":"d","t":"D. March 27 at 9:00 A.M."}],"answer":"c","explain":"Doc 2: \"ETA March 14, 10:00 A.M.\" (meeting Hannah’s Friday deadline)."},{"id":"tr178","partId":"tr-p7d","passageId":"p7d-1","category":"Part 7 · Double Passages","inputType":"choice","prompt":"How much was deducted for the 15% Corporate Loyalty Discount?","options":[{"v":"a","t":"A. $180"},{"v":"b","t":"B. $270"},{"v":"c","t":"C. $405"},{"v":"d","t":"D. $450"}],"answer":"c","explain":"Doc 2: \"Corporate Loyalty Discount (15%): -$405.\""},{"id":"tr179","partId":"tr-p7d","passageId":"p7d-1","category":"Part 7 · Double Passages","inputType":"choice","prompt":"What is the final balance BrightStudio must pay on Invoice #4092-R?","options":[{"v":"a","t":"A. $1,800"},{"v":"b","t":"B. $2,295"},{"v":"c","t":"C. $2,700"},{"v":"d","t":"D. $3,105"}],"answer":"b","explain":"Doc 2: \"Final Balance Due: $2,295\" (Express shipping fee waived)."},{"id":"tr180","partId":"tr-p7d","passageId":"p7d-1","category":"Part 7 · Double Passages","inputType":"choice","prompt":"By what date is payment due according to Document 2?","options":[{"v":"a","t":"A. March 14"},{"v":"b","t":"B. March 20"},{"v":"c","t":"C. March 27"},{"v":"d","t":"D. April 13"}],"answer":"c","explain":"Issued March 13 + 14 days = March 27."},{"id":"tr181","partId":"tr-p7d","passageId":"p7d-2","category":"Part 7 · Double Passages","inputType":"choice","prompt":"What equipment is included in the Lotus Ballroom rental fee?","options":[{"v":"a","t":"A. A live-stream camera crew"},{"v":"b","t":"B. A stage and dual projectors"},{"v":"c","t":"C. 150 laptops"},{"v":"d","t":"D. Simultaneous translation booths"}],"answer":"b","explain":"Doc 1: \"includes stage & dual projectors.\""},{"id":"tr182","partId":"tr-p7d","passageId":"p7d-2","category":"Part 7 · Double Passages","inputType":"choice","prompt":"Which optional item did Kevin Vo decline?","options":[{"v":"a","t":"A. Buffet lunch"},{"v":"b","t":"B. Morning coffee break"},{"v":"c","t":"C. Hotel live-stream video crew ($650)"},{"v":"d","t":"D. Lotus Ballroom"}],"answer":"c","explain":"Doc 2: \"bring our own university media team instead of hiring the hotel’s video crew.\""},{"id":"tr183","partId":"tr-p7d","passageId":"p7d-2","category":"Part 7 · Double Passages","inputType":"choice","prompt":"How many guests does Kevin now expect at the forum?","options":[{"v":"a","t":"A. 120"},{"v":"b","t":"B. 135"},{"v":"c","t":"C. 150"},{"v":"d","t":"D. 165"}],"answer":"b","explain":"Doc 2: \"registrations just rose to 135 attendees.\""},{"id":"tr184","partId":"tr-p7d","passageId":"p7d-2","category":"Part 7 · Double Passages","inputType":"choice","prompt":"What will the updated Full-Day Catering cost be for 135 guests at $32 each?","options":[{"v":"a","t":"A. $3,840"},{"v":"b","t":"B. $4,120"},{"v":"c","t":"C. $4,320"},{"v":"d","t":"D. $4,800"}],"answer":"c","explain":"Cross-doc calculation: 135 × $32 = $4,320."},{"id":"tr185","partId":"tr-p7d","passageId":"p7d-2","category":"Part 7 · Double Passages","inputType":"choice","prompt":"By what date must any final headcount changes be submitted?","options":[{"v":"a","t":"A. October 10"},{"v":"b","t":"B. November 1"},{"v":"c","t":"C. November 7"},{"v":"d","t":"D. November 8"}],"answer":"b","explain":"Event Nov 8 minus 7 days = November 1."},{"id":"tr186","partId":"tr-p7t","passageId":"p7t-1","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Why did Dr. Minh Pham pay $0 for his expo pass?","options":[{"v":"a","t":"A. He registered six months early"},{"v":"b","t":"B. He holds an Academic Speaker pass"},{"v":"c","t":"C. His university sponsored the venue"},{"v":"d","t":"D. He won a social media giveaway"}],"answer":"b","explain":"Doc 2: \"Pass Type: Academic Speaker ($0 — Waived).\""},{"id":"tr187","partId":"tr-p7t","passageId":"p7t-1","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Which afternoon session did Dr. Pham register for?","options":[{"v":"a","t":"A. Track A: Speech AI Labs"},{"v":"b","t":"B. Track B: Exam Integrity"},{"v":"c","t":"C. Hands-on Prompt Engineering Lab"},{"v":"d","t":"D. Closing Networking Mixer"}],"answer":"c","explain":"Doc 2: \"Selected Afternoon Workshop: Hands-on Prompt Engineering Lab.\""},{"id":"tr188","partId":"tr-p7t","passageId":"p7t-1","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Why was the 13:30 workshop relocated?","options":[{"v":"a","t":"A. Lab 105 lost Wi-Fi"},{"v":"b","t":"B. Registrations exceeded the original 30-seat capacity"},{"v":"c","t":"C. The speaker requested a smaller room"},{"v":"d","t":"D. Renovations closed the first floor"}],"answer":"b","explain":"Doc 1 says Lab 105 max 30 seats; Doc 3 says registrations reached 48."},{"id":"tr189","partId":"tr-p7t","passageId":"p7t-1","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"In which room will Dr. Pham now attend his 13:30 workshop?","options":[{"v":"a","t":"A. Auditorium"},{"v":"b","t":"B. Lab 105"},{"v":"c","t":"C. Room 201"},{"v":"d","t":"D. Room 204"}],"answer":"d","explain":"Doc 3: \"relocating the 13:30 session to Room 204.\""},{"id":"tr190","partId":"tr-p7t","passageId":"p7t-1","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Where can Dr. Pham collect his vegetarian lunch at 12:15?","options":[{"v":"a","t":"A. On the Sky Terrace"},{"v":"b","t":"B. Inside Lab 105"},{"v":"c","t":"C. Outside the Auditorium"},{"v":"d","t":"D. At the registration desk"}],"answer":"c","explain":"Doc 2 Vegetarian + Doc 3: \"Vegetarian lunch boxes will be distributed right outside the Auditorium at 12:15.\""},{"id":"tr191","partId":"tr-p7t","passageId":"p7t-2","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"What is NOT covered by the CarePlus warranty?","options":[{"v":"a","t":"A. A creaking folding hinge"},{"v":"b","t":"B. Battery failure in year one"},{"v":"c","t":"C. Water immersion damage"},{"v":"d","t":"D. Manufacturing defects"}],"answer":"c","explain":"Doc 1: \"(excludes water immersion).\""},{"id":"tr192","partId":"tr-p7t","passageId":"p7t-2","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"What feature of the AQ-Pro2 did Owen Park praise?","options":[{"v":"a","t":"A. Its built-in radio tuner"},{"v":"b","t":"B. Sound isolation and ear-cushion comfort"},{"v":"c","t":"C. Waterproof swimming mode"},{"v":"d","t":"D. Ultra-low $50 price"}],"answer":"b","explain":"Doc 2: \"Sound isolation is superb and the ear cushions stay comfortable for hours.\""},{"id":"tr193","partId":"tr-p7t","passageId":"p7t-2","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Why does Owen’s headphone issue qualify for free warranty support?","options":[{"v":"a","t":"A. He bought an extended 5-year plan"},{"v":"b","t":"B. The defect occurred 7 months after purchase, inside the 2-year warranty"},{"v":"c","t":"C. He posted a 5-star review"},{"v":"d","t":"D. He works for the manufacturer"}],"answer":"b","explain":"Doc 1 (2-year warranty) + Doc 2 (7 months) + Doc 3."},{"id":"tr194","partId":"tr-p7t","passageId":"p7t-2","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"What will the support team send Owen once he shares his order number?","options":[{"v":"a","t":"A. A full cash refund"},{"v":"b","t":"B. A replacement headband unit and complimentary velvet earpads"},{"v":"c","t":"C. A new aeroplane adapter only"},{"v":"d","t":"D. A repair toolkit"}],"answer":"b","explain":"Doc 3: \"reinforced replacement headband unit free of charge—plus a complimentary pair of velvet earpads.\""},{"id":"tr195","partId":"tr-p7t","passageId":"p7t-2","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Approximately how much battery life does the AQ-Pro2 offer with noise cancellation enabled?","options":[{"v":"a","t":"A. 12 hours"},{"v":"b","t":"B. 24 hours"},{"v":"c","t":"C. 42 hours"},{"v":"d","t":"D. 60 hours"}],"answer":"c","explain":"Doc 1: \"Battery: 42 hours ANC on.\""},{"id":"tr196","partId":"tr-p7t","passageId":"p7t-3","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"By what deadline must staff finish labelling their moving crates?","options":[{"v":"a","t":"A. May 19 at 9:00 A.M."},{"v":"b","t":"B. May 23 at 4:00 P.M."},{"v":"c","t":"C. May 24 at noon"},{"v":"d","t":"D. May 25 at 6:00 P.M."}],"answer":"b","explain":"Doc 1: \"before 4:00 P.M. on Friday, May 23.\""},{"id":"tr197","partId":"tr-p7t","passageId":"p7t-3","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"How many total desks are listed across Floors 2 to 4 at GreenPark Hub?","options":[{"v":"a","t":"A. 105 desks"},{"v":"b","t":"B. 135 desks"},{"v":"c","t":"C. 140 desks"},{"v":"d","t":"D. 350 desks"}],"answer":"b","explain":"Doc 2 sum: 40 + 65 + 30 = 135 desks (fits under SwiftMove’s 140-workstation cap!)."},{"id":"tr198","partId":"tr-p7t","passageId":"p7t-3","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Which floor will the Product Design team occupy at GreenPark Hub?","options":[{"v":"a","t":"A. Floor 1"},{"v":"b","t":"B. Floor 2"},{"v":"c","t":"C. Floor 3"},{"v":"d","t":"D. Floor 4"}],"answer":"c","explain":"Doc 2: \"Floor 3: Engineering & Product Design.\""},{"id":"tr199","partId":"tr-p7t","passageId":"p7t-3","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"Who will transport the company’s server racks?","options":[{"v":"a","t":"A. SwiftMove Commercial"},{"v":"b","t":"B. SecureIT Specialists"},{"v":"c","t":"C. Internal HR staff"},{"v":"d","t":"D. Building security"}],"answer":"b","explain":"Doc 2: \"transported separately by SecureIT Specialists\" + Doc 3 excludes IT server racks."},{"id":"tr200","partId":"tr-p7t","passageId":"p7t-3","category":"Part 7 · Triple Passages","inputType":"choice","prompt":"When will SwiftMove collect the empty reusable crates?","options":[{"v":"a","t":"A. Friday afternoon"},{"v":"b","t":"B. Saturday morning"},{"v":"c","t":"C. Sunday evening"},{"v":"d","t":"D. The following Wednesday"}],"answer":"c","explain":"Doc 3: \"Sunday evening empty-crate pickup.\""}]}]}};
 
   const $ = id => document.getElementById(id);
   const lobbyHeadEl   = $('meLobbyHead');
@@ -12084,6 +12363,7 @@
   let secIdx = 0;
   let qIdx = 0;
   let activePartId = '';
+  let activePassageKey = '';
   let answers = {};
   let flags = {};
   let secRemaining = 0;
@@ -12092,6 +12372,59 @@
   let audioState = 'ready';
   let audioPlayToken = 0;
   let examStartedAt = 0;
+  let lastReviewItems = [];
+  let reviewFilter = 'all';
+
+  /* Official British Council / IDP Academic Raw-Score-to-Band Conversion Tables (/40) */
+  function ieltsListeningBand(correct) {
+    if (correct >= 39) return 9.0;
+    if (correct >= 37) return 8.5;
+    if (correct >= 35) return 8.0;
+    if (correct >= 32) return 7.5;
+    if (correct >= 30) return 7.0;
+    if (correct >= 26) return 6.5;
+    if (correct >= 23) return 6.0;
+    if (correct >= 18) return 5.5;
+    if (correct >= 16) return 5.0;
+    if (correct >= 13) return 4.5;
+    if (correct >= 10) return 4.0;
+    if (correct >= 6)  return 3.5;
+    if (correct >= 4)  return 3.0;
+    return correct > 0 ? 2.5 : 0.0;
+  }
+
+  function ieltsReadingBand(correct) {
+    if (correct >= 39) return 9.0;
+    if (correct >= 37) return 8.5;
+    if (correct >= 35) return 8.0;
+    if (correct >= 33) return 7.5;
+    if (correct >= 30) return 7.0;
+    if (correct >= 27) return 6.5;
+    if (correct >= 23) return 6.0;
+    if (correct >= 19) return 5.5;
+    if (correct >= 15) return 5.0;
+    if (correct >= 13) return 4.5;
+    if (correct >= 10) return 4.0;
+    if (correct >= 8)  return 3.5;
+    if (correct >= 6)  return 3.0;
+    return correct > 0 ? 2.5 : 0.0;
+  }
+
+  /* Official ETS TOEIC Curved Scale (5–495 per 100-question section) */
+  function toeicScaledScore(correct, isListening) {
+    const c = Math.max(0, Math.min(100, Math.round(correct)));
+    if (c === 0) return 5;
+    if (isListening) {
+      if (c >= 93) return 495;
+      return Math.min(495, Math.max(5, Math.round((15 + c * 5.2) / 5) * 5));
+    }
+    if (c >= 97) return 495;
+    return Math.min(495, Math.max(5, Math.round((5 + c * 5.05) / 5) * 5));
+  }
+
+  function getQuestionNumber(section, idx) {
+    return (section.startNumber || 1) + idx;
+  }
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -12253,11 +12586,14 @@
   function renderPartTabs(section) {
     if (!partTabsEl) return;
     const parts = section.parts || [];
-    partTabsEl.innerHTML = parts.map(p =>
-      '<button type="button" class="me-part-tab' + (p.id === activePartId ? ' is-active' : '') + '" data-me-part="' + esc(p.id) + '">' +
-        esc(p.label) +
-      '</button>'
-    ).join('');
+    const qs = section.questions || [];
+    partTabsEl.innerHTML = parts.map(p => {
+      const partQs = qs.filter(q => q.partId === p.id);
+      const partDone = partQs.filter(q => String(answers[q.id] || '').trim().length > 0).length;
+      return '<button type="button" class="me-part-tab' + (p.id === activePartId ? ' is-active' : '') + '" data-me-part="' + esc(p.id) + '">' +
+        esc(p.label) + '<span class="me-part-count">' + partDone + '/' + partQs.length + '</span>' +
+      '</button>';
+    }).join('');
     const curPart = parts.find(p => p.id === activePartId) || parts[0];
     if (curPart) {
       if (partHeadEl) partHeadEl.textContent = curPart.label;
@@ -12265,8 +12601,31 @@
     }
   }
 
-  function renderStimulus(section) {
+  function updateListeningVisualSlot(section, q) {
+    const slot = document.getElementById('meListeningVisualSlot');
+    if (!slot) return;
+    if (q && q.photoKey && section.photosMap && section.photosMap[q.photoKey]) {
+      const qNum = getQuestionNumber(section, qIdx);
+      slot.hidden = false;
+      slot.innerHTML =
+        '<div class="me-photo-card">' +
+          '<strong style="font-size:0.82rem;display:block;margin-bottom:8px">PART 1 · Official Photograph — Question ' + qNum + ' of 6</strong>' +
+          section.photosMap[q.photoKey] +
+        '</div>';
+      return;
+    }
+    if (q && q.graphicHtml) {
+      slot.hidden = false;
+      slot.innerHTML = q.graphicHtml;
+      return;
+    }
+    slot.hidden = true;
+    slot.innerHTML = '';
+  }
+
+  function renderStimulus(section, currentQ) {
     const partObj = (section.parts || []).find(p => p.id === activePartId) || (section.parts && section.parts[0]);
+    const q = currentQ || (section.questions && section.questions[qIdx]);
 
     if (section.type === 'listening') {
       const btnText = audioState === 'ready'
@@ -12274,13 +12633,6 @@
         : audioState === 'playing'
           ? '🔊 Recording Playing — Single Play Only (Locked)…'
           : '🔒 Recording Ended (No Replay)';
-      const allPhotos = (section.parts || []).reduce((acc, p) => acc.concat((p.photos || []).map(svg => ({ partId: p.id, svg }))), []);
-      const photoHtml = allPhotos.length
-        ? '<div class="me-photo-card" id="mePhotoCard"' + (allPhotos.some(x => x.partId === activePartId) ? '' : ' hidden') + '>' +
-            '<strong style="font-size:0.82rem;display:block;margin-bottom:8px">PART 1 · Official Photographs (Photo 1 &amp; Photo 2)</strong>' +
-            '<div style="display:grid;gap:10px">' + allPhotos.map(x => x.svg).join('') + '</div>' +
-          '</div>'
-        : '';
 
       stimulusEl.innerHTML =
         '<div class="me-cbt-toolbar-inline">' +
@@ -12298,14 +12650,16 @@
           '<span style="font-size:0.78rem;opacity:0.76" id="meAudioSegLabel">Read-only progress bar — seeking and pausing are disabled</span>' +
           '<button type="button" class="btn btn-primary" id="meAudioPlayBtn"' + (audioState !== 'ready' ? ' disabled' : '') + '>' + btnText + '</button>' +
         '</div>' +
-        photoHtml;
+        '<div id="meListeningVisualSlot" hidden></div>';
 
       const pBtn = document.getElementById('meAudioPlayBtn');
       if (pBtn) pBtn.addEventListener('click', () => startOneShotAudio(section));
+      updateListeningVisualSlot(section, q);
       return;
     }
 
     if (section.type === 'writing' && partObj) {
+      const svgMarkup = partObj.chartSvg || (partObj.chartSvgKey === 'IELTS_TASK1_CHART' ? IELTS_TASK1_CHART : '');
       stimulusEl.innerHTML =
         '<div class="me-cbt-toolbar-inline">' +
           '<strong style="font-size:0.82rem;letter-spacing:0.06em;text-transform:uppercase">✍️ Official Writing Prompt</strong>' +
@@ -12313,30 +12667,33 @@
         '</div>' +
         '<h2 style="font-size:1.08rem;margin:0 0 12px">' + esc(partObj.promptTitle) + '</h2>' +
         '<p style="margin:0 0 12px;font-weight:600">' + esc(partObj.promptText) + '</p>' +
-        (partObj.chartSvg ? '<div class="me-chart-card">' + partObj.chartSvg + '</div>' : '') +
+        (svgMarkup ? '<div class="me-chart-card">' + svgMarkup + '</div>' : '') +
         '<div style="margin-top:14px;padding:10px 12px;border-radius:6px;border:1px solid var(--cbt-border);background:var(--cbt-bg);font-size:0.8rem">' +
           '<strong>Timing guideline:</strong> Spend approximately 20 minutes on Task 1 (at least 150 words) and 40 minutes on Task 2 (at least 250 words). Your writing is evaluated automatically upon submission.' +
         '</div>';
       return;
     }
 
-    /* Official Reading Passage with Highlight & Clear tools */
-    if (partObj) {
-      stimulusEl.innerHTML =
-        '<div class="me-cbt-toolbar-inline">' +
-          '<strong style="font-size:0.82rem;letter-spacing:0.06em;text-transform:uppercase">📖 Reading Passage</strong>' +
-          '<div class="row" style="gap:6px">' +
-            '<button type="button" class="me-cbt-hl-btn" id="meBtnHighlight">🖍 Highlight Selection</button>' +
-            '<button type="button" class="me-cbt-hl-btn" id="meBtnClearHl">Clear</button>' +
-          '</div>' +
+    /* Official Reading Passage (supports both Part-level passages & per-question passagesMap for TOEIC Part 6/7) */
+    const dynamicPassage = (q && q.passageId && section.passagesMap) ? section.passagesMap[q.passageId] : null;
+    const pTitle = dynamicPassage ? dynamicPassage.title : (partObj ? (partObj.passageTitle || section.title) : section.title);
+    const pParas = dynamicPassage ? dynamicPassage.paragraphs : (partObj ? (partObj.paragraphs || []) : []);
+    activePassageKey = (q && q.passageId) ? q.passageId : (partObj ? partObj.id : '');
+
+    stimulusEl.innerHTML =
+      '<div class="me-cbt-toolbar-inline">' +
+        '<strong style="font-size:0.82rem;letter-spacing:0.06em;text-transform:uppercase">📖 Reading Passage</strong>' +
+        '<div class="row" style="gap:6px">' +
+          '<button type="button" class="me-cbt-hl-btn" id="meBtnHighlight">🖍 Highlight Selection</button>' +
+          '<button type="button" class="me-cbt-hl-btn" id="meBtnClearHl">Clear</button>' +
         '</div>' +
-        '<h2 style="font-size:1.14rem;margin:0 0 14px">' + esc(partObj.passageTitle || section.title) + '</h2>' +
-        '<div class="me-reading-passage">' + (partObj.paragraphs || []).map(p => '<p style="margin:0">' + p + '</p>').join('') + '</div>';
-      const hlBtn = document.getElementById('meBtnHighlight');
-      const clrBtn = document.getElementById('meBtnClearHl');
-      if (hlBtn) hlBtn.addEventListener('click', highlightSelectedPassageText);
-      if (clrBtn) clrBtn.addEventListener('click', clearPassageHighlights);
-    }
+      '</div>' +
+      '<h2 style="font-size:1.12rem;margin:0 0 14px">' + esc(pTitle) + '</h2>' +
+      '<div class="me-reading-passage">' + pParas.map(p => '<p style="margin:0">' + p + '</p>').join('') + '</div>';
+    const hlBtn = document.getElementById('meBtnHighlight');
+    const clrBtn = document.getElementById('meBtnClearHl');
+    if (hlBtn) hlBtn.addEventListener('click', highlightSelectedPassageText);
+    if (clrBtn) clrBtn.addEventListener('click', clearPassageHighlights);
   }
 
   function renderPaletteAndQuestion() {
@@ -12344,27 +12701,34 @@
     const section = activeExam.sections[secIdx];
     const qs = section.questions;
     const q = qs[qIdx];
+    const displayNum = getQuestionNumber(section, qIdx);
 
-    if (q.partId && q.partId !== activePartId) {
+    const partChanged = Boolean(q.partId && q.partId !== activePartId);
+    if (partChanged) {
       activePartId = q.partId;
-      renderPartTabs(section);
-      if (section.type !== 'listening') {
-        renderStimulus(section);
-      } else {
-        const photoCard = document.getElementById('mePhotoCard');
-        const curPart = (section.parts || []).find(p => p.id === activePartId);
-        if (photoCard) photoCard.hidden = !(curPart && curPart.photos && curPart.photos.length);
+    }
+    renderPartTabs(section);
+
+    if (section.type === 'listening') {
+      updateListeningVisualSlot(section, q);
+    } else {
+      const nextPassageKey = q.passageId || activePartId;
+      if (partChanged || nextPassageKey !== activePassageKey) {
+        renderStimulus(section, q);
       }
     }
 
     const doneCount = qs.filter(item => String(answers[item.id] || '').trim().length > 0).length;
     if (answeredEl) answeredEl.textContent = doneCount + ' / ' + qs.length + ' answered';
 
-    paletteEl.innerHTML = qs.map((item, idx) => {
+    /* Hiển thị dãy số câu hỏi gọn gàng theo đúng Part đang mở (chuẩn CD-IELTS & TOEIC) */
+    const visibleItems = qs.map((item, idx) => ({ item, idx })).filter(x => !activePartId || x.item.partId === activePartId);
+    paletteEl.innerHTML = visibleItems.map(({ item, idx }) => {
       const answered = String(answers[item.id] || '').trim().length > 0;
       const flagged = Boolean(flags[item.id]);
+      const qNum = getQuestionNumber(section, idx);
       const cls = 'me-q-pill' + (idx === qIdx ? ' is-current' : (answered ? ' is-answered' : '')) + (flagged ? ' is-flagged' : '');
-      return '<button type="button" class="' + cls + '" data-me-q="' + idx + '" aria-label="Question ' + (idx + 1) + '">' + (idx + 1) + '</button>';
+      return '<button type="button" class="' + cls + '" data-me-q="' + idx + '" aria-label="Question ' + qNum + '">' + qNum + '</button>';
     }).join('');
 
     const curAns = answers[q.id] || '';
@@ -12394,13 +12758,14 @@
         '</div>';
     }
 
+    const lastNum = getQuestionNumber(section, qs.length - 1);
     stageEl.innerHTML =
       '<div class="me-cbt-qhead">' +
         '<div class="row" style="gap:10px;align-items:center">' +
-          '<span class="me-cbt-qnum-badge">' + (qIdx + 1) + '</span>' +
+          '<span class="me-cbt-qnum-badge">' + displayNum + '</span>' +
           '<span class="me-cbt-qcat">' + esc(q.category) + '</span>' +
         '</div>' +
-        '<span style="font-size:0.78rem;font-weight:700;opacity:0.74">Question ' + (qIdx + 1) + ' of ' + qs.length + '</span>' +
+        '<span style="font-size:0.78rem;font-weight:700;opacity:0.74">Question ' + displayNum + ' of ' + lastNum + '</span>' +
       '</div>' +
       '<p class="me-cbt-qprompt">' + esc(q.prompt) + '</p>' +
       inputHtml;
@@ -12412,6 +12777,7 @@
         const pill = paletteEl.querySelector('[data-me-q="' + qIdx + '"]');
         if (pill) pill.classList.toggle('is-answered', textInp.value.trim().length > 0);
         if (answeredEl) answeredEl.textContent = qs.filter(item => String(answers[item.id] || '').trim().length > 0).length + ' / ' + qs.length + ' answered';
+        renderPartTabs(section);
       });
     }
 
@@ -12425,6 +12791,7 @@
         const pill = paletteEl.querySelector('[data-me-q="' + qIdx + '"]');
         if (pill) pill.classList.toggle('is-answered', wc > 0);
         if (answeredEl) answeredEl.textContent = qs.filter(item => String(answers[item.id] || '').trim().length > 0).length + ' / ' + qs.length + ' answered';
+        renderPartTabs(section);
       });
     }
 
@@ -12443,6 +12810,7 @@
     const isSprint = timingSel && timingSel.value === 'sprint';
     secRemaining = isSprint ? (section.sprintSec || Math.round(section.durationSec / 3)) : section.durationSec;
     activePartId = (section.parts && section.parts[0]) ? section.parts[0].id : '';
+    activePassageKey = '';
 
     if (roomEl) roomEl.dataset.cbtExam = activeExam.id;
     if (roomBadgeEl) roomBadgeEl.textContent = activeExam.badge;
@@ -12502,36 +12870,50 @@
     return (q.answers || []).some(a => norm(a) === n);
   }
 
+  function renderReviewList() {
+    const revEl = $('meReviewList');
+    if (!revEl) return;
+    const filtered = lastReviewItems.filter(it => {
+      if (reviewFilter === 'wrong') return !it.ok;
+      if (reviewFilter === 'right') return it.ok;
+      return true;
+    });
+    revEl.innerHTML = filtered.length
+      ? filtered.map(it => it.html).join('')
+      : '<p class="small muted" style="margin:0">No items match this filter.</p>';
+  }
+
   function finishExam() {
     stopExamTimer();
     stopExamAudio();
     if (!activeExam) return;
 
     const catMap = {};
-    const reviewHtml = [];
+    const reviewEntries = [];
     const sectionScores = {};
     let totalObjCorrect = 0;
     let totalObjCount = 0;
-    let globalQNum = 0;
 
     activeExam.sections.forEach(sec => {
       let sCorrect = 0;
       let sTotal = 0;
-      sec.questions.forEach(q => {
-        globalQNum += 1;
+      sec.questions.forEach((q, idxInSec) => {
+        const displayNum = getQuestionNumber(sec, idxInSec);
         const uVal = answers[q.id] || '';
         if (q.inputType === 'essay') {
           const ev = scoreEssayQuick(uVal, q.minWords || 150);
           sectionScores[q.id] = ev;
-          reviewHtml.push(
-            '<div class="me-review-item ' + (ev.band >= 6.0 ? 'is-right' : 'is-wrong') + '">' +
-              '<div class="row" style="justify-content:space-between;margin-bottom:4px">' +
-                '<strong>✍️ ' + esc(q.category) + ' · Estimated Band ' + (ev.band ? ev.band.toFixed(1) : '0.0') + '</strong>' +
-                '<a href="ai-grader.html" class="small">Full 4-Criteria AI Review →</a>' +
-              '</div>' +
-              '<p class="small muted" style="margin:0">' + esc(ev.note) + '</p>' +
-            '</div>'
-          );
+          reviewEntries.push({
+            ok: ev.band >= 6.0,
+            html:
+              '<div class="me-review-item ' + (ev.band >= 6.0 ? 'is-right' : 'is-wrong') + '">' +
+                '<div class="row" style="justify-content:space-between;margin-bottom:4px">' +
+                  '<strong>✍️ ' + esc(q.category) + ' · Estimated Band ' + (ev.band ? ev.band.toFixed(1) : '0.0') + '</strong>' +
+                  '<a href="ai-grader.html" class="small">Full 4-Criteria AI Review →</a>' +
+                '</div>' +
+                '<p class="small muted" style="margin:0">' + esc(ev.note) + '</p>' +
+              '</div>'
+          });
           return;
         }
 
@@ -12555,17 +12937,19 @@
           rightLabel = q.answers[0];
         }
 
-        reviewHtml.push(
-          '<div class="me-review-item ' + (ok ? 'is-right' : 'is-wrong') + '">' +
-            '<div class="row" style="justify-content:space-between;margin-bottom:4px">' +
-              '<strong>' + (ok ? '✓ Correct' : '✕ Incorrect') + ' · Question ' + globalQNum + '</strong>' +
-              '<span class="tag tag-outline">' + esc(q.category) + '</span>' +
-            '</div>' +
-            '<p style="margin:0 0 6px;color:var(--heading);font-weight:600">' + esc(q.prompt) + '</p>' +
-            '<div class="small">Your answer: <strong>' + esc(userLabel) + '</strong>' + (ok ? '' : ' · Correct answer: <strong style="color:var(--success)">' + esc(rightLabel) + '</strong>') + '</div>' +
-            '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(q.explain) + '</p>' +
-          '</div>'
-        );
+        reviewEntries.push({
+          ok,
+          html:
+            '<div class="me-review-item ' + (ok ? 'is-right' : 'is-wrong') + '">' +
+              '<div class="row" style="justify-content:space-between;margin-bottom:4px">' +
+                '<strong>' + (ok ? '✓ Correct' : '✕ Incorrect') + ' · Question ' + displayNum + '</strong>' +
+                '<span class="tag tag-outline">' + esc(q.category) + '</span>' +
+              '</div>' +
+              '<p style="margin:0 0 6px;color:var(--heading);font-weight:600">' + esc(q.prompt) + '</p>' +
+              '<div class="small">Your answer: <strong>' + esc(userLabel) + '</strong>' + (ok ? '' : ' · Correct answer: <strong style="color:var(--success)">' + esc(rightLabel) + '</strong>') + '</div>' +
+              '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(q.explain) + '</p>' +
+            '</div>'
+        });
       });
       sectionScores[sec.id] = { correct: sCorrect, total: sTotal };
     });
@@ -12576,33 +12960,34 @@
     let detailLine = '';
 
     if (activeExam.id === 'ielts') {
-      const l = sectionScores['ielts-lis'] || { correct: 0, total: 12 };
-      const r = sectionScores['ielts-read'] || { correct: 0, total: 12 };
-      const lBand = roundHalf(3.5 + (l.correct / Math.max(1, l.total)) * 5.5);
-      const rBand = roundHalf(3.5 + (r.correct / Math.max(1, r.total)) * 5.5);
+      const l = sectionScores['ielts-lis'] || { correct: 0, total: 40 };
+      const r = sectionScores['ielts-read'] || { correct: 0, total: 40 };
+      const lBand = ieltsListeningBand(l.correct);
+      const rBand = ieltsReadingBand(r.correct);
       const w1 = sectionScores.iw1 ? sectionScores.iw1.band : 0;
       const w2 = sectionScores.iw2 ? sectionScores.iw2.band : 0;
       const hasWriting = w1 > 0 || w2 > 0;
       const wBand = hasWriting ? roundHalf((w1 + w2 * 2) / (w1 && w2 ? 3 : (w2 ? 2 : 1))) : null;
-      const overall = hasWriting ? roundHalf((lBand + rBand + wBand) / 3) : roundHalf((lBand + rBand) / 2);
+      const rawAvg = hasWriting ? (lBand + rBand + wBand) / 3 : (lBand + rBand) / 2;
+      const overall = Math.round(rawAvg * 2) / 2;
       scoreDisplay = 'Band ' + overall.toFixed(1);
-      detailLine = 'Listening: ' + lBand.toFixed(1) + ' · Reading: ' + rBand.toFixed(1) + (wBand ? ' · Writing: ' + wBand.toFixed(1) : '');
+      detailLine = 'Listening: ' + lBand.toFixed(1) + ' (' + l.correct + '/40) · Reading: ' + rBand.toFixed(1) + ' (' + r.correct + '/40)' + (wBand ? ' · Writing: ' + wBand.toFixed(1) : '');
       subScoreHtml =
-        '<div class="me-subscore-pill"><span>Listening (4 Parts)</span><strong>' + lBand.toFixed(1) + '</strong></div>' +
-        '<div class="me-subscore-pill"><span>Academic Reading (3 Passages)</span><strong>' + rBand.toFixed(1) + '</strong></div>' +
-        '<div class="me-subscore-pill"><span>Academic Writing (Task 1 &amp; 2)</span><strong>' + (wBand ? wBand.toFixed(1) : 'Skipped') + '</strong></div>';
+        '<div class="me-subscore-pill"><span>Listening (' + l.correct + '/40)</span><strong>' + lBand.toFixed(1) + '</strong></div>' +
+        '<div class="me-subscore-pill"><span>Academic Reading (' + r.correct + '/40)</span><strong>' + rBand.toFixed(1) + '</strong></div>' +
+        '<div class="me-subscore-pill"><span>Academic Writing (2 Tasks)</span><strong>' + (wBand ? wBand.toFixed(1) : 'Skipped') + '</strong></div>';
     } else {
-      const l = sectionScores['toeic-lis'] || { correct: 0, total: 12 };
-      const r = sectionScores['toeic-read'] || { correct: 0, total: 15 };
-      const lPts = Math.round((75 + (l.correct / Math.max(1, l.total)) * 420) / 5) * 5;
-      const rPts = Math.round((75 + (r.correct / Math.max(1, r.total)) * 420) / 5) * 5;
+      const l = sectionScores['toeic-lis'] || { correct: 0, total: 100 };
+      const r = sectionScores['toeic-read'] || { correct: 0, total: 100 };
+      const lPts = toeicScaledScore(l.correct, true);
+      const rPts = toeicScaledScore(r.correct, false);
       const totPts = Math.min(990, lPts + rPts);
       scoreDisplay = totPts + ' / 990';
-      detailLine = 'Listening ' + lPts + '/495 · Reading ' + rPts + '/495';
+      detailLine = 'Listening ' + lPts + '/495 (' + l.correct + '/100) · Reading ' + rPts + '/495 (' + r.correct + '/100)';
       subScoreHtml =
-        '<div class="me-subscore-pill"><span>TOEIC Listening (Parts 1–4)</span><strong>' + lPts + ' / 495</strong></div>' +
-        '<div class="me-subscore-pill"><span>TOEIC Reading (Parts 5–7)</span><strong>' + rPts + ' / 495</strong></div>' +
-        '<div class="me-subscore-pill"><span>Objective Accuracy</span><strong>' + totalObjCorrect + '/' + totalObjCount + ' (' + pct + '%)</strong></div>';
+        '<div class="me-subscore-pill"><span>TOEIC Listening (' + l.correct + '/100)</span><strong>' + lPts + ' / 495</strong></div>' +
+        '<div class="me-subscore-pill"><span>TOEIC Reading (' + r.correct + '/100)</span><strong>' + rPts + ' / 495</strong></div>' +
+        '<div class="me-subscore-pill"><span>Total Accuracy</span><strong>' + totalObjCorrect + '/' + totalObjCount + ' (' + pct + '%)</strong></div>';
     }
 
     const breakdown = Object.values(catMap).map(c => ({
@@ -12655,7 +13040,17 @@
       '</div>';
     }).join('');
 
-    $('meReviewList').innerHTML = reviewHtml.join('');
+    lastReviewItems = reviewEntries;
+    reviewFilter = 'all';
+    const filterBar = $('meReviewFilterBar');
+    if (filterBar) {
+      filterBar.querySelectorAll('[data-me-rev-filter]').forEach(b => {
+        const isAll = b.dataset.meRevFilter === 'all';
+        b.classList.toggle('btn-primary', isAll);
+        b.classList.toggle('btn-outline', !isAll);
+      });
+    }
+    renderReviewList();
 
     if (lobbyHeadEl) lobbyHeadEl.hidden = false;
     lobbyEl.hidden = true;
@@ -12742,19 +13137,28 @@
       const targetPart = btn.dataset.mePart;
       const section = activeExam.sections[secIdx];
       const firstQIdx = section.questions.findIndex(q => q.partId === targetPart);
-      activePartId = targetPart;
-      renderPartTabs(section);
-      if (section.type !== 'listening') {
-        renderStimulus(section);
-      } else {
-        const photoCard = document.getElementById('mePhotoCard');
-        const curPart = (section.parts || []).find(p => p.id === activePartId);
-        if (photoCard) photoCard.hidden = !(curPart && curPart.photos && curPart.photos.length);
-      }
       if (firstQIdx >= 0) {
         qIdx = firstQIdx;
         renderPaletteAndQuestion();
+      } else {
+        renderPartTabs(section);
+        if (section.type !== 'listening') renderStimulus(section);
       }
+    });
+  }
+
+  const revFilterBar = $('meReviewFilterBar');
+  if (revFilterBar) {
+    revFilterBar.addEventListener('click', e => {
+      const btn = e.target.closest('[data-me-rev-filter]');
+      if (!btn) return;
+      reviewFilter = btn.dataset.meRevFilter || 'all';
+      revFilterBar.querySelectorAll('[data-me-rev-filter]').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('btn-primary', on);
+        b.classList.toggle('btn-outline', !on);
+      });
+      renderReviewList();
     });
   }
 
@@ -12886,6 +13290,41 @@
       prompt: 'Describe a park or green space in your city that you enjoy visiting. Say where it is, what people do there, and why it is important to local residents.',
       keywords: ['park', 'green', 'city', 'visit', 'relax', 'exercise', 'trees', 'air', 'residents', 'weekend', 'peaceful', 'important'],
       sample: "Actually, my favorite green place in the city is the big park near my university. A lot of people go there in the morning to exercise and relax under the trees. Um, the air feels very good and fresh there, which helps me forget study stress. You know, green parks are very important because cities are getting very crowded."
+    },
+    {
+      id: 's-travel',
+      title: 'IELTS Speaking Part 2 · Một chuyến đi đáng nhớ nhất của bạn',
+      prompt: 'Describe a memorable trip you took to another city or coastal destination. You should say: where you went, who you travelled with, what you experienced there, and explain why this journey left a lasting impression.',
+      keywords: ['trip', 'travel', 'destination', 'coast', 'culture', 'food', 'scenery', 'friends', 'memorable', 'local', 'experience', 'journey'],
+      sample: "Well, one trip that I will never forget was my four-day journey to Da Nang and Hoi An with two close classmates last summer. Um, we took the overnight train and visited the old wooden houses and lantern streets in the evening. Honestly, the local food was very good and the coastal scenery felt really peaceful. Because of this trip, I learned a lot about Vietnamese cultural heritage and felt completely refreshed before the new semester."
+    },
+    {
+      id: 's-film',
+      title: 'IELTS Speaking Part 2 · Một bộ phim hoặc triển lãm nghệ thuật ấn tượng',
+      prompt: 'Describe a film, documentary, or art exhibition that made a strong impression on you. Say what it was about, where you saw it, what stood out most, and why you would recommend it.',
+      keywords: ['film', 'movie', 'documentary', 'cinema', 'story', 'soundtrack', 'cinematography', 'message', 'characters', 'recommend', 'art', 'impression'],
+      sample: "Actually, I want to talk about a science documentary I watched at a weekend screening with my brother. It explored how marine ecosystems and coral reefs adapt to rising ocean temperatures. Um, the underwater cinematography was very good and the orchestral soundtrack made every scene feel very emotional. In my opinion, films like this are very important because they make complex science easy to understand for young viewers."
+    },
+    {
+      id: 's-mentor',
+      title: 'IELTS Speaking Part 2 · Một người truyền cảm hứng học tập hoặc nghề nghiệp',
+      prompt: 'Describe a teacher, mentor, or colleague who inspired you to improve yourself. You should say: who this person is, how you met them, what advice or habits you learned from them, and why you admire them.',
+      keywords: ['mentor', 'teacher', 'inspired', 'advice', 'habits', 'confidence', 'feedback', 'career', 'admire', 'support', 'discipline', 'project'],
+      sample: "Honestly, the person who inspired me most at university is my software engineering lecturer. When I first joined her seminar, I was really shy about presenting my ideas in English. Um, she always gave constructive feedback instead of harsh criticism and encouraged us to practice concise weekly demos. Thanks to her mentorship, I built real confidence and learned how to stay calm during technical interviews."
+    },
+    {
+      id: 's-finance',
+      title: 'IELTS Speaking Part 3 · Thói quen chi tiêu & Tài chính cá nhân của giới trẻ',
+      prompt: 'Why do many young adults struggle to save money nowadays? Should schools teach personal finance and budgeting as a compulsory subject?',
+      keywords: ['money', 'save', 'saving', 'budget', 'finance', 'spending', 'cashless', 'advertising', 'schools', 'students', 'habits', 'debt'],
+      sample: "Well, nowadays, a lot of young people find it very hard to save money because cashless payments and targeted social media ads make impulse shopping very easy. Like, one tap on a phone lets you order things you do not really need. In my opinion, teaching practical budgeting and personal finance at high school is very important so graduates can avoid unnecessary debt and build sustainable financial habits early."
+    },
+    {
+      id: 's-social',
+      title: 'IELTS Speaking Part 3 · Mạng xã hội, tin giả & khả năng tập trung',
+      prompt: 'How has short-form video on social media affected young people’s attention spans and reading habits? What can individuals do to maintain healthy digital boundaries?',
+      keywords: ['social', 'media', 'videos', 'attention', 'focus', 'reading', 'habits', 'digital', 'boundaries', 'information', 'online', 'critical'],
+      sample: "Um, I think endless short videos on social media have made it much harder for students to read long academic articles without getting distracted. Because platforms optimize for instant entertainment, many people check their screens every few minutes. However, if learners set strict screen-time limits and read physical books before bed, they can rebuild deep concentration and evaluate online information more critically."
     }
   ];
 
@@ -14663,12 +15102,12 @@
       focus: 'Từ vựng đại học & Phrasal Verbs',
       maxHp: 80,
       maxArmor: 0,
-      timeSec: 14.0,
+      timeSec: 5.0,
       defenseChance: 0.30,
       atkDmg: 8,
       svg: FRESHMAN_SVG,
       traits: [
-        'Hạng cân khởi đầu 105 lbs — 14.0 giây/lượt cực kỳ thoải mái làm quen.',
+        'Hạng cân khởi đầu 105 lbs — Tốc độ chuẩn 5.0 giây/lượt.',
         'Chủ yếu luyện Phrasal Verbs & Collocations đời sống đại học.',
         'Thiên Tấn công (70%), đòn Boss nhẹ (8 HP) — rất dễ lấy đai đầu tiên.'
       ],
@@ -14710,12 +15149,12 @@
       focus: 'Giới từ (Prepositions) & Liên từ nối câu',
       maxHp: 90,
       maxArmor: 0,
-      timeSec: 13.0,
+      timeSec: 5.0,
       defenseChance: 0.35,
       atkDmg: 9,
       svg: BANTAM_SVG,
       traits: [
-        'Hạng Gà 118 lbs — 13.0 giây/lượt thong thả đọc kỹ câu hỏi.',
+        'Hạng Gà 118 lbs — Tốc độ chuẩn 5.0 giây/lượt phản xạ nhanh.',
         'Chuyên trị bẫy giới từ đi kèm tính từ/động từ & liên từ học thuật.',
         'Lý tưởng để xóa lỗi mất điểm oan trong bài viết và TOEIC Part 5.'
       ],
@@ -14755,12 +15194,12 @@
       focus: 'Từ loại TOEIC Part 5 (Noun / Verb / Adj / Adv)',
       maxHp: 95,
       maxArmor: 0,
-      timeSec: 12.5,
+      timeSec: 5.0,
       defenseChance: 0.35,
       atkDmg: 10,
       svg: FEATHER_SVG,
       traits: [
-        'Hạng Lông 126 lbs — 12.5 giây/lượt chuyên luyện hậu tố từ loại.',
+        'Hạng Lông 126 lbs — 5.0 giây/lượt chuyên luyện hậu tố từ loại.',
         'Luyện phản xạ phân biệt -tion, -ive, -ly, -ed/-ing đúng chuẩn TOEIC Part 5.',
         'Đánh chuẩn vị trí từ loại trong câu để ghi sát thương lớn.'
       ],
@@ -14800,12 +15239,12 @@
       focus: 'Cấu trúc câu, Thì, Đảo ngữ & Mệnh đề quan hệ',
       maxHp: 105,
       maxArmor: 0,
-      timeSec: 12.0,
+      timeSec: 5.0,
       defenseChance: 0.50,
       atkDmg: 11,
       svg: PROFESSOR_SVG,
       traits: [
-        'Hạng Nhẹ 135 lbs — 12.0 giây/lượt (+3s khi đỡ đòn) · Cân bằng Công/Thủ.',
+        'Hạng Nhẹ 135 lbs — 5.0 giây/lượt chuẩn thi đấu · Cân bằng Công/Thủ.',
         'Ôn tập Thì động từ, Đảo ngữ, Câu điều kiện & Mệnh đề quan hệ.',
         'Bắt lỗi sai chuẩn xác giúp đỡ 100% sát thương, phản công và hồi +6 HP!'
       ],
@@ -14847,12 +15286,12 @@
       focus: 'Tiếng Anh Thương mại, Hợp đồng & Email TOEIC',
       maxHp: 115,
       maxArmor: 15,
-      timeSec: 11.5,
+      timeSec: 5.0,
       defenseChance: 0.40,
       atkDmg: 12,
       svg: WELTER_SVG,
       traits: [
-        'Hạng Bán trung 147 lbs — 11.5 giây/lượt & 🛡️ 15 Giáp Doanh nghiệp.',
+        'Hạng Bán trung 147 lbs — 5.0 giây/lượt & 🛡️ 15 Giáp Doanh nghiệp.',
         'Chuyên thuật ngữ hợp đồng, logistics, kiểm toán & email công sở TOEIC.',
         'Giáp nhẹ dễ phá bằng đòn thường hoặc 1 cú Knockout Combo.'
       ],
@@ -14892,14 +15331,14 @@
       focus: 'Idioms, Phrasal Idioms & Diễn đạt Bản xứ',
       maxHp: 120,
       maxArmor: 25,
-      timeSec: 11.0,
+      timeSec: 5.0,
       defenseChance: 0.40,
       atkDmg: 13,
       svg: MIDDLE_SVG,
       traits: [
-        'Hạng Trung 160 lbs — 11.0 giây/lượt & 🛡️ 25 Giáp Ảo Ảnh.',
+        'Hạng Trung 160 lbs — 5.0 giây/lượt & 🛡️ 25 Giáp Ảo Ảnh.',
         'Luyện thành ngữ tiếng Anh tự nhiên (Speaking Band 7.5–8.0).',
-        'Lượt phòng thủ được cộng thêm 3 giây để đọc kỹ từng từ trong thành ngữ!'
+        'Phản xạ nhanh 5 giây để bắt chuẩn từng từ trong thành ngữ!'
       ],
       attacks: [
         { skill: 'Idiom C1', prompt: 'Remote internships give students the best of both ______: income and flexibility.', answer: 'worlds', options: ['worlds', 'sides', 'hands', 'roads'], speak: 'the best of both worlds', explain: '"the best of both worlds" = vẹn cả đôi đường, hưởng lợi ích từ cả hai phía.' },
@@ -14937,12 +15376,12 @@
       focus: 'Paraphrasing & Academic Collocations C1/C2',
       maxHp: 135,
       maxArmor: 35,
-      timeSec: 10.0,
+      timeSec: 5.0,
       defenseChance: 0.42,
       atkDmg: 14,
       svg: GLADIATOR_SVG,
       traits: [
-        'Hạng Dưới nặng 175 lbs — 10.0 giây/lượt vừa đủ nhịp phản xạ học thuật.',
+        'Hạng Dưới nặng 175 lbs — 5.0 giây/lượt siêu tốc phản xạ học thuật.',
         'Sở hữu 🛡️ 35 Giáp học thuật — dùng đòn chuẩn C1 & Knockout Combo để phá nhanh.',
         'Sát thương vừa phải (14 HP) — thử thách thú vị cho mục tiêu IELTS 7.0–8.0.'
       ],
@@ -15240,6 +15679,49 @@
     });
   }
 
+  function sfxSlamFinisher() {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    /* 1. Pha tóm & nhấc bổng (whoosh tăng cao) */
+    const lift = ctx.createOscillator();
+    const liftG = ctx.createGain();
+    lift.type = 'triangle';
+    lift.frequency.setValueAtTime(110, t0);
+    lift.frequency.exponentialRampToValueAtTime(420, t0 + 0.36);
+    liftG.gain.setValueAtTime(0.18, t0);
+    liftG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+    lift.connect(liftG); liftG.connect(ctx.destination);
+    lift.start(t0); lift.stop(t0 + 0.44);
+
+    /* 2. Pha đập sập xuống sàn đấu ở t + 0.56s (siêu trầm rung mặt đất) */
+    const tImpact = t0 + 0.56;
+    const boom = ctx.createOscillator();
+    const boomG = ctx.createGain();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(135, tImpact);
+    boom.frequency.exponentialRampToValueAtTime(22, tImpact + 0.65);
+    boomG.gain.setValueAtTime(0.55, tImpact);
+    boomG.gain.exponentialRampToValueAtTime(0.001, tImpact + 0.68);
+    boom.connect(boomG); boomG.connect(ctx.destination);
+    boom.start(tImpact); boom.stop(tImpact + 0.70);
+
+    /* Tiếng va đập vỡ sàn (filtered rumble noise) */
+    const bufLen = Math.floor(ctx.sampleRate * 0.36);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.28));
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 620;
+    const nG = ctx.createGain();
+    nG.gain.setValueAtTime(0.45, tImpact);
+    noise.connect(lp); lp.connect(nG); nG.connect(ctx.destination);
+    noise.start(tImpact);
+  }
+
   function speakAcademic(text) {
     if (!ttsEnabled || !global.NQPSpeech || !text) return;
     try {
@@ -15307,6 +15789,7 @@
   let shields = [];
   let shards = [];
   let starbursts = [];
+  let craters = [];
   let fxRaf = null;
   let cutinTimer = null;
   let speedlineTimer = null;
@@ -15458,6 +15941,47 @@
       });
     }
     spawnLightning(0.71, 0.14, 0.71, 0.64, '#38bdf8', 3);
+    ensureFxLoop();
+  }
+
+  /* Vệt nứt sàn đấu & sóng chấn động ngang khi HENRYTC vật người chơi xuống đất */
+  function spawnRingCrater(normX, normY) {
+    resizeFxCanvas();
+    const w = fxCanvas.width || 800;
+    const h = fxCanvas.height || 300;
+    const cx = w * normX;
+    const cy = h * normY;
+    const rays = [];
+    for (let i = 0; i < 9; i++) {
+      const ang = (Math.PI * 2 * i) / 9 + (Math.random() - 0.5) * 0.25;
+      const len = 48 + Math.random() * 78;
+      const pts = [{ x: cx, y: cy }];
+      for (let s = 1; s <= 4; s++) {
+        const d = (len * s) / 4;
+        const jx = (Math.random() - 0.5) * 14;
+        const jy = (Math.random() - 0.5) * 7;
+        pts.push({ x: cx + Math.cos(ang) * d + jx, y: cy + Math.sin(ang) * d * 0.34 + jy });
+      }
+      rays.push(pts);
+    }
+    craters.push({ cx, cy, rx: 18, maxRx: 170, rays, life: 1, decay: 0.014 });
+    /* Phun mảnh vụn sàn bay ngược lên trên */
+    for (let i = 0; i < 22; i++) {
+      const ang = -Math.PI * (0.12 + Math.random() * 0.76);
+      const spd = 4.5 + Math.random() * 8.5;
+      shards.push({
+        x: cx + (Math.random() - 0.5) * 60,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.5,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.4,
+        size: 5 + Math.random() * 8,
+        color: i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#f43f5e' : '#94a3b8',
+        life: 1,
+        decay: 0.016 + Math.random() * 0.014
+      });
+    }
     ensureFxLoop();
   }
 
@@ -15644,9 +16168,44 @@
       ctx.restore();
     }
 
+    /* 8. Vệt nứt sàn đấu & sóng địa chấn khi HENRYTC vật sập sàn */
+    for (let i = craters.length - 1; i >= 0; i--) {
+      const cr = craters[i];
+      cr.rx += (cr.maxRx - cr.rx) * 0.18;
+      cr.life -= cr.decay;
+      if (cr.life <= 0) { craters.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, cr.life);
+      /* Sóng địa chấn hình elip dẹt trên mặt sàn */
+      ctx.strokeStyle = '#fde047';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 22;
+      ctx.lineWidth = 6 * cr.life;
+      ctx.beginPath();
+      ctx.ellipse(cr.cx, cr.cy, cr.rx, cr.rx * 0.26, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 3 * cr.life;
+      ctx.beginPath();
+      ctx.ellipse(cr.cx, cr.cy, cr.rx * 0.68, cr.rx * 0.17, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      /* Các tia nứt mặt sàn tỏa ra xung quanh */
+      cr.rays.forEach(pts => {
+        ctx.beginPath();
+        pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 3.2 * cr.life;
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2 * cr.life;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
     ctx.restore();
 
-    const keepRunning = particles.length || shockwaves.length || slashes.length || bolts.length || shields.length || shards.length || starbursts.length || (state && !arenaScreenEl.hidden && state.phase === 'ko');
+    const keepRunning = particles.length || shockwaves.length || slashes.length || bolts.length || shields.length || shards.length || starbursts.length || craters.length || (state && !arenaScreenEl.hidden && state.phase === 'ko');
     if (keepRunning) {
       fxRaf = requestAnimationFrame(tickFx);
     } else {
@@ -15729,7 +16288,7 @@
   }
 
   function triggerShake(big, isKoZoom) {
-    ringStageEl.classList.remove('is-shake-sm', 'is-shake-lg', 'is-zoom-ko');
+    ringStageEl.classList.remove('is-shake-sm', 'is-shake-lg', 'is-zoom-ko', 'is-slam-quake');
     void ringStageEl.offsetWidth;
     ringStageEl.classList.add(isKoZoom ? 'is-zoom-ko' : (big ? 'is-shake-lg' : 'is-shake-sm'));
   }
@@ -15740,7 +16299,7 @@
   }
 
   function setSpriteAnim(el, cls, keep) {
-    el.classList.remove('is-jab', 'is-hook', 'is-uppercut', 'is-block', 'is-hit', 'is-ko', 'is-windup', 'is-attack');
+    el.classList.remove('is-jab', 'is-hook', 'is-uppercut', 'is-block', 'is-hit', 'is-ko', 'is-windup', 'is-attack', 'is-slam', 'is-slammed');
     if (!cls) return;
     void el.offsetWidth;
     el.classList.add(cls);
@@ -15838,6 +16397,7 @@
     shields = [];
     shards = [];
     starbursts = [];
+    craters = [];
     if (speedlinesEl) speedlinesEl.className = 'bx-speedlines';
     if (skillCutinEl) skillCutinEl.className = 'bx-skill-cutin';
 
@@ -15923,8 +16483,8 @@
       /* Lượt 1 luôn là Tấn công để vào nhịp hào hứng; từ lượt 2 theo tỷ lệ của Boss */
       const isDefense = state.turn > 1 && Math.random() < state.boss.defenseChance;
       state.phase = isDefense ? 'defense' : 'attack';
-      /* Lượt phòng thủ được cộng thêm 3 giây để đọc kỹ câu và bắt lỗi dễ dàng hơn (trừ boss khóa giờ chuẩn) */
-      state.turnDurationMs = (state.boss.timeSec + (isDefense && !state.boss.strictTime ? 3.0 : 0)) * 1000;
+      /* Toàn bộ Boxing Arena thống nhất chuẩn 5.0 giây/lượt cho cả Tấn công & Phòng thủ */
+      state.turnDurationMs = state.boss.timeSec * 1000;
       if (isDefense) renderDefenseTurn();
       else renderAttackTurn();
     }
@@ -16056,15 +16616,17 @@
         wordToSave: item.answer
       });
 
-      setSpriteAnim(bossSpriteEl, 'is-attack');
-      setSpriteAnim(playerSpriteEl, 'is-hit');
-      triggerShake(false);
-      flashVignette('flash-hit');
-      triggerFlash('red');
-      spawnEnergySlash('boss');
-      spawnBurst(0.28, 0.50, ['#f43f5e', '#fb923c', '#ffffff'], 16, true);
-      sfxMiss();
-      spawnPopup('COUNTER -' + recoil + ' HP', 0.28, 0.36, 'pop-hurt');
+      if (!(state.playerHp <= 0 && state.boss.isChampion)) {
+        setSpriteAnim(bossSpriteEl, 'is-attack');
+        setSpriteAnim(playerSpriteEl, 'is-hit');
+        triggerShake(false);
+        flashVignette('flash-hit');
+        triggerFlash('red');
+        spawnEnergySlash('boss');
+        spawnBurst(0.28, 0.50, ['#f43f5e', '#fb923c', '#ffffff'], 16, true);
+        sfxMiss();
+        spawnPopup('COUNTER -' + recoil + ' HP', 0.28, 0.36, 'pop-hurt');
+      }
       showFeed('✕ Đánh trượt! Đáp án đúng là "' + item.answer + '". ' + item.explain, false);
     }
 
@@ -16162,18 +16724,20 @@
         wordToSave: item.fix.replace(/\(.*\)/g, '').trim()
       });
 
-      setSpriteAnim(bossSpriteEl, 'is-attack');
-      setSpriteAnim(playerSpriteEl, 'is-hit');
-      triggerShake(true);
-      flashVignette('flash-hit');
-      triggerFlash('red');
-      triggerSpeedlines(500, false);
-      triggerSkillCutin(state.boss.name.toUpperCase() + ' STRIKE', '💥 HEAVY COUNTER!', 'boss');
-      spawnEnergySlash('boss');
-      spawnLightning(0.68, 0.46, 0.28, 0.54, '#f43f5e', 3);
-      sfxPunch(true);
-      spawnBurst(0.28, 0.52, ['#fb7185', '#ef4444', '#fde047'], 24, true);
-      spawnPopup('💥 TRÚNG ĐÒN -' + dmgTaken + ' HP', 0.28, 0.34, 'pop-hurt');
+      if (!(state.playerHp <= 0 && state.boss.isChampion)) {
+        setSpriteAnim(bossSpriteEl, 'is-attack');
+        setSpriteAnim(playerSpriteEl, 'is-hit');
+        triggerShake(true);
+        flashVignette('flash-hit');
+        triggerFlash('red');
+        triggerSpeedlines(500, false);
+        triggerSkillCutin(state.boss.name.toUpperCase() + ' STRIKE', '💥 HEAVY COUNTER!', 'boss');
+        spawnEnergySlash('boss');
+        spawnLightning(0.68, 0.46, 0.28, 0.54, '#f43f5e', 3);
+        sfxPunch(true);
+        spawnBurst(0.28, 0.52, ['#fb7185', '#ef4444', '#fde047'], 24, true);
+        spawnPopup('💥 TRÚNG ĐÒN -' + dmgTaken + ' HP', 0.28, 0.34, 'pop-hurt');
+      }
       showFeed('✕ Đỡ trượt (-' + dmgTaken + ' HP)! Lỗi sai nằm ở "' + item.tokens[item.errIdx] + '" → ' + item.fix + '. ' + item.explain, false);
     }
 
@@ -16294,6 +16858,36 @@
         spawnBurst(0.50, 0.35, ['#fde047', '#2dd4bf', '#38bdf8', '#fb7185', '#a78bfa'], 62, true);
         spawnBurst(0.72, 0.48, ['#fde047', '#fb923c', '#ffffff'], 36, true);
         centerCueEl.textContent = '🏆 K.O.!';
+      } else if (state.boss.isChampion) {
+        /* Boss cuối HENRYTC kết liễu bằng đòn lao vào nhấc bổng & vật sập xuống sàn đấu! */
+        setSpriteAnim(bossSpriteEl, 'is-slam', true);
+        setSpriteAnim(playerSpriteEl, 'is-slammed', true);
+        triggerSpeedlines(1450, true);
+        triggerSkillCutin('👑 ' + state.boss.name.toUpperCase() + ' · CHAMPION FINISHER', '🤼 VẬT SẬP SÀN — TITAN SLAM!!', 'boss');
+        sfxSlamFinisher();
+        centerCueEl.textContent = '🤼 TITAN SLAM!';
+        showFeed('👑 ' + state.boss.name + ' lao tới tóm gọn, nhấc bổng và VẬT BẠN SẬP XUỐNG SÀN ĐẤU! (K.O.)', false);
+
+        /* Đúng khoảnh khắc đập xuống sàn đấu (~560ms): rung địa chấn + nứt sàn + sét giáng + chuông K.O. */
+        setTimeout(() => {
+          if (!state || arenaScreenEl.hidden) return;
+          ringStageEl.classList.remove('is-shake-sm', 'is-shake-lg', 'is-zoom-ko', 'is-slam-quake');
+          void ringStageEl.offsetWidth;
+          ringStageEl.classList.add('is-slam-quake');
+          triggerFlash('red');
+          flashVignette('flash-hit');
+          sfxLightning();
+          sfxBell(3);
+          spawnRingCrater(0.28, 0.86);
+          spawnLightning(0.28, 0.06, 0.28, 0.84, '#f43f5e', 4);
+          spawnLightning(0.28, 0.06, 0.28, 0.84, '#fde047', 3);
+          spawnBurst(0.28, 0.82, ['#f43f5e', '#fb923c', '#fde047', '#ffffff'], 64, true);
+          spawnPopup('💥 VẬT SẬP SÀN K.O.!!', 0.30, 0.26, 'pop-ko');
+          centerCueEl.textContent = '💀 SLAMMED K.O.!';
+        }, 560);
+
+        nextTurnTimer = setTimeout(finishMatch, 2200);
+        return;
       } else {
         setSpriteAnim(playerSpriteEl, 'is-ko', true);
         sfxBell(2);
@@ -16326,10 +16920,14 @@
 
     $('bxReviewTitle').textContent = won
       ? '🏆 KNOCKOUT VICTORY! Bạn đã hạ gục ' + state.boss.name
-      : '🥊 THẤT BẠI TRÊN VÕ ĐÀI — Thử tái đấu ' + state.boss.name;
+      : state.boss.isChampion
+        ? '🤼 BỊ ' + state.boss.name + ' VẬT KNOCKOUT XUỐNG SÀN!'
+        : '🥊 THẤT BẠI TRÊN VÕ ĐÀI — Thử tái đấu ' + state.boss.name;
     $('bxReviewSubtitle').textContent = won
       ? 'Trận thắng ấn tượng với độ chính xác ' + acc + '% trước ' + state.boss.viName + ' (' + state.boss.focus + ').'
-      : 'Đối thủ quá sắc bén ở trận này! Hãy xem nhanh sổ tay lỗi sai bên dưới rồi tái đấu ngay.';
+      : state.boss.isChampion
+        ? state.boss.name + ' đã tung tuyệt chiêu vật sập sàn đấu ở đòn kết liễu! Xem nhanh sổ tay lỗi sai bên dưới rồi phục thù ngay.'
+        : 'Đối thủ quá sắc bén ở trận này! Hãy xem nhanh sổ tay lỗi sai bên dưới rồi tái đấu ngay.';
     $('bxReviewGrade').textContent = grade;
 
     $('bxReviewMetrics').innerHTML =
@@ -18631,6 +19229,168 @@
         { q: 'Should universities make mental health and time-management workshops mandatory for freshmen?', model: 'Rather than making them rigid mandatory lectures, universities should weave practical resilience training into orientation weeks and offer confidential, stigma-free counseling so students seek support early.' },
         { q: 'To what extent is personal health an individual responsibility versus a public policy issue?', model: 'Both play complementary roles. While individuals ultimately choose their daily habits, public policy shapes the surrounding environment—through safe cycling lanes, clean air standards, and affordable nutritious food—making healthy choices far more accessible.' }
       ]
+    },
+    {
+      id: 'isp-culture',
+      badge: 'Test 05 · Culture, Arts & Cinema',
+      title: 'Cinema, Music & Preserving Cultural Heritage',
+      desc: 'Part 1: Films & live music · Part 2: A memorable film or art exhibition · Part 3: Heritage conservation & public arts funding.',
+      part1: [
+        { q: 'Good morning! Let’s talk about arts and entertainment. Do you prefer watching films at the cinema or streaming them at home?', model: 'While streaming is undeniably convenient on busy weekdays, I still cherish the cinema experience for major releases. The immersive IMAX visuals, surround sound, and shared audience reactions turn a film into a memorable social event.' },
+        { q: 'What kind of music do you usually listen to when studying or relaxing?', model: 'When revising for exams, I stick to instrumental piano or lo-fi acoustic tracks without lyrics so they soothe background noise without distracting my reading comprehension.' },
+        { q: 'Have you visited any museums or art galleries over the past year?', model: 'Yes, I recently visited our city’s Fine Arts Museum to see a contemporary lacquerware exhibition, and I was genuinely struck by how traditional techniques blended with modern minimalism.' }
+      ],
+      part2: {
+        cueTitle: 'Describe a film, documentary, or art exhibition that made a lasting impression on you.',
+        bullets: [
+          'What it was and where you watched or visited it',
+          'What themes or visual elements stood out most',
+          'How it made you feel at the time',
+          'And explain why it still stays in your memory today'
+        ],
+        q: 'Now we move to Part Two. Please read the task card carefully. You have one minute to prepare notes, and then speak for one to two minutes.',
+        model: 'One cultural experience that truly stayed with me was an architectural photography exhibition I visited at a restored heritage warehouse last autumn. The curator had assembled decades of photographs showing how historic wooden shophouses and old railway depots were adaptively reused as community libraries and cafés. What stood out most was the stark visual contrast between weathered brick facades and vibrant young artisans working inside. Walking through the gallery made me feel deeply proud of local craftsmanship while sparking genuine concern about rapid demolition. It still resonates with me today because it proved that modernisation does not require erasing a city’s historical soul.'
+      },
+      part3: [
+        { q: 'Moving to Part Three. Should governments allocate public funds to museums and traditional arts when healthcare and infrastructure also need investment?', model: 'I believe modest, strategic funding for the arts is essential rather than a luxury. Cultural institutions anchor national identity, attract sustainable heritage tourism, and nurture creative industries that ultimately return far more economic value than their initial subsidies.' },
+        { q: 'How can historic neighbourhoods welcome tourists without losing their authenticity or pricing out local residents?', model: 'Planners need balanced heritage zoning that caps short-term commercial conversions and reserves affordable studio leases for traditional craftspeople. When local families continue living and working in the quarter, visitors encounter a genuine living community rather than a sterile theme park.' },
+        { q: 'In an age of global streaming platforms, are local languages and folklore at risk of disappearing?', model: 'Globalisation certainly exposes young audiences to dominant international franchises, yet digital platforms can also act as a powerful amplifier. Today, independent Vietnamese filmmakers and animators can draw directly from local folklore and reach worldwide viewers overnight.' }
+      ]
+    },
+    {
+      id: 'isp-travel',
+      badge: 'Test 06 · Travel & Eco-Tourism',
+      title: 'Memorable Journeys, Rail Travel & Eco-Tourism',
+      desc: 'Part 1: Holiday habits & transport · Part 2: A memorable destination · Part 3: Overtourism & sustainable travel.',
+      part1: [
+        { q: 'Welcome! Let’s begin with travel. Do you prefer short weekend getaways or longer holidays once a year?', model: 'I actually favour shorter, more frequent weekend getaways because they recharge my mental batteries throughout the semester without disrupting my study rhythm or straining my student budget.' },
+        { q: 'When you visit a new place, do you plan a detailed itinerary or explore spontaneously?', model: 'I strike a sensible middle ground: I book transport and accommodation in advance to avoid peak-season stress, then leave generous unscheduled afternoons to wander side streets and sample local street food.' },
+        { q: 'What mode of long-distance transport do you enjoy most, and why?', model: 'I thoroughly enjoy travelling by high-speed or scenic coastal train. Unlike cramped flights, rail travel lets me read comfortably, admire changing landscapes through a wide window, and leave a far smaller carbon footprint.' }
+      ],
+      part2: {
+        cueTitle: 'Describe a memorable journey or destination you visited in your country or abroad.',
+        bullets: [
+          'Where you went and how you travelled there',
+          'Who accompanied you on the trip',
+          'What sights, food, or local culture you experienced',
+          'And explain why this trip stands out from other holidays'
+        ],
+        q: 'Here is your Part Two task card. Take one minute to jot down keywords, then please speak for one to two minutes.',
+        model: 'My most unforgettable journey was a four-day rail trip along Vietnam’s central coastline to Hue and Hoi An with two close university friends right after our final exams. Watching misty mountain passes open onto turquoise beaches from our carriage window felt magical. In Hoi An, we cycled past emerald rice paddies at dawn, took a brief lantern-making workshop with a local artisan, and tasted regional specialities like cao lau in a quiet courtyard café. What made the trip truly stand out was its unhurried pace—rather than rushing to tick off tourist checklists, we had meaningful conversations with local hosts and returned home feeling deeply grounded.'
+      },
+      part3: [
+        { q: 'In Part Three, let’s discuss tourism. What negative impacts can mass tourism bring to coastal towns and natural landmarks?', model: 'Unchecked overtourism strains local water supplies, inflates housing prices for residents, and accelerates coastal plastic pollution. When visitor numbers exceed a site’s ecological carrying capacity, the very natural beauty that attracted travellers begins to deteriorate.' },
+        { q: 'How can authorities encourage travellers to adopt more eco-friendly tourism habits?', model: 'Authorities can introduce timed-entry passes for fragile ecosystems, subsidise electric shuttle buses connecting rail stations to scenic spots, and certify eco-lodges that eliminate single-use plastics and hire local staff.' },
+        { q: 'Do you think virtual reality travel could ever replace visiting destinations in person?', model: 'Virtual reality offers an inspiring preview—and an invaluable accessibility bridge for people unable to fly—yet it can never replicate the sensory richness of tasting freshly cooked street food, feeling a sea breeze, or sharing spontaneous laughter across cultures.' }
+      ]
+    },
+    {
+      id: 'isp-finance',
+      badge: 'Test 07 · Finance & Consumer Habits',
+      title: 'Personal Budgeting, Cashless Life & Minimalism',
+      desc: 'Part 1: Saving & shopping · Part 2: A smart purchase you saved for · Part 3: Youth financial literacy & consumerism.',
+      part1: [
+        { q: 'Good afternoon! Let’s talk about shopping and money. Do you usually pay by cash or digital methods like QR codes and cards?', model: 'Almost exclusively by QR transfer or contactless card. Cashless payments make splitting café bills effortless and automatically log my spending history so I can review my monthly budget accurately.' },
+        { q: 'Would you describe yourself as a careful saver or an impulsive shopper?', model: 'Overall, I lean toward being a disciplined saver. Whenever I feel tempted by an online flash sale, I follow a forty-eight-hour cooling-off rule—more often than not, the impulse fades completely.' },
+        { q: 'What is something small that you never mind spending extra money on?', model: 'I happily invest a bit more in comfortable walking shoes and fresh, nutritious groceries, because both directly safeguard my daily energy and long-term health.' }
+      ],
+      part2: {
+        cueTitle: 'Describe a useful item you saved up money to buy.',
+        bullets: [
+          'What the item was and why you needed it',
+          'How long it took you to save enough money',
+          'What spending habits you adjusted to reach your goal',
+          'And explain how you felt once you finally bought it'
+        ],
+        q: 'Now for Part Two. You have one minute to prepare your notes on this card, then speak for one to two minutes.',
+        model: 'Last year, I saved up for four months to purchase a reliable pair of noise-cancelling headphones for studying. Because my student dormitory could get quite lively in the evenings, I struggled to focus during IELTS listening practice and online coding workshops. To build the fund without asking my parents, I trimmed impulse milk-tea orders, cooked weekday lunches with my roommate, and set aside a small portion of my part-time tutoring income every Sunday. Buying those headphones with my own disciplined savings felt extraordinarily rewarding—not only did they transform my study concentration immediately, but the process also taught me genuine financial self-reliance.'
+      },
+      part3: [
+        { q: 'Moving to Part Three. Why do targeted advertisements on social media make it harder for young consumers to save money?', model: 'Algorithmic feeds pair hyper-personalised product recommendations with artificial scarcity cues like countdown timers and one-click buy-now-pay-later buttons. Removing transaction friction tricks the brain into treating wants as urgent necessities.' },
+        { q: 'Should secondary schools introduce personal finance as a mandatory part of the curriculum?', model: 'Wholeheartedly yes. Teaching teenagers how compound interest, emergency funds, tax basics, and credit card debt actually work equips them with life-protecting competencies that are every bit as practical as algebra or literature.' },
+        { q: 'Why has minimalism become increasingly popular among educated young professionals in major cities?', model: 'Partly due to compact urban apartments and rising living costs, yet also from growing environmental awareness. Many young adults realise that owning fewer, higher-quality items reduces clutter, lowers carbon footprints, and frees up income for travel and lifelong learning.' }
+      ]
+    },
+    {
+      id: 'isp-science',
+      badge: 'Test 08 · Science & Space Exploration',
+      title: 'Scientific Breakthroughs, Space & Research Ethics',
+      desc: 'Part 1: Everyday science · Part 2: A fascinating scientific discovery · Part 3: Space budgets & ethical innovation.',
+      part1: [
+        { q: 'Hello! Let’s start with science in daily life. Did you enjoy science subjects at secondary school?', model: 'I genuinely enjoyed physics and biology, particularly hands-on laboratory experiments where abstract equations suddenly explained everyday phenomena like optics and electricity.' },
+        { q: 'How do you usually keep up with new discoveries in science and technology?', model: 'I listen to short British science podcasts and read curated university research digests, which break down peer-reviewed breakthroughs into clear, jargon-free language.' },
+        { q: 'Which everyday invention do you think people take for granted the most?', model: 'Clean municipal water filtration and refrigeration—we rarely pause to appreciate them, yet both have added decades to human longevity and transformed global food safety.' }
+      ],
+      part2: {
+        cueTitle: 'Describe a scientific discovery or modern technology that fascinates you.',
+        bullets: [
+          'What the discovery or technology is',
+          'How you first learned about it',
+          'How it works or what problem it solves',
+          'And explain why you believe it will matter greatly in the future'
+        ],
+        q: 'Please take one minute to prepare your Part Two notes, and then speak for one to two minutes.',
+        model: 'One technological breakthrough that genuinely fascinates me is closed-loop hydroponic farming originally refined for long-duration space missions. I first came across it in an astrophysics podcast discussing how astronauts might grow fresh vegetables on Mars. Instead of relying on fertile soil and vast irrigation canals, hydroponic towers circulate nutrient-rich water vapour directly to plant roots under precision LED spectra, recycling nearly ninety-eight percent of moisture. What excites me most is its Earth-bound impact: as climate volatility intensifies droughts, indoor farms built on space technology can produce crisp, pesticide-free greens year-round right inside crowded cities using ninety percent less water.'
+      },
+      part3: [
+        { q: 'Now let’s explore Part Three. Some critics argue nations spend too much money on space exploration when poverty still exists on Earth. What is your view?', model: 'It is a false dichotomy to frame them as mutually exclusive. Space investment represents a tiny fraction of national budgets, yet it yields indispensable Earth-side dividends—from weather satellites predicting typhoons to water-recycling membranes and medical imaging sensors.' },
+        { q: 'How can scientists communicate complex research more effectively to the general public?', model: 'Researchers should collaborate with science journalists to translate dense statistics into clear visual stories and transparent trade-offs, while openly explaining uncertainty so citizens view scientific updates as rigorous refinement rather than contradiction.' },
+        { q: 'Who should be responsible for setting ethical boundaries on emerging technologies such as gene editing and autonomous AI?', model: 'No single corporation can police itself credibly. Robust governance requires multidisciplinary panels bringing together scientists, ethicists, legal scholars, and citizen representatives under binding international frameworks.' }
+      ]
+    },
+    {
+      id: 'isp-media',
+      badge: 'Test 09 · Social Media & Communication',
+      title: 'Digital Habits, Misinformation & Meaningful Talk',
+      desc: 'Part 1: Keeping in touch & news · Part 2: A meaningful conversation · Part 3: Deepfakes, privacy & face-to-face connection.',
+      part1: [
+        { q: 'Welcome to the test! First, how do you usually stay in touch with close friends and family members?', model: 'I exchange quick voice notes with friends during the week because they feel warmer than plain text, and I make a point of video-calling my parents every Sunday evening.' },
+        { q: 'Where do you usually get your daily news—from social media, news websites, or television?', model: 'I rely primarily on two reputable international news apps rather than social feeds, since curated journalism verifies sources thoroughly instead of amplifying sensational headlines.' },
+        { q: 'Do you think people spend less time having face-to-face conversations nowadays?', model: 'Sadly, yes—even when friends gather at a café, smartphones often sit face-up on the table, subtly interrupting eye contact and deep listening.' }
+      ],
+      part2: {
+        cueTitle: 'Describe a meaningful conversation you had with someone you respect.',
+        bullets: [
+          'Who you spoke with and where the conversation took place',
+          'What topic you discussed together',
+          'What advice or perspective stayed with you',
+          'And explain why that conversation proved so valuable'
+        ],
+        q: 'Here is your Part Two Cue Card. You have one minute to prepare, then please talk for one to two minutes.',
+        model: 'A conversation that truly reshaped my mindset took place during an academic office hour with my thesis supervisor last semester. At the time, I felt overwhelmed comparing my coding progress to top peers online and doubted whether I was ready for software internships. Over a quiet cup of green tea, she shared how even seasoned engineers encounter unfamiliar bugs daily, explaining that employers prize calm debugging habits and curiosity far more than memorised syntax. That twenty-minute talk lifted an enormous weight off my shoulders; it shifted me from anxious perfectionism to steady, joyful experimentation.'
+      },
+      part3: [
+        { q: 'Moving to Part Three. With AI voice cloning and deepfakes becoming more realistic, how can societies combat digital misinformation?', model: 'We need a two-pronged strategy: technical safeguards like cryptographic content credentials and passkeys on the platform side, paired with media literacy training from secondary school onward so citizens routinely verify sender domains and cross-check startling claims.' },
+        { q: 'Has digital messaging improved or weakened communication between older and younger generations?', model: 'It has been a double-edged sword. Group chats let grandparents share daily photos effortlessly across provinces, yet overly brief slang or delayed replies can occasionally spark misunderstandings that a five-minute phone call would resolve warmly.' },
+        { q: 'Do you believe tech companies should be legally required to limit addictive features for teenage users?', model: 'Yes, sensible guardrails are long overdue. Just as societies regulate physical safety standards for young people, disabling infinite autoplay and late-night engagement nudges for minors protects adolescent sleep and cognitive development.' }
+      ]
+    },
+    {
+      id: 'isp-books',
+      badge: 'Test 10 · Books & Lifelong Learning',
+      title: 'Reading Culture, Libraries & Self-Directed Study',
+      desc: 'Part 1: Reading & libraries · Part 2: A book that changed your view · Part 3: Future of universities & vocational skills.',
+      part1: [
+        { q: 'Good morning! Let’s talk about reading. Do you prefer reading printed books, e-books, or listening to audiobooks?', model: 'For deep non-fiction, I strongly prefer printed books because underlining margins and flipping pages helps me retain complex arguments, though audiobooks are brilliant companions during long bus rides.' },
+        { q: 'How often do you visit your university or local public library?', model: 'At least three times a week. Even when my textbooks are digital, the quiet, focused atmosphere of the third-floor reading room motivates me far more than studying in my bedroom.' },
+        { q: 'Did you enjoy reading stories when you were a child?', model: 'Absolutely—I used to borrow illustrated folklore collections and adventure novels every weekend, which quietly sparked my curiosity about history and foreign languages.' }
+      ],
+      part2: {
+        cueTitle: 'Describe a book or article that changed the way you think about an important topic.',
+        bullets: [
+          'What the book or article was called and who wrote it',
+          'When and why you decided to read it',
+          'What core idea or lesson surprised you most',
+          'And explain how it influenced your daily behaviour afterwards'
+        ],
+        q: 'Now we move to Part Two. Take one minute to plan your notes, then speak for one to two minutes.',
+        model: 'A non-fiction book that genuinely transformed how I approach learning is "Atomic Habits" by James Clear, which I picked up during a stressful exam season in my first year. Previously, I believed academic excellence required dramatic bursts of willpower—like studying for eight hours straight before finals. What surprised me most was Clear’s evidence-based argument that identity-driven micro-habits compound exponentially over months. Immediately after finishing it, I redesigned my study desk, switched to focused twenty-minute daily English blocks, and tracked my streak visibly. Two semesters later, that quiet consistency boosted both my IELTS fluency and my overall calm far more than cramming ever did.'
+      },
+      part3: [
+        { q: 'Let’s move to Part Three. Why do some people argue that traditional university degrees are becoming less decisive than practical skills?', model: 'Rapid technological turnover means employers increasingly evaluate concrete portfolios, problem-solving tests, and adaptability alongside diplomas. Still, a rigorous university education remains invaluable for cultivating critical reasoning, research methodology, and lasting peer networks.' },
+        { q: 'How can public libraries stay relevant to young people in the smartphone era?', model: 'Forward-thinking libraries are reinventing themselves as vibrant community studios—offering free co-working desks, podcast booths, coding workshops, and quiet screen-free zones where citizens of all ages can learn together.' },
+        { q: 'What motivates adults to keep learning new languages or technical skills after entering the workforce?', model: 'Beyond career advancement and salary growth, many adults discover deep intellectual fulfilment in mastering a fresh craft—it keeps the mind agile, expands cross-cultural friendships, and builds resilience in an uncertain economy.' }
+      ]
     }
   ];
 
@@ -20221,56 +20981,91 @@
     }
   ];
 
-  /* Ngân hàng câu hỏi tổng hợp cho Bài kiểm tra vượt cấp từng chặng */
+  /* Ngân hàng câu hỏi tổng hợp (12 câu/chặng A1–C2) cho Bài kiểm tra vượt cấp 10 câu & Bài tập 10 câu */
   const SKIP_QUIZZES = {
     A1: [
-      { q: 'My friends ______ in the university library right now.', opts: ['are', 'is', 'am', 'be'], ans: 0, exp: 'Chủ ngữ số nhiều "My friends" đi với "are".' },
-      { q: 'Could you send ______ the vocabulary list tonight?', opts: ['me', 'I', 'my', 'mine'], ans: 0, exp: 'Sau động từ "send" dùng đại từ tân ngữ "me".' },
-      { q: 'She waited for ______ hour before the seminar began.', opts: ['an', 'a', 'the', 'any'], ans: 0, exp: '"hour" đọc bắt đầu bằng âm nguyên âm → "an hour".' },
-      { q: 'Would you like ______ green tea while studying?', opts: ['some', 'any', 'many', 'few'], ans: 0, exp: 'Lời mời lịch sự luôn dùng "some".' },
-      { q: 'The lecture starts ______ 8:30 A.M. on Monday.', opts: ['at', 'in', 'on', 'to'], ans: 0, exp: 'Trước giờ cụ thể dùng "at".' },
-      { q: 'Minh ______ eight flashcards every morning.', opts: ['reviews', 'review', 'reviewing', 'is review'], ans: 0, exp: 'Thói quen hằng ngày ngôi 3 số ít → "reviews".' },
-      { q: '______ eighteen listening lessons in our learning center.', opts: ['There are', 'There is', 'It has', 'Have'], ans: 0, exp: 'Giới thiệu sự tồn tại số nhiều dùng "There are".' },
-      { q: 'He enjoys ______ British English podcasts on the bus.', opts: ['listening to', 'listen to', 'to listen', 'listened'], ans: 0, exp: 'Sau "enjoy" luôn dùng V-ing.' }
+      { q: 'My friends ______ in the university library right now.', opts: ['are', 'is', 'am', 'be'], ans: 0, hint: 'Chủ ngữ số nhiều "My friends" đi với động từ "to be" nào?', exp: 'Chủ ngữ số nhiều "My friends" đi với "are".' },
+      { q: 'Could you send ______ the vocabulary list tonight?', opts: ['me', 'I', 'my', 'mine'], ans: 0, hint: 'Sau động từ cần đại từ tân ngữ (object pronoun).', exp: 'Sau động từ "send" dùng đại từ tân ngữ "me".' },
+      { q: 'She waited for ______ hour before the seminar began.', opts: ['an', 'a', 'the', 'any'], ans: 0, hint: 'Chữ "h" trong "hour" là âm câm → phát âm nguyên âm.', exp: '"hour" đọc bắt đầu bằng âm nguyên âm → "an hour".' },
+      { q: 'Would you like ______ green tea while studying?', opts: ['some', 'any', 'many', 'few'], ans: 0, hint: 'Câu mời lịch sự "Would you like...?" dùng lượng từ nào?', exp: 'Lời mời lịch sự luôn dùng "some".' },
+      { q: 'The lecture starts ______ 8:30 A.M. on Monday.', opts: ['at', 'in', 'on', 'to'], ans: 0, hint: 'Giới từ đi trước giờ cụ thể (8:30 A.M.).', exp: 'Trước giờ cụ thể dùng "at".' },
+      { q: 'Minh ______ eight flashcards every morning.', opts: ['reviews', 'review', 'reviewing', 'is review'], ans: 0, hint: 'Thói quen hằng ngày với chủ ngữ ngôi thứ 3 số ít.', exp: 'Thói quen hằng ngày ngôi 3 số ít → "reviews".' },
+      { q: '______ eighteen listening lessons in our learning center.', opts: ['There are', 'There is', 'It has', 'Have'], ans: 0, hint: 'Danh từ phía sau là số nhiều ("eighteen listening lessons").', exp: 'Giới thiệu sự tồn tại số nhiều dùng "There are".' },
+      { q: 'He enjoys ______ British English podcasts on the bus.', opts: ['listening to', 'listen to', 'to listen', 'listened'], ans: 0, hint: 'Sau động từ "enjoy" chia dạng V-ing hay to V?', exp: 'Sau "enjoy" luôn dùng V-ing.' },
+      { q: '______ your sister work at the central hospital?', opts: ['Does', 'Do', 'Is', 'Are'], ans: 0, hint: 'Câu hỏi Hiện tại đơn với động từ thường "work" và chủ ngữ số ít.', exp: 'Chủ ngữ "your sister" số ít đi với trợ động từ "Does".' },
+      { q: 'Look! The students ______ a group presentation on stage.', opts: ['are giving', 'give', 'gives', 'gave'], ans: 0, hint: 'Dấu hiệu "Look!" chỉ hành động đang diễn ra ngay lúc nói.', exp: 'Hành động đang diễn ra lúc nói dùng Hiện tại tiếp diễn: "are giving".' },
+      { q: 'How ______ coffee do you drink during exam week?', opts: ['much', 'many', 'few', 'a lot'], ans: 0, hint: '"coffee" là danh từ không đếm được.', exp: 'Trước danh từ không đếm được trong câu hỏi dùng "How much".' },
+      { q: 'We visited Da Nang with our classmates ______ July.', opts: ['in', 'on', 'at', 'by'], ans: 0, hint: 'Giới từ đi trước tên tháng đứng một mình (July).', exp: 'Trước tháng và năm dùng giới từ "in".' }
     ],
     A2: [
-      { q: 'While I ______ home, it suddenly started to rain.', opts: ['was walking', 'walked', 'walk', 'am walking'], ans: 0, exp: 'Hành động đang diễn ra trong quá khứ dùng Quá khứ tiếp diễn.' },
-      { q: 'Have you ______ visited a museum in London?', opts: ['ever', 'yet', 'ago', 'last'], ans: 0, exp: 'Hỏi trải nghiệm trong Hiện tại hoàn thành dùng "ever".' },
-      { q: 'This electric bus is much ______ than the old diesel one.', opts: ['quieter', 'more quiet', 'quietest', 'quietly'], ans: 0, exp: 'So sánh hơn của tính từ 2 âm tiết tận cùng "-et" là "quieter".' },
-      { q: 'You ______ wear a uniform on Fridays—it is optional.', opts: ['don’t have to', 'mustn’t', 'can’t', 'shouldn’t'], ans: 0, exp: '"don’t have to" = không bắt buộc (khác "mustn’t" = cấm).' },
-      { q: 'If it ______ tomorrow, we will hold the workshop indoors.', opts: ['rains', 'will rain', 'rained', 'is rain'], ans: 0, exp: 'Điều kiện loại 1: mệnh đề If chia Hiện tại đơn.' },
-      { q: 'She decided ______ for the summer scholarship.', opts: ['to apply', 'applying', 'apply', 'applied'], ans: 0, exp: '"decide + to V".' }
+      { q: 'While I ______ home, it suddenly started to rain.', opts: ['was walking', 'walked', 'walk', 'am walking'], ans: 0, hint: 'Hành động đang diễn ra thì hành động khác xen vào trong quá khứ.', exp: 'Hành động đang diễn ra trong quá khứ dùng Quá khứ tiếp diễn.' },
+      { q: 'Have you ______ visited a museum in London?', opts: ['ever', 'yet', 'ago', 'last'], ans: 0, hint: 'Trạng từ hỏi về trải nghiệm "đã từng" trong Hiện tại hoàn thành.', exp: 'Hỏi trải nghiệm trong Hiện tại hoàn thành dùng "ever".' },
+      { q: 'This electric bus is much ______ than the old diesel one.', opts: ['quieter', 'more quiet', 'quietest', 'quietly'], ans: 0, hint: 'Có "than" → so sánh hơn của tính từ ngắn/đuôi "-et".', exp: 'So sánh hơn của tính từ 2 âm tiết tận cùng "-et" là "quieter".' },
+      { q: 'You ______ wear a uniform on Fridays—it is optional.', opts: ['don’t have to', 'mustn’t', 'can’t', 'shouldn’t'], ans: 0, hint: '"optional" nghĩa là tùy chọn, không bắt buộc.', exp: '"don’t have to" = không bắt buộc (khác "mustn’t" = cấm).' },
+      { q: 'If it ______ tomorrow, we will hold the workshop indoors.', opts: ['rains', 'will rain', 'rained', 'is rain'], ans: 0, hint: 'Câu điều kiện loại 1: mệnh đề If không dùng "will".', exp: 'Điều kiện loại 1: mệnh đề If chia Hiện tại đơn.' },
+      { q: 'She decided ______ for the summer scholarship.', opts: ['to apply', 'applying', 'apply', 'applied'], ans: 0, hint: 'Động từ "decide" theo sau bởi dạng nào?', exp: '"decide + to V".' },
+      { q: 'They have lived in this dormitory ______ September 2024.', opts: ['since', 'for', 'during', 'from'], ans: 0, hint: '"September 2024" là một mốc thời gian cụ thể.', exp: 'Trước mốc thời gian trong Hiện tại hoàn thành dùng "since".' },
+      { q: 'Look at those dark clouds! It ______ soon.', opts: ['is going to rain', 'rains', 'rained', 'has rained'], ans: 0, hint: 'Dự đoán tương lai có dấu hiệu rõ ràng ở hiện tại ("dark clouds").', exp: 'Dự đoán có căn cứ hiện tại dùng "be going to + V0".' },
+      { q: 'This backpack isn’t heavy ______ for me to need help.', opts: ['enough', 'too', 'very', 'so'], ans: 0, hint: 'Cấu trúc: adj + ______ + for sb + to V.', exp: '"enough" đứng sau tính từ: "heavy enough for me to...".' },
+      { q: 'My grandfather ______ play the violin when he was young.', opts: ['used to', 'use to', 'is used to', 'was used'], ans: 0, hint: 'Thói quen trong quá khứ nay không còn nữa.', exp: '"used to + V0" diễn tả thói quen đã chấm dứt trong quá khứ.' },
+      { q: 'I don’t know ______ who speaks fluent Finnish in our faculty.', opts: ['anyone', 'someone', 'no one', 'everyone'], ans: 0, hint: 'Trong câu phủ định ("don’t know") dùng đại từ bất định nào?', exp: 'Câu phủ định dùng "anyone" thay vì "someone".' },
+      { q: 'He speaks English very ______, so everyone understands him easily.', opts: ['clearly', 'clear', 'clearer', 'clarity'], ans: 0, hint: 'Cần trạng từ bổ nghĩa cho động từ thường "speaks".', exp: 'Bổ nghĩa cho động từ thường "speaks" dùng trạng từ "clearly".' }
     ],
     B1: [
-      { q: 'The research report ______ by two professors last week.', opts: ['was reviewed', 'reviewed', 'is reviewed', 'has reviewed'], ans: 0, exp: 'Bị động Quá khứ đơn (có "last week"): was/were + V3.' },
-      { q: 'If I ______ more free time, I would learn a third language.', opts: ['had', 'have', 'will have', 'would have'], ans: 0, exp: 'Điều kiện loại 2: If + QKĐ, S + would + V0.' },
-      { q: '______ the heavy traffic, everyone arrived on time.', opts: ['Despite', 'Although', 'However', 'Whereas'], ans: 0, exp: 'Trước cụm danh từ dùng "Despite".' },
-      { q: 'The scientist ______ theory changed biology will speak today.', opts: ['whose', 'whom', 'which', 'who'], ans: 0, exp: 'Chỉ sở hữu trước danh từ "theory" dùng "whose".' },
-      { q: 'Could you tell me where ______?', opts: ['the exam room is', 'is the exam room', 'does the exam room', 'the exam room be'], ans: 0, exp: 'Câu hỏi gián tiếp giữ trật tự khẳng định S + V.' },
-      { q: 'She asked me if I ______ finished the draft.', opts: ['had', 'have', 'will', 'am'], ans: 0, exp: 'Câu tường thuật lùi thì từ Hiện tại hoàn thành → Quá khứ hoàn thành.' }
+      { q: 'The research report ______ by two professors last week.', opts: ['was reviewed', 'reviewed', 'is reviewed', 'has reviewed'], ans: 0, hint: 'Có "by two professors" (bị động) và "last week" (quá khứ).', exp: 'Bị động Quá khứ đơn (có "last week"): was/were + V3.' },
+      { q: 'If I ______ more free time, I would learn a third language.', opts: ['had', 'have', 'will have', 'would have'], ans: 0, hint: 'Mệnh đề chính dùng "would learn" → Điều kiện loại 2.', exp: 'Điều kiện loại 2: If + QKĐ, S + would + V0.' },
+      { q: '______ the heavy traffic, everyone arrived on time.', opts: ['Despite', 'Although', 'However', 'Whereas'], ans: 0, hint: 'Phía sau là cụm danh từ "the heavy traffic" (không có động từ).', exp: 'Trước cụm danh từ dùng "Despite".' },
+      { q: 'The scientist ______ theory changed biology will speak today.', opts: ['whose', 'whom', 'which', 'who'], ans: 0, hint: 'Quan hệ sở hữu giữa "scientist" và danh từ "theory".', exp: 'Chỉ sở hữu trước danh từ "theory" dùng "whose".' },
+      { q: 'Could you tell me where ______?', opts: ['the exam room is', 'is the exam room', 'does the exam room', 'the exam room be'], ans: 0, hint: 'Câu hỏi gián tiếp có đảo trợ động từ không?', exp: 'Câu hỏi gián tiếp giữ trật tự khẳng định S + V.' },
+      { q: 'She asked me if I ______ finished the draft.', opts: ['had', 'have', 'will', 'am'], ans: 0, hint: 'Động từ tường thuật "asked" ở quá khứ → lùi thì.', exp: 'Câu tường thuật lùi thì từ Hiện tại hoàn thành → Quá khứ hoàn thành.' },
+      { q: 'By the time we reached the station, the express train ______.', opts: ['had already left', 'already left', 'has already left', 'was leaving'], ans: 0, hint: 'Hành động xảy ra trước một hành động khác trong quá khứ.', exp: 'Trước "By the time + QKĐ" dùng Quá khứ hoàn thành: "had already left".' },
+      { q: 'You’ve never been to Edinburgh before, ______?', opts: ['have you', 'haven’t you', 'did you', 'are you'], ans: 0, hint: '"never" mang nghĩa phủ định → câu hỏi đuôi khẳng định.', exp: 'Vế trước có "never" (phủ định) với "have" → đuôi khẳng định "have you?".' },
+      { q: 'He must be exhausted—he ______ on that lab code for six hours.', opts: ['has been working', 'worked', 'is working', 'works'], ans: 0, hint: 'Nhấn mạnh quá trình liên tục kéo dài đến hiện tại ("for six hours").', exp: 'Hiện tại hoàn thành tiếp diễn nhấn mạnh tính liên tục và hệ quả hiện tại.' },
+      { q: 'Remember ______ your student ID before entering the test hall.', opts: ['to bring', 'bringing', 'bring', 'brought'], ans: 0, hint: '"remember + to V" = nhớ phải làm (việc chưa làm).', exp: 'Nhắc nhở việc cần làm dùng "remember + to V".' },
+      { q: 'Students ______ submit their essays before midnight will lose 10%.', opts: ['who fail to', 'which fail to', 'whom fail to', 'failed to'], ans: 0, hint: 'Đại từ quan hệ làm chủ ngữ thay cho người ("Students").', exp: 'Thay cho danh từ chỉ người làm chủ ngữ dùng "who".' },
+      { q: 'I wish I ______ speak academic English as smoothly as our lecturer.', opts: ['could', 'can', 'will', 'may'], ans: 0, hint: 'Câu ước ở hiện tại (wish + S + QKĐ / could).', exp: 'Ước điều không có thật ở hiện tại dùng "wish + S + could + V0".' }
     ],
     B2: [
-      { q: 'By next June, we ______ all six CEFR modules.', opts: ['will have completed', 'will complete', 'complete', 'completed'], ans: 0, exp: 'Có "By + mốc tương lai" dùng Tương lai hoàn thành.' },
-      { q: 'If they had backed up the server, they ______ the logs.', opts: ['wouldn’t have lost', 'won’t lose', 'didn’t lose', 'wouldn’t lose'], ans: 0, exp: 'Điều kiện loại 3: would(n’t) have + V3.' },
-      { q: 'We need to have the lab microphones ______ before Friday.', opts: ['calibrated', 'calibrate', 'calibrating', 'to calibrate'], ans: 0, exp: 'Thể cầu khiến bị động: have + something + V3.' },
-      { q: 'The more consistently you study, ______ your fluency becomes.', opts: ['the stronger', 'stronger', 'the strongest', 'more strong'], ans: 0, exp: 'So sánh kép: The more…, the + so sánh hơn…' },
-      { q: 'It’s high time universities ______ practical AI literacy.', opts: ['integrated', 'integrate', 'will integrate', 'integrating'], ans: 0, exp: 'Sau "It’s high time + S" dùng Quá khứ đơn.' },
-      { q: '______ in 2024, the guideline quickly became an industry standard.', opts: ['Published', 'Publishing', 'To publish', 'Having publish'], ans: 0, exp: 'Mệnh đề phân từ bị động rút gọn bằng V3.' }
+      { q: 'By next June, we ______ all six CEFR modules.', opts: ['will have completed', 'will complete', 'complete', 'completed'], ans: 0, hint: 'Cụm "By + mốc tương lai" là dấu hiệu thì nào?', exp: 'Có "By + mốc tương lai" dùng Tương lai hoàn thành.' },
+      { q: 'If they had backed up the server, they ______ the logs.', opts: ['wouldn’t have lost', 'won’t lose', 'didn’t lose', 'wouldn’t lose'], ans: 0, hint: 'Mệnh đề If dùng Quá khứ hoàn thành → Điều kiện loại 3.', exp: 'Điều kiện loại 3: would(n’t) have + V3.' },
+      { q: 'We need to have the lab microphones ______ before Friday.', opts: ['calibrated', 'calibrate', 'calibrating', 'to calibrate'], ans: 0, hint: 'Thể cầu khiến bị động: have + vật + ?', exp: 'Thể cầu khiến bị động: have + something + V3.' },
+      { q: 'The more consistently you study, ______ your fluency becomes.', opts: ['the stronger', 'stronger', 'the strongest', 'more strong'], ans: 0, hint: 'So sánh kép (Double Comparative): The more..., the + ...', exp: 'So sánh kép: The more…, the + so sánh hơn…' },
+      { q: 'It’s high time universities ______ practical AI literacy.', opts: ['integrated', 'integrate', 'will integrate', 'integrating'], ans: 0, hint: 'Cấu trúc "It’s high time + S + V..." chia thì gì?', exp: 'Sau "It’s high time + S" dùng Quá khứ đơn.' },
+      { q: '______ in 2024, the guideline quickly became an industry standard.', opts: ['Published', 'Publishing', 'To publish', 'Having publish'], ans: 0, hint: 'Chủ ngữ "the guideline" chịu tác động bị động (được xuất bản).', exp: 'Mệnh đề phân từ bị động rút gọn bằng V3.' },
+      { q: 'He ______ left his laptop in the library; I saw him holding it outside.', opts: ['can’t have', 'mustn’t have', 'shouldn’t have', 'needn’t have'], ans: 0, hint: 'Suy đoán chắc chắn điều gì KHÔNG THỂ đã xảy ra trong quá khứ.', exp: '"can’t have + V3" diễn tả suy đoán phủ định chắc chắn về quá khứ.' },
+      { q: 'If she had accepted that internship, she ______ in Berlin now.', opts: ['would be living', 'would have lived', 'will live', 'lived'], ans: 0, hint: 'Điều kiện hỗn hợp (quá khứ → kết quả ở hiện tại "now").', exp: 'Điều kiện hỗn hợp loại 3–2: If + had V3, S + would + V0/be V-ing (now).' },
+      { q: 'It was Professor Minh ______ redesigned the entire speaking rubric.', opts: ['who', 'which', 'whom', 'what'], ans: 0, hint: 'Câu chẻ (Cleft sentence) nhấn mạnh chủ ngữ chỉ người.', exp: 'Câu chẻ nhấn mạnh người dùng "It is/was + người + who/that...".' },
+      { q: 'I’d rather you ______ the confidential figures to external vendors.', opts: ['didn’t disclose', 'don’t disclose', 'won’t disclose', 'not disclose'], ans: 0, hint: '"would rather + S2 + ..." muốn người khác làm/không làm gì ở hiện tại.', exp: 'Sau "would rather + chủ ngữ khác" lùi về Quá khứ đơn: "didn’t disclose".' },
+      { q: 'The new protocol is believed ______ data breaches by 40 percent.', opts: ['to have reduced', 'reducing', 'that it reduced', 'reduced'], ans: 0, hint: 'Bị động khách quan: S + is believed + to V / to have V3.', exp: 'Bị động tường thuật cho hành động đã xảy ra dùng "to have + V3".' },
+      { q: 'We brought spare batteries ______ the main recorder ran out of power.', opts: ['in case', 'unless', 'provided that', 'so that'], ans: 0, hint: 'Liên từ nghĩa là "phòng khi" (đề phòng tình huống xảy ra).', exp: '"in case" = phòng khi (đi với mệnh đề QKĐ khi mạch kể ở quá khứ).' }
     ],
     C1: [
-      { q: 'Seldom ______ such a rapid drop in urban emissions.', opts: ['have analysts seen', 'analysts have seen', 'seen analysts', 'did analysts saw'], ans: 0, exp: 'Đảo ngữ sau "Seldom" đầu câu: Seldom + have + S + V3.' },
-      { q: 'It is imperative that every candidate ______ valid ID.', opts: ['present', 'presents', 'presented', 'presenting'], ans: 0, exp: 'Thức giả định (Subjunctive): that + S + V nguyên mẫu.' },
-      { q: '______ it not for public grants, the clinic would close.', opts: ['Were', 'Was', 'Had', 'Should'], ans: 0, exp: 'Đảo ngữ điều kiện loại 2: "Were it not for + N".' },
-      { q: 'No sooner ______ the exam begun than the lights flickered.', opts: ['had', 'has', 'did', 'was'], ans: 0, exp: 'Cấu trúc đảo ngữ: No sooner + had + S + V3 + than + QKĐ.' },
-      { q: 'The policy ______ the audit relies requires open data.', opts: ['on which', 'on that', 'which on', 'in whom'], ans: 0, exp: 'Giới từ + đại từ quan hệ trang trọng: "on which".' },
-      { q: 'Not until the final review ______ the discrepancy.', opts: ['did the team notice', 'the team noticed', 'noticed the team', 'had noticed the team'], ans: 0, exp: 'Đảo ngữ với "Not until" diễn ra ở mệnh đề chính.' }
+      { q: 'Seldom ______ such a rapid drop in urban emissions.', opts: ['have analysts seen', 'analysts have seen', 'seen analysts', 'did analysts saw'], ans: 0, hint: 'Trạng từ phủ định "Seldom" đặt đầu câu yêu cầu đảo ngữ.', exp: 'Đảo ngữ sau "Seldom" đầu câu: Seldom + have + S + V3.' },
+      { q: 'It is imperative that every candidate ______ valid ID.', opts: ['present', 'presents', 'presented', 'presenting'], ans: 0, hint: 'Thức giả định (Mandative Subjunctive) sau "It is imperative that...".', exp: 'Thức giả định (Subjunctive): that + S + V nguyên mẫu.' },
+      { q: '______ it not for public grants, the clinic would close.', opts: ['Were', 'Was', 'Had', 'Should'], ans: 0, hint: 'Đảo ngữ câu điều kiện loại 2 lược bỏ "If".', exp: 'Đảo ngữ điều kiện loại 2: "Were it not for + N".' },
+      { q: 'No sooner ______ the exam begun than the lights flickered.', opts: ['had', 'has', 'did', 'was'], ans: 0, hint: 'Cặp cấu trúc đảo ngữ "No sooner ... than ..." dùng thì gì?', exp: 'Cấu trúc đảo ngữ: No sooner + had + S + V3 + than + QKĐ.' },
+      { q: 'The policy ______ the audit relies requires open data.', opts: ['on which', 'on that', 'which on', 'in whom'], ans: 0, hint: 'Động từ "rely" đi với giới từ nào? Giới từ không đứng trước "that".', exp: 'Giới từ + đại từ quan hệ trang trọng: "on which".' },
+      { q: 'Not until the final review ______ the discrepancy.', opts: ['did the team notice', 'the team noticed', 'noticed the team', 'had noticed the team'], ans: 0, hint: 'Với "Not until...", đảo ngữ diễn ra ở mệnh đề chính phía sau.', exp: 'Đảo ngữ với "Not until" diễn ra ở mệnh đề chính.' },
+      { q: '______ you require any further clarification, please contact the registrar.', opts: ['Should', 'Were', 'Had', 'Could'], ans: 0, hint: 'Đảo ngữ điều kiện loại 1 trang trọng thay cho "If you should...".', exp: 'Đảo ngữ điều kiện loại 1: "Should + S + V0, ...".' },
+      { q: 'Little ______ that the prototype would win the international prize.', opts: ['did the interns expect', 'the interns expected', 'expected the interns', 'were the interns expect'], ans: 0, hint: '"Little" mang nghĩa phủ định đứng đầu câu → đảo trợ động từ.', exp: 'Đảo ngữ phủ định đầu câu: "Little + did + S + V0".' },
+      { q: 'Hardly had the keynote ended ______ attendees rushed to the Q&A mic.', opts: ['when', 'than', 'that', 'while'], ans: 0, hint: '"Hardly / Scarcely ... ______ ..." khác với "No sooner ... than ...".', exp: 'Cặp chuẩn: "Hardly/Scarcely + had + S + V3 + when + QKĐ".' },
+      { q: 'So intricate ______ that even senior linguists needed an hour to parse it.', opts: ['was the syntax', 'the syntax was', 'did the syntax', 'is the syntax being'], ans: 0, hint: 'Đảo ngữ với "So + adj" đặt ở đầu câu.', exp: 'Cấu trúc đảo ngữ: "So + adj + be + S + that...".' },
+      { q: 'She submitted two manuscripts, neither ______ required major revision.', opts: ['of which', 'of them', 'of whom', 'of that'], ans: 0, hint: 'Sau dấu phẩy nối hai mệnh đề cần đại từ quan hệ, không dùng "them".', exp: 'Mệnh đề quan hệ định lượng với vật: "neither of which".' },
+      { q: '______ having limited funding, the lab delivered peer-reviewed breakthroughs.', opts: ['Notwithstanding', 'Albeit', 'Whereas', 'Even though'], ans: 0, hint: 'Giới từ học thuật C1 (= Despite) đứng trước cụm V-ing/danh từ.', exp: '"Notwithstanding + V-ing/N" mang nghĩa trang trọng "mặc dù".' }
     ],
     C2: [
-      { q: '______ as it may, the empirical dataset remains incomplete.', opts: ['Be that', 'Is that', 'Were that', 'Being that'], ans: 0, exp: 'Thành ngữ thức giả định C2: "Be that as it may" (Dù vậy đi nữa).' },
-      { q: 'Beneath the polished interface ______ a subtle routing flaw.', opts: ['lies', 'lay', 'lying', 'does lie'], ans: 0, exp: 'Đảo ngữ vị trí trang trọng: Prepositional phrase + V + S.' },
-      { q: '______, the open-air graduation will proceed on schedule.', opts: ['Weather permitting', 'Weather permitted', 'Permitting weather', 'If weather permitting'], ans: 0, exp: 'Cấu trúc tuyệt đối (Absolute construction): N + V-ing.' },
-      { q: 'One cohort prioritized accuracy; the other, ______.', opts: ['speed', 'prioritized', 'fastly', 'was speed'], ans: 0, exp: 'Phép lược bỏ (Gapping) giữ cấu trúc song song gọn gàng.' },
-      { q: '______ it from me to question the committee’s verdict.', opts: ['Far be', 'Far is', 'Be far', 'So far'], ans: 0, exp: 'Cấu trúc giả định cổ điển C2: "Far be it from me to V".' }
+      { q: '______ as it may, the empirical dataset remains incomplete.', opts: ['Be that', 'Is that', 'Were that', 'Being that'], ans: 0, hint: 'Thành ngữ thức giả định cố định ở bậc C2 ("Dù vậy đi nữa").', exp: 'Thành ngữ thức giả định C2: "Be that as it may" (Dù vậy đi nữa).' },
+      { q: 'Beneath the polished interface ______ a subtle routing flaw.', opts: ['lies', 'lay', 'lying', 'does lie'], ans: 0, hint: 'Đảo ngữ hoàn toàn động từ đứng trước chủ ngữ số ít sau cụm chỉ nơi chốn.', exp: 'Đảo ngữ vị trí trang trọng: Prepositional phrase + V + S.' },
+      { q: '______, the open-air graduation will proceed on schedule.', opts: ['Weather permitting', 'Weather permitted', 'Permitting weather', 'If weather permitting'], ans: 0, hint: 'Cụm tuyệt đối (Absolute construction) dạng chủ động: N + V-ing.', exp: 'Cấu trúc tuyệt đối (Absolute construction): N + V-ing.' },
+      { q: 'One cohort prioritized accuracy; the other, ______.', opts: ['speed', 'prioritized', 'fastly', 'was speed'], ans: 0, hint: 'Phép lược bỏ động từ lặp (Gapping) sau dấu phẩy để giữ đối xứng.', exp: 'Phép lược bỏ (Gapping) giữ cấu trúc song song gọn gàng.' },
+      { q: '______ it from me to question the committee’s verdict.', opts: ['Far be', 'Far is', 'Be far', 'So far'], ans: 0, hint: 'Cấu trúc giả định cổ điển: "Tôi không dám..." (______ it from me to V).', exp: 'Cấu trúc giả định cổ điển C2: "Far be it from me to V".' },
+      { q: 'Try ______ she might, the translator could not capture the pun.', opts: ['as', 'though if', 'like', 'how'], ans: 0, hint: 'Đảo ngữ nhượng bộ: V / Adj + as/though + S + may/might.', exp: 'Cấu trúc nhượng bộ bậc C2: "Try as she might" (= Dù cô ấy cố gắng thế nào).' },
+      { q: 'Had it not been for the whistleblower, the anomaly ______ undetected to this day.', opts: ['would have remained', 'will remain', 'remained', 'had remained'], ans: 0, hint: 'Đảo ngữ điều kiện loại 3 kết hợp trạng thái kéo dài tới nay.', exp: 'Đảo ngữ ĐK loại 3: "Had it not been for + N, S + would have + V3".' },
+      { q: 'The monograph is brilliant, ______ occasionally dense for non-specialists.', opts: ['albeit', 'despite', 'whereas', 'unless'], ans: 0, hint: 'Liên từ học thuật C2 (= although it is) đứng trực tiếp trước tính từ/cụm trạng từ.', exp: '"albeit" dùng gọn trước tính từ/cụm từ mà không cần lặp chủ ngữ + động từ.' },
+      { q: 'Scarcely a week goes by ______ another preprint revises the model.', opts: ['without', 'unless', 'lest', 'except that'], ans: 0, hint: 'Cấu trúc cố định: "Scarcely a day/week goes by without + N/V-ing".', exp: '"Scarcely a week goes by without..." = hầu như tuần nào cũng có...' },
+      { q: 'They archived the raw transcripts ______ future auditors challenge the findings.', opts: ['lest', 'inasmuch as', 'whereby', 'albeit'], ans: 0, hint: 'Liên từ trang trọng (= for fear that) đi kèm thức giả định nguyên mẫu.', exp: '"lest + S + (should) V0" = phòng trường hợp / e rằng.' },
+      { q: 'Such ______ of the findings that three journals solicited commentaries.', opts: ['was the significance', 'the significance was', 'significance was', 'did the significance'], ans: 0, hint: 'Đảo ngữ với "Such" đầu câu: Such + be + N + that...', exp: 'Đảo ngữ học thuật: "Such was the significance of ... that ...".' },
+      { q: 'All ______ told, the longitudinal cohort study spanned fourteen years.', opts: ['things', 'matters', 'facts', 'cases'], ans: 0, hint: 'Thành ngữ tổng kết trang trọng (All ______ told / All things considered).', exp: '"All things told" = tính chung lại / xét mọi phương diện.' }
     ]
   };
 
@@ -20317,9 +21112,9 @@
   }
 
   const DIFF_META = {
-    easy:   { label: 'Dễ',  stars: 1, count: 6,  desc: '<strong>Mức Dễ:</strong> Bộ câu cơ bản nhất của bài, giữ nguyên gợi ý. Qua màn (≥70%) nhận 1★.' },
-    medium: { label: 'Vừa', stars: 2, count: 8,  desc: '<strong>Mức Vừa:</strong> Câu hỏi ngữ cảnh đa dạng hơn, ẩn gợi ý mặc định. Qua màn (≥75%) nhận 2★.' },
-    hard:   { label: 'Khó', stars: 3, count: 10, desc: '<strong>Mức Khó:</strong> Tổng hợp câu bẫy chuẩn thi IELTS/TOEIC không gợi ý. Qua màn (≥80%) nhận 3★.' }
+    easy:   { label: 'Dễ',  stars: 1, count: 10, desc: '<strong>Mức Dễ (10 câu):</strong> Bộ 10 câu bài tập bám sát trọng tâm, giữ nguyên gợi ý. Qua màn (≥70%) nhận 1★.' },
+    medium: { label: 'Vừa', stars: 2, count: 10, desc: '<strong>Mức Vừa (10 câu):</strong> Bộ 10 câu ngữ cảnh đa dạng hơn, ẩn gợi ý mặc định. Qua màn (≥75%) nhận 2★.' },
+    hard:   { label: 'Khó', stars: 3, count: 10, desc: '<strong>Mức Khó (10 câu):</strong> Bộ 10 câu bẫy chuẩn thi IELTS/TOEIC không gợi ý. Qua màn (≥80%) nhận 3★.' }
   };
 
   let prog = loadProg();
@@ -20538,7 +21333,7 @@
       '</div>' +
       '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">' +
         '<button type="button" class="btn btn-ghost" id="cefrTheoryBack">← Quay lại chọn mức độ</button>' +
-        '<button type="button" class="btn btn-primary" id="cefrTheoryToEx">✍️ Sang làm Bài tập ngay →</button>' +
+        '<button type="button" class="btn btn-primary" id="cefrTheoryToEx">✍️ Sang làm 10 câu Bài tập ngay →</button>' +
       '</div>';
 
     $('cefrStudyBody').querySelectorAll('[data-cefr-speak]').forEach(btn => {
@@ -20555,15 +21350,28 @@
     studyModal.hidden = false;
   }
 
-  /* Sinh đủ số câu hỏi cho bài tập (hoặc bài vượt cấp) */
+  /* Sinh đủ số câu hỏi (mặc định 10 câu) đúng chặng CEFR cho bài tập & bài vượt cấp */
   function buildQuestionList(stage, baseQs, count) {
-    const pool = baseQs.slice();
-    const extra = (SKIP_QUIZZES[stage.code] || []).concat(SKIP_QUIZZES.A1);
-    let ei = 0;
-    while (pool.length < count && ei < extra.length) {
-      if (!pool.some(x => x.q === extra[ei].q)) pool.push(extra[ei]);
-      ei += 1;
+    const pool = [];
+    const seen = new Set();
+    const pushUnique = list => {
+      (list || []).forEach(item => {
+        if (item && item.q && !seen.has(item.q)) {
+          seen.add(item.q);
+          pool.push(item);
+        }
+      });
+    };
+    pushUnique(baseQs);
+    /* Ưu tiên bổ sung từ ngân hàng của chính chặng CEFR hiện tại + các bài cùng chặng */
+    const stageBank = (SKIP_QUIZZES[stage.code] || []).slice().sort(() => Math.random() - 0.5);
+    pushUnique(stageBank);
+    if (pool.length < count && stage && Array.isArray(stage.lessons)) {
+      const siblingQs = [];
+      stage.lessons.forEach(ls => { if (Array.isArray(ls.qs)) siblingQs.push.apply(siblingQs, ls.qs); });
+      pushUnique(siblingQs.sort(() => Math.random() - 0.5));
     }
+    if (pool.length < count) pushUnique(SKIP_QUIZZES.A1);
     return pool.slice(0, count).map(item => {
       const correctTxt = item.opts[item.ans];
       const opts = item.opts.slice().sort(() => Math.random() - 0.5);
@@ -20664,7 +21472,7 @@
     closeLessonModal();
     renderQuizInStudyModal({
       badge: String(det.num).padStart(2, '0'),
-      meta: stage.code + ' · Bài tập mức ' + diff.label + ' (' + '★'.repeat(diff.stars) + ')',
+      meta: stage.code + ' · ' + qs.length + ' câu Bài tập · Mức ' + diff.label + ' (' + '★'.repeat(diff.stars) + ')',
       title: det.lesson.title,
       questions: qs,
       showHints: selectedDiff === 'easy',
@@ -20697,10 +21505,10 @@
 
   function openSkipTest() {
     const stage = getStageByCode(prog.activeStage);
-    const qs = buildQuestionList(stage, SKIP_QUIZZES[stage.code] || SKIP_QUIZZES.A1, 6);
+    const qs = buildQuestionList(stage, (SKIP_QUIZZES[stage.code] || SKIP_QUIZZES.A1).slice().sort(() => Math.random() - 0.5), 10);
     renderQuizInStudyModal({
       badge: stage.code,
-      meta: 'BÀI KIỂM TRA VƯỢT CẤP · ĐẠT ≥70% MỞ KHÓA CHẶNG TIẾP THEO',
+      meta: 'BÀI KIỂM TRA VƯỢT CẤP (10 CÂU) · ĐẠT ≥70% MỞ KHÓA CHẶNG TIẾP THEO',
       title: stage.skipTitle,
       questions: qs,
       showHints: false,
@@ -20757,7 +21565,7 @@
   });
 
   $('cefrBtnGuide').addEventListener('click', () => {
-    global.showToast('💡 Mức Dễ (1★) có gợi ý; mức Vừa (2★) & Khó (3★) không gợi ý giúp luyện phản xạ chuẩn thi!');
+    global.showToast('💡 Cả 3 mức đều gồm 10 câu bài tập: Dễ (1★, ≥70%, có gợi ý), Vừa (2★, ≥75%, ẩn gợi ý), Khó (3★, ≥80%, chuẩn thi)!');
   });
   $('cefrBtnOpenTheory').addEventListener('click', openTheoryView);
   $('cefrBtnOpenExercise').addEventListener('click', openExerciseView);
@@ -21290,7 +22098,7 @@
     if (!clean) return null;
     if (IELTS_DEEP_DB[clean]) return Object.assign({ word: clean }, IELTS_DEEP_DB[clean]);
 
-    /* Tìm trong kho 600+ từ FLASH_RICH_VOCAB & localStorage */
+    /* Tìm trong kho 720+ từ FLASH_RICH_VOCAB & localStorage */
     const rich = (global.FLASH_RICH_VOCAB || []);
     let hit = rich.find(x => String(x.word || '').toLowerCase() === clean);
     if (!hit) {
@@ -21489,7 +22297,7 @@
       })
       .slice(0, 14);
     if (!matches.length) {
-      suggestEl.innerHTML = '<span class="small muted">Không thấy trong kho 600+ từ — bấm <strong>Tra cứu ngay</strong> để tra tự do &amp; nghe phát âm UK/US!</span>';
+      suggestEl.innerHTML = '<span class="small muted">Không thấy trong kho 720+ từ — bấm <strong>Tra cứu ngay</strong> để tra tự do &amp; nghe phát âm UK/US!</span>';
       return;
     }
     suggestEl.innerHTML =
