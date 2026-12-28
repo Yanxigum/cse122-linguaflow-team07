@@ -462,15 +462,20 @@
     progressLogs: 'fs-progress-logs-v1'
   };
 
+  const USERS_SEED_VER_KEY = 'fs-users-seed-ver';
+  const USERS_SEED_VER = 'v2-team07-9users';
+
   const FALLBACK_SEED = {
     users: [
-      { id: 'u1', name: 'Nguyễn Minh Quang', email: 'quang.sv@e.tlu.edu.vn', role: 'student', level: 'B1', status: 'active', password: '123456', streak: 7, learnedCount: 148, createdAt: '2026-09-05T08:00:00Z' },
-      { id: 'u2', name: 'Lê Thảo Vy',        email: 'vy.sv@e.tlu.edu.vn',    role: 'student', level: 'A2', status: 'active', password: '123456', streak: 4, learnedCount: 86,  createdAt: '2026-09-08T09:15:00Z' },
-      { id: 'u3', name: 'Phạm Đức Anh',      email: 'ducanh.sv@e.tlu.edu.vn',role: 'student', level: 'B2', status: 'locked', password: '123456', streak: 0, learnedCount: 210, createdAt: '2026-09-12T10:30:00Z' },
-      { id: 'u4', name: 'Trần Thu Hà',       email: 'ha.sv@e.tlu.edu.vn',    role: 'student', level: 'B1', status: 'active', password: '123456', streak: 12,learnedCount: 265, createdAt: '2026-09-15T14:20:00Z' },
-      { id: 'u5', name: 'ThS. Trần Thị Bích',email: 'bich.gv@e.tlu.edu.vn',  role: 'teacher', level: 'C1', status: 'active', password: 'gv123456', streak: 15,learnedCount: 0, createdAt: '2026-08-20T07:45:00Z' },
-      { id: 'u6', name: 'ThS. Hoàng Quốc Bảo',email:'bao.gv@e.tlu.edu.vn',   role: 'teacher', level: 'C1', status: 'active', password: 'gv123456', streak: 9, learnedCount: 0, createdAt: '2026-08-25T08:30:00Z' },
-      { id: 'u7', name: 'Dương Tuấn Phong',  email: 'phong.admin@e.tlu.edu.vn', role: 'admin', level: 'C1', status: 'active', password: 'SVQUANG', streak: 21, learnedCount: 320, createdAt: '2026-08-01T07:00:00Z' }
+      { id: 'u1', name: 'Nguyễn Việt Quang',   email: 'quang.sv@e.tlu.edu.vn',     role: 'student', level: 'A1', status: 'active', password: '123456',   streak: 7,  learnedCount: 148, createdAt: '2026-09-05T08:00:00Z' },
+      { id: 'u2', name: 'TS.Nguyễn Bảo Anh',   email: 'pig.gv@e.tlu.edu.vn',       role: 'teacher', level: 'C1', status: 'active', password: 'gv123456', streak: 4,  learnedCount: 86,  createdAt: '2026-09-08T09:15:00Z' },
+      { id: 'u3', name: 'Nguyễn Huy Hoàng',    email: 'oboshoang.sv@e.tlu.edu.vn', role: 'student', level: 'A2', status: 'locked', password: '123456',   streak: 0,  learnedCount: 210, createdAt: '2026-09-12T10:30:00Z' },
+      { id: 'u4', name: 'Nguyễn Đức Quân',     email: 'wuan.sv@e.tlu.edu.vn',      role: 'student', level: 'A1', status: 'locked', password: '123456',   streak: 12, learnedCount: 265, createdAt: '2026-09-15T14:20:00Z' },
+      { id: 'u5', name: 'Lữ Hoàng Ninh',       email: 'birdtall.gv@e.tlu.edu.vn',  role: 'student', level: 'A2', status: 'active', password: '123456',   streak: 15, learnedCount: 0,   createdAt: '2026-08-20T07:45:00Z' },
+      { id: 'u6', name: 'ThS. Nguyễn Bá Ngọc', email: 'rabbit.gv@e.tlu.edu.vn',    role: 'teacher', level: 'B2', status: 'active', password: 'gv123456', streak: 9,  learnedCount: 0,   createdAt: '2026-08-25T08:30:00Z' },
+      { id: 'u7', name: 'Dương Tuấn Phong',    email: 'phong.admin@e.tlu.edu.vn',  role: 'admin',   level: 'C1', status: 'active', password: 'SVQUANG',  streak: 21, learnedCount: 320, createdAt: '2026-08-01T07:00:00Z' },
+      { id: 'u1798190495043', name: 'Hoàng Minh Phát', email: 'taiwan.sv@e.tlu.edu.vn', role: 'student', level: 'A2', status: 'active', password: '123456', streak: 0, learnedCount: 0, createdAt: '2026-12-25T08:00:00Z' },
+      { id: 'u1798190549235', name: 'Trịnh Đại Qúy',   email: 'quy.sv@e.tlu.edu.vn',    role: 'student', level: 'A2', status: 'active', password: '123456', streak: 0, learnedCount: 0, createdAt: '2026-12-25T08:05:00Z' }
     ],
     topics: [
       { id: 't1', name: 'Đại học & Học thuật', level: 'B1', description: 'Từ vựng và kỹ năng tiếng Anh trong môi trường đại học' },
@@ -828,6 +833,13 @@
     progressLogs: makeResource('progressLogs')
   };
 
+  try {
+    if (global.localStorage.getItem(USERS_SEED_VER_KEY) !== USERS_SEED_VER) {
+      global.localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(FALLBACK_SEED.users));
+      global.localStorage.setItem(USERS_SEED_VER_KEY, USERS_SEED_VER);
+    }
+  } catch {}
+
   global.FlashAPI = FlashAPI;
   global.MockAPI = FlashAPI;
   global.mockFetch = mockFetch;
@@ -874,16 +886,16 @@
   const DEMO_ACCOUNTS = {
     student: {
       id: 'u1',
-      name: 'Nguyễn Minh Quang',
+      name: 'Nguyễn Việt Quang',
       email: 'quang.sv@e.tlu.edu.vn',
       role: 'student',
-      level: 'B1',
+      level: 'A1',
       status: 'active'
     },
     teacher: {
-      id: 'u5',
-      name: 'ThS. Trần Thị Bích',
-      email: 'bich.gv@e.tlu.edu.vn',
+      id: 'u2',
+      name: 'TS.Nguyễn Bảo Anh',
+      email: 'pig.gv@e.tlu.edu.vn',
       role: 'teacher',
       level: 'C1',
       status: 'active'
@@ -966,14 +978,27 @@
     return String(password || '') === ADMIN_PASSWORD;
   }
 
+  function getSessionStore() {
+    try {
+      if (global.sessionStorage) return global.sessionStorage;
+    } catch {}
+    return global.localStorage;
+  }
+
+  /* Xóa phiên đăng nhập cũ lưu dài hạn trong localStorage để mỗi lần mở trang web luôn bắt đầu ở trạng thái Khách */
+  try {
+    if (global.localStorage) global.localStorage.removeItem(AUTH_KEY);
+  } catch {}
+
   function getCurrentUser() {
     try {
-      const raw = global.localStorage.getItem(AUTH_KEY);
+      const store = getSessionStore();
+      const raw = store.getItem(AUTH_KEY);
       if (!raw) return null;
       const session = JSON.parse(raw);
       if (!session || !session.role || !ROLES[session.role]) return null;
       if (session.role === 'admin' && session.adminVerified !== true) {
-        global.localStorage.removeItem(AUTH_KEY);
+        store.removeItem(AUTH_KEY);
         return null;
       }
 
@@ -982,11 +1007,11 @@
         const fresh = users.find(u => u.id === session.id);
         if (fresh) {
           if (fresh.status === 'locked') {
-            global.localStorage.removeItem(AUTH_KEY);
+            store.removeItem(AUTH_KEY);
             return null;
           }
           if (fresh.role === 'admin' && session.adminVerified !== true) {
-            global.localStorage.removeItem(AUTH_KEY);
+            store.removeItem(AUTH_KEY);
             return null;
           }
           const synced = {
@@ -999,7 +1024,7 @@
             adminVerified: fresh.role === 'admin' ? session.adminVerified === true : false
           };
           if (synced.role !== session.role || synced.name !== session.name) {
-            global.localStorage.setItem(AUTH_KEY, JSON.stringify(synced));
+            store.setItem(AUTH_KEY, JSON.stringify(synced));
           }
           return synced;
         }
@@ -1062,7 +1087,7 @@
       status: found.status || 'active',
       adminVerified: found.role === 'admin'
     };
-    global.localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+    getSessionStore().setItem(AUTH_KEY, JSON.stringify(session));
     emitAuthChange(session);
     return { ok: true, user: session };
   }
@@ -1070,7 +1095,7 @@
   function switchRole(role, options) {
     if (!ROLES[role]) return { ok: false, error: 'Vai trò không hợp lệ.' };
     if (role === 'guest') {
-      global.localStorage.removeItem(AUTH_KEY);
+      getSessionStore().removeItem(AUTH_KEY);
       emitAuthChange(null);
       return { ok: true, user: null, role: 'guest' };
     }
@@ -1094,14 +1119,15 @@
       status: 'active',
       adminVerified: target.role === 'admin'
     };
-    global.localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+    getSessionStore().setItem(AUTH_KEY, JSON.stringify(session));
     emitAuthChange(session);
     return { ok: true, user: session, role: session.role };
   }
 
   function logout(options) {
     const opts = options || {};
-    global.localStorage.removeItem(AUTH_KEY);
+    getSessionStore().removeItem(AUTH_KEY);
+    try { global.localStorage.removeItem(AUTH_KEY); } catch {}
     emitAuthChange(null);
     if (opts.redirect) {
       if (global.FlashRouter) global.FlashRouter.navigate(opts.redirect);
@@ -9763,13 +9789,15 @@
 
   function createSeedUsers() {
     return [
-      { id: 'u1', name: 'Nguyễn Minh Quang', email: 'quang.sv@e.tlu.edu.vn',   role: 'student', level: 'B1', status: 'active', password: '123456',   streak: 7,  learnedCount: 148, createdAt: '2026-09-05T08:00:00Z' },
-      { id: 'u2', name: 'Lê Thảo Vy',        email: 'vy.sv@e.tlu.edu.vn',      role: 'student', level: 'A2', status: 'active', password: '123456',   streak: 4,  learnedCount: 86,  createdAt: '2026-09-08T09:15:00Z' },
-      { id: 'u3', name: 'Phạm Đức Anh',      email: 'ducanh.sv@e.tlu.edu.vn',  role: 'student', level: 'B2', status: 'locked', password: '123456',   streak: 0,  learnedCount: 210, createdAt: '2026-09-12T10:30:00Z' },
-      { id: 'u4', name: 'Trần Thu Hà',       email: 'ha.sv@e.tlu.edu.vn',      role: 'student', level: 'B1', status: 'active', password: '123456',   streak: 12, learnedCount: 265, createdAt: '2026-09-15T14:20:00Z' },
-      { id: 'u5', name: 'ThS. Trần Thị Bích',email: 'bich.gv@e.tlu.edu.vn',    role: 'teacher', level: 'C1', status: 'active', password: 'gv123456', streak: 15, learnedCount: 0,   createdAt: '2026-08-20T07:45:00Z' },
-      { id: 'u6', name: 'ThS. Hoàng Quốc Bảo',email:'bao.gv@e.tlu.edu.vn',     role: 'teacher', level: 'C1', status: 'active', password: 'gv123456', streak: 9,  learnedCount: 0,   createdAt: '2026-08-25T08:30:00Z' },
-      { id: 'u7', name: 'Dương Tuấn Phong',  email: 'phong.admin@e.tlu.edu.vn',role: 'admin',   level: 'C1', status: 'active', password: 'SVQUANG',  streak: 21, learnedCount: 320, createdAt: '2026-08-01T07:00:00Z' }
+      { id: 'u1', name: 'Nguyễn Việt Quang',   email: 'quang.sv@e.tlu.edu.vn',     role: 'student', level: 'A1', status: 'active', password: '123456',   streak: 7,  learnedCount: 148, createdAt: '2026-09-05T08:00:00Z' },
+      { id: 'u2', name: 'TS.Nguyễn Bảo Anh',   email: 'pig.gv@e.tlu.edu.vn',       role: 'teacher', level: 'C1', status: 'active', password: 'gv123456', streak: 4,  learnedCount: 86,  createdAt: '2026-09-08T09:15:00Z' },
+      { id: 'u3', name: 'Nguyễn Huy Hoàng',    email: 'oboshoang.sv@e.tlu.edu.vn', role: 'student', level: 'A2', status: 'locked', password: '123456',   streak: 0,  learnedCount: 210, createdAt: '2026-09-12T10:30:00Z' },
+      { id: 'u4', name: 'Nguyễn Đức Quân',     email: 'wuan.sv@e.tlu.edu.vn',      role: 'student', level: 'A1', status: 'locked', password: '123456',   streak: 12, learnedCount: 265, createdAt: '2026-09-15T14:20:00Z' },
+      { id: 'u5', name: 'Lữ Hoàng Ninh',       email: 'birdtall.gv@e.tlu.edu.vn',  role: 'student', level: 'A2', status: 'active', password: '123456',   streak: 15, learnedCount: 0,   createdAt: '2026-08-20T07:45:00Z' },
+      { id: 'u6', name: 'ThS. Nguyễn Bá Ngọc', email: 'rabbit.gv@e.tlu.edu.vn',    role: 'teacher', level: 'B2', status: 'active', password: 'gv123456', streak: 9,  learnedCount: 0,   createdAt: '2026-08-25T08:30:00Z' },
+      { id: 'u7', name: 'Dương Tuấn Phong',    email: 'phong.admin@e.tlu.edu.vn',  role: 'admin',   level: 'C1', status: 'active', password: 'SVQUANG',  streak: 21, learnedCount: 320, createdAt: '2026-08-01T07:00:00Z' },
+      { id: 'u1798190495043', name: 'Hoàng Minh Phát', email: 'taiwan.sv@e.tlu.edu.vn', role: 'student', level: 'A2', status: 'active', password: '123456', streak: 0, learnedCount: 0, createdAt: '2026-12-25T08:00:00Z' },
+      { id: 'u1798190549235', name: 'Trịnh Đại Qúy',   email: 'quy.sv@e.tlu.edu.vn',    role: 'student', level: 'A2', status: 'active', password: '123456', streak: 0, learnedCount: 0, createdAt: '2026-12-25T08:05:00Z' }
     ];
   }
 
