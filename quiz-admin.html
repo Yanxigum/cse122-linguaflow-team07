@@ -3,220 +3,306 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NQP English — Tạo quiz (TASK-15)</title>
+  <meta name="theme-color" content="#f8faf9">
+  <title>NQP English — Thiết kế Đề kiểm tra Trắc nghiệm</title>
   <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Cal+Sans&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/student.css">
-  <link rel="stylesheet" href="css/teacher.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <style>
-    .opt-row { display: flex; align-items: center; gap: var(--space-3); }
-    .opt-row input[type="radio"] { width: 18px; height: 18px; accent-color: var(--success); flex: none; cursor: pointer; }
-    .opt-row .opt-key { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--mint-soft); color: var(--green); display: grid; place-items: center; font-weight: 800; font-size: var(--text-xs); }
-    .opt-row .input { flex: 1; min-width: 0; }
-    .opt-row.is-correct .input { border-color: var(--success); background: var(--success-soft); }
-    .q-item { display: flex; gap: var(--space-3); align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
-    .q-item + .q-item { margin-top: var(--space-3); }
-    .q-item.editing { border-color: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); }
-    .q-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: var(--text-sm); }
-    .q-body { flex: 1; min-width: 0; }
-    .q-text { font-weight: 700; color: var(--heading); overflow-wrap: anywhere; }
-    .q-ans { font-size: var(--text-xs); color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-    .q-actions { display: flex; gap: var(--space-1); flex: none; }
-    .q-actions .btn { padding: 4px 8px; }
-    .pv-empty { text-align: center; color: var(--muted); padding: var(--space-6) 0; }
-    .divider-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: var(--space-5) 0 var(--space-3); }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tienganhcss.css">
 </head>
-<body data-roles="teacher,admin">
+<body>
 
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
-  <nav class="navbar">
+
+  <!-- ==================== THANH ĐIỀU HƯỚNG LINH ĐỘNG (DESKTOP · LAPTOP · TABLET · MOBILE) ==================== -->
+  <nav class="navbar" aria-label="Điều hướng chính">
     <div class="container navbar-inner">
-      <a class="brand" href="quiz-admin.html">
-        <span class="brand-mark"><img src="assets/avatar.png" alt="NQP English"></span>
-        NQP English <span class="tag tag-yellow" style="margin-left:4px">Quản trị</span>
-      </a>
-      <ul class="nav-links">
-        <li><a href="vocab-admin.html">Từ vựng</a></li>
-        <li><a href="listening-admin.html">Bài nghe</a></li>
-        <li><a href="quiz-admin.html" class="active">Tạo quiz</a></li>
-        <li><a href="submissions.html">Bài nộp</a></li>
-        <li><a href="grading.html">Chấm bài</a></li>
-      </ul>
-      <label class="switch" title="Chuyển giao diện sáng / tối">
-        <input type="checkbox" id="themeToggle">
-        <span class="switch-track"></span>
-        <span id="themeLabel">🌙 Tối</span>
-      </label>
+      <div class="nav-left-cluster">
+        <button type="button" class="nav-drawer-btn" id="navDrawerBtn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="nav-burger-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path class="burger-top" d="M4 7h16"></path>
+            <path class="burger-mid" d="M4 12h16"></path>
+            <path class="burger-bot" d="M4 17h16"></path>
+          </svg>
+        </button>
+        <a class="brand" href="index.html" aria-label="NQP English — Về trang chủ">
+          <span class="brand-mark"><img src="assets/avatar.png" width="34" height="34" alt=""></span>
+          <span class="brand-text" translate="no">NQP English</span>
+        </a>
+      </div>
+
+      <ul class="nav-links" id="primaryNavList"></ul>
+
+      <div class="nav-right-cluster">
+        <div class="nqp-habit-wrap" id="nqpHabitWrap" hidden>
+          <button type="button" class="nqp-habit-pill" id="nqpHabitBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="nqpHabitPopover" title="Chuỗi ngày học &amp; Mục tiêu 30 phút/ngày">
+            <span class="nqp-habit-flame" aria-hidden="true">🔥</span>
+            <span id="nqpHabitPillText">1 ngày · 0/30p</span>
+          </button>
+          <div class="nqp-habit-popover" id="nqpHabitPopover" role="dialog" aria-label="Mục tiêu học tập hằng ngày" hidden>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong style="font-size:0.9rem">🔥 Thói quen học mỗi ngày</strong>
+              <span class="tag tag-mint" id="nqpStreakBadge">Chuỗi 1 ngày</span>
+            </div>
+            <div class="nqp-habit-ring-row">
+              <div class="nqp-ring-box">
+                <svg viewBox="0 0 44 44" width="54" height="54" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="4.5"></circle>
+                  <circle id="nqpGoalArc" cx="22" cy="22" r="18" fill="none" stroke="var(--mint)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"></circle>
+                </svg>
+                <span class="nqp-ring-pct" id="nqpGoalPct">0%</span>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:0.86rem" id="nqpGoalStatus">Hôm nay: 0 / 30 phút · 0/300 EXP</div>
+                <p class="small muted" style="margin:2px 0 0" id="nqpGoalHint">Đạt tối đa 30 phút/ngày (300 EXP) hệ thống sẽ tự dừng cộng EXP.</p>
+              </div>
+            </div>
+            <div class="nqp-week-dots" id="nqpWeekDots" aria-label="Lịch học 7 ngày gần nhất"></div>
+            <div style="margin-top:10px">
+              <span class="small muted" style="font-weight:700;display:block;margin-bottom:6px">Mục tiêu mỗi ngày (tối đa 30 phút · dừng EXP ở 30p):</span>
+              <div class="nqp-goal-btns" id="nqpGoalBtns">
+                <button type="button" class="nqp-goal-opt" data-goal-min="10">10p · Nhẹ</button>
+                <button type="button" class="nqp-goal-opt" data-goal-min="15">15p · Vừa</button>
+                <button type="button" class="nqp-goal-opt" data-goal-min="20">20p · Khá</button>
+                <button type="button" class="nqp-goal-opt is-active" data-goal-min="30">30p · Tối đa</button>
+              </div>
+            </div>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+              <label class="check small" style="margin:0"><input type="checkbox" id="nqpRemindChk" checked> Nhắc nhở nhẹ nhàng</label>
+              <a class="small" href="chill-mode.html" style="font-weight:700">🌿 Hôm nay mệt? Học nhẹ →</a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-actions" data-fs-nav-actions="true"></div>
+        <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện Sáng / Tối">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </nav>
 
-  <header class="page-head">
-    <div class="container">
-      <span class="eyebrow">TASK-15 · js/quiz-admin.js · xưởng quiz</span>
-      <h1>Xưởng tạo quiz cho lớp</h1>
-      <p class="lead">Thêm câu hỏi và các đáp án, đánh dấu đáp án đúng, chơi thử ngay khung xem trước rồi lưu quiz vào kho đề của lớp.</p>
-      <div class="stat-strip">
-        <div class="stat-box"><b id="statDraft">0</b><span>CÂU TRONG BẢN NHÁP</span></div>
-        <div class="stat-box"><b id="statSaved">0</b><span>QUIZ ĐÃ LƯU</span></div>
-        <div class="stat-box"><b id="statPreview">—</b><span>ĐIỂM XEM TRƯỚC</span></div>
+  <!-- Ngăn kéo điều hướng trượt (Tablet & Mobile) -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop" hidden></div>
+  <aside class="mobile-nav-drawer" id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="Menu điều hướng đầy đủ" hidden>
+    <div class="mnd-head">
+      <div class="mnd-brand-wrap">
+        <span class="brand-mark"><img src="assets/avatar.png" width="32" height="32" alt=""></span>
+        <div>
+          <strong class="mnd-title" translate="no">NQP English</strong>
+          <span class="mnd-role-pill" id="mndRolePill">Khách tham quan</span>
+        </div>
       </div>
+      <button type="button" class="mnd-close-btn" id="mndCloseBtn" aria-label="Đóng menu">✕</button>
     </div>
-  </header>
+    <div class="mnd-search-wrap">
+      <input class="input mnd-search-input" id="mobileNavSearch" type="search" placeholder="🔍 Tìm nhanh bài học, Boxing, IPA, IELTS…" autocomplete="off" spellcheck="false">
+    </div>
+    <nav class="mnd-body" id="mobileNavBody" aria-label="Danh mục trang"></nav>
+    <div class="mnd-foot" id="mobileNavFoot"></div>
+  </aside>
 
-  <main id="main-content" class="section">
-    <div class="container">
-      <div class="editor-layout">
+  <!-- Thanh điều hướng đáy màn hình cho Điện thoại (≤ 768px) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Điều hướng nhanh di động"></nav>
 
-        <!-- ===== SOẠN CÂU HỎI ===== -->
-        <form class="editor-form card" id="quizForm" novalidate>
-          <div class="field" id="f-qtitle">
-            <label class="label" for="q-title">Tên quiz <span class="req">*</span></label>
-            <input class="input" id="q-title" type="text" placeholder="VD: Unit 4 — Academic Reading Quiz">
-            <span class="error-text">Đặt tên cho quiz trước khi lưu nhé.</span>
-          </div>
-          <div class="field">
-            <label class="label" for="q-desc">Mô tả ngắn</label>
-            <input class="input" id="q-desc" type="text" placeholder="VD: 10 câu ôn từ vựng học thuật trước giữa kỳ">
-          </div>
+  <!-- ==================== NỘI DUNG TRANG: quiz-admin.html ==================== -->
+  <main id="main-content" class="spa-views">
 
-          <div class="divider-label">Câu hỏi đang soạn</div>
-          <div class="field" id="f-qtext">
-            <label class="label" for="q-text">Nội dung câu hỏi <span class="req">*</span></label>
-            <textarea class="textarea" id="q-text" rows="2" placeholder="VD: Chọn nghĩa đúng của từ 'prerequisite'"></textarea>
-            <span class="error-text">Nhập nội dung câu hỏi.</span>
+<!-- ==================== 9. TẠO QUIZ (quiz-admin.html) ==================== -->
+    <div class="spa-view" id="view-quiz-admin" data-view="quiz-admin" data-page="quiz-admin.html" data-roles="teacher,admin"
+         data-title="NQP English — Thiết kế Đề kiểm tra Trắc nghiệm">
+      <header class="page-head">
+        <div class="container">
+          <span class="eyebrow">ASSESSMENT BUILDER · THIẾT KẾ ĐỀ THI</span>
+          <h1>Thiết kế Bộ đề Trắc nghiệm</h1>
+          <p class="lead">Xây dựng ngân hàng câu hỏi trắc nghiệm kèm lời giải chi tiết, kiểm thử trải nghiệm làm bài trực tiếp và xuất bản vào kho đề lớp học.</p>
+          <div class="stat-strip">
+            <div class="stat-box"><b id="statDraft">0</b><span>CÂU TRONG BẢN NHÁP</span></div>
+            <div class="stat-box"><b id="statSaved">0</b><span>QUIZ ĐÃ LƯU</span></div>
+            <div class="stat-box"><b id="statPreview">—</b><span>ĐIỂM XEM TRƯỚC</span></div>
           </div>
-          <div class="field" id="f-opts">
-            <span class="label">Các đáp án — tick chọn đáp án đúng <span class="req">*</span></span>
-            <div style="display:grid; gap:var(--space-2)">
-              <label class="opt-row"><input type="radio" name="q-correct" value="0"><span class="opt-key">A</span><input class="input" id="opt-0" type="text" placeholder="Đáp án A"></label>
-              <label class="opt-row"><input type="radio" name="q-correct" value="1"><span class="opt-key">B</span><input class="input" id="opt-1" type="text" placeholder="Đáp án B"></label>
-              <label class="opt-row"><input type="radio" name="q-correct" value="2"><span class="opt-key">C</span><input class="input" id="opt-2" type="text" placeholder="Đáp án C (có thể bỏ trống)"></label>
-              <label class="opt-row"><input type="radio" name="q-correct" value="3"><span class="opt-key">D</span><input class="input" id="opt-3" type="text" placeholder="Đáp án D (có thể bỏ trống)"></label>
-            </div>
-            <span class="error-text">Cần ít nhất 2 đáp án và phải tick chọn đáp án đúng (ô đang trống thì không tính).</span>
-          </div>
-          <div class="field">
-            <label class="label" for="q-explain">Giải thích sau khi trả lời</label>
-            <input class="input" id="q-explain" type="text" placeholder="VD: prerequisite = môn học tiên quyết phải hoàn thành trước">
-          </div>
-          <div class="row">
-            <button type="button" class="btn btn-mint" id="btnAdd">➕ Thêm câu hỏi</button>
-            <button type="button" class="btn btn-primary" id="btnUpdate" hidden>💾 Cập nhật câu</button>
-            <button type="button" class="btn btn-ghost" id="btnCancelEdit" hidden>Hủy sửa</button>
-          </div>
+        </div>
+      </header>
 
-          <div class="divider-label">Bản nháp (<span id="draftCount">0</span> câu)</div>
-          <div id="qList"></div>
-
-          <div class="submit-row" style="margin-top:var(--space-5)">
-            <button type="submit" class="btn btn-primary btn-lg btn-block" id="btnSaveQuiz">💾 Lưu quiz vào kho đề</button>
-          </div>
-        </form>
-
-        <!-- ===== XEM TRƯỚC ===== -->
-        <aside class="preview-box">
-          <div class="demo-label" style="font-size:var(--text-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-3)">Xem trước — chơi thử như học sinh</div>
-          <div class="quiz-box" id="pvBox">
-            <div class="pv-empty" id="pvEmpty">
-              <div class="result-score">📝</div>
-              <p>Thêm câu hỏi vào bản nháp,<br>quiz xem trước sẽ hiện ngay ở đây.</p>
-            </div>
-            <div id="pvPlay" hidden>
-              <p class="small muted" id="pvStep" style="margin:0"></p>
-              <p class="quiz-question" id="pvQuestion"></p>
-              <div class="quiz-options" id="pvOptions"></div>
-              <div class="quiz-explain alert alert-info" id="pvExplain" hidden></div>
-              <div class="quiz-foot">
-                <span class="tag tag-mint" id="pvScore">0 điểm</span>
-                <button type="button" class="btn btn-primary" id="pvNext" disabled>Câu tiếp →</button>
+      <div class="section">
+        <div class="container">
+          <div class="editor-layout">
+            <form class="editor-form card" id="quizForm" novalidate>
+              <div class="field" id="f-qtitle">
+                <label class="label" for="q-title">Tên quiz <span class="req">*</span></label>
+                <input class="input" id="q-title" type="text" placeholder="VD: Unit 4 — Academic Reading Quiz">
+                <span class="error-text">Đặt tên cho quiz trước khi lưu nhé.</span>
               </div>
-            </div>
-            <div class="result-panel" id="pvResult" hidden>
-              <div class="result-score" id="pvFinalScore">0/0</div>
-              <p id="pvVerdict"></p>
-              <div class="row"><button type="button" class="btn btn-mint" id="pvRestart">🔁 Chơi lại xem trước</button></div>
-            </div>
-          </div>
-        </aside>
-      </div>
+              <div class="field">
+                <label class="label" for="q-desc">Mô tả ngắn</label>
+                <input class="input" id="q-desc" type="text" placeholder="VD: 10 câu ôn từ vựng học thuật trước giữa kỳ">
+              </div>
 
-      <!-- ===== KHO ĐỀ ĐÃ LƯU ===== -->
-      <section class="section" id="kho-de" style="padding-bottom:0">
-        <div class="table-toolbar">
-          <h2 style="margin:0">Kho đề đã lưu</h2>
-          <span class="tag tag-blue" id="savedCount">0 quiz</span>
-          <span class="hint">Bấm “Mở” để nạp quiz vào bản nháp và sửa tiếp.</span>
+              <div class="divider-label">Câu hỏi đang soạn</div>
+              <div class="field" id="f-qtext">
+                <label class="label" for="q-text">Nội dung câu hỏi <span class="req">*</span></label>
+                <textarea class="textarea" id="q-text" rows="2" placeholder="VD: Chọn nghĩa đúng của từ 'prerequisite'"></textarea>
+                <span class="error-text">Nhập nội dung câu hỏi.</span>
+              </div>
+              <div class="field" id="f-opts">
+                <span class="label">Các đáp án — tick chọn đáp án đúng <span class="req">*</span></span>
+                <div style="display:grid; gap:var(--space-2)">
+                  <label class="opt-row"><input type="radio" name="q-correct" value="0"><span class="opt-key">A</span><input class="input" id="opt-0" type="text" placeholder="Đáp án A"></label>
+                  <label class="opt-row"><input type="radio" name="q-correct" value="1"><span class="opt-key">B</span><input class="input" id="opt-1" type="text" placeholder="Đáp án B"></label>
+                  <label class="opt-row"><input type="radio" name="q-correct" value="2"><span class="opt-key">C</span><input class="input" id="opt-2" type="text" placeholder="Đáp án C (có thể bỏ trống)"></label>
+                  <label class="opt-row"><input type="radio" name="q-correct" value="3"><span class="opt-key">D</span><input class="input" id="opt-3" type="text" placeholder="Đáp án D (có thể bỏ trống)"></label>
+                </div>
+                <span class="error-text">Cần ít nhất 2 đáp án và phải tick chọn đáp án đúng (ô đang trống thì không tính).</span>
+              </div>
+              <div class="field">
+                <label class="label" for="q-explain">Giải thích sau khi trả lời</label>
+                <input class="input" id="q-explain" type="text" placeholder="VD: prerequisite = môn học tiên quyết phải hoàn thành trước">
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-mint" id="btnAdd">➕ Thêm câu hỏi</button>
+                <button type="button" class="btn btn-primary" id="btnUpdate" hidden>💾 Cập nhật câu</button>
+                <button type="button" class="btn btn-ghost" id="btnCancelEdit" hidden>Hủy sửa</button>
+              </div>
+
+              <div class="divider-label">Bản nháp (<span id="draftCount">0</span> câu)</div>
+              <div id="qList"></div>
+
+              <div class="submit-row" style="margin-top:var(--space-5)">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="btnSaveQuiz">💾 Lưu quiz vào kho đề</button>
+              </div>
+            </form>
+
+            <aside class="preview-box">
+              <div class="demo-label">Xem trước giao diện học viên</div>
+              <div class="quiz-box" id="pvBox">
+                <div class="pv-empty" id="pvEmpty">
+                  <div class="result-score">📝</div>
+                  <p>Thêm câu hỏi vào bản nháp,<br>quiz xem trước sẽ hiện ngay ở đây.</p>
+                </div>
+                <div id="pvPlay" hidden>
+                  <p class="small muted" id="pvStep" style="margin:0"></p>
+                  <p class="quiz-question" id="pvQuestion"></p>
+                  <div class="quiz-options" id="pvOptions"></div>
+                  <div class="quiz-explain alert alert-info" id="pvExplain" hidden></div>
+                  <div class="quiz-foot">
+                    <span class="tag tag-mint" id="pvScore">0 điểm</span>
+                    <button type="button" class="btn btn-primary" id="pvNext" disabled>Câu tiếp →</button>
+                  </div>
+                </div>
+                <div class="result-panel" id="pvResult" hidden>
+                  <div class="result-score" id="pvFinalScore">0/0</div>
+                  <p id="pvVerdict"></p>
+                  <div class="row"><button type="button" class="btn btn-mint" id="pvRestart">🔁 Chơi lại xem trước</button></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <section class="section" id="kho-de" style="padding-bottom:0">
+            <div class="table-toolbar">
+              <h2 style="margin:0">Kho đề đã lưu</h2>
+              <span class="tag tag-blue" id="savedCount">0 quiz</span>
+              <span class="hint">Bấm “Mở” để nạp quiz vào bản nháp và sửa tiếp.</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Quiz</th><th>Số câu</th><th>Cập nhật</th><th style="text-align:right">Thao tác</th></tr>
+                </thead>
+                <tbody id="savedTbody"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr><th>Quiz</th><th>Số câu</th><th>Cập nhật</th><th style="text-align:right">Thao tác</th></tr>
-            </thead>
-            <tbody id="savedTbody"></tbody>
-          </table>
-        </div>
-      </section>
+      </div>
     </div>
   </main>
 
-  <footer style="border-top:1px solid var(--line); padding: var(--space-6) 0; color: var(--muted); font-size: var(--text-sm);">
-    <div class="container row" style="justify-content:space-between">
-      <span>NQP English · TASK-15 JS tạo quiz · <code>quiz-admin.html</code> + <code>js/quiz-admin.js</code></span>
-      <span>Quiz lưu trong localStorage của trình duyệt</span>
+  <!-- ==================== FOOTER CHUYÊN NGHIỆP & TOAST DÙNG CHUNG ==================== -->
+  <footer class="site-footer pro-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark"><img src="assets/avatar.png" alt="NQP English"></span>
+            NQP English
+          </a>
+          <p>Nền tảng rèn luyện tiếng Anh học thuật &amp; giao tiếp thực chiến chuẩn khung tham chiếu châu Âu CEFR A1 – C1.</p>
+          <div class="pro-footer-badges">
+            <span class="tag tag-mint">CEFR A1 – C1</span>
+            <span class="tag tag-outline">IELTS &amp; TOEIC Ready</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Kỹ năng cốt lõi</h4>
+          <ul class="footer-links">
+            <li><a href="flashcard.html">Flashcard Từ vựng IPA</a></li>
+            <li><a href="listening.html">Luyện nghe Đa ngữ cảnh</a></li>
+            <li><a href="shadowing.html">Shadowing Phát âm AI</a></li>
+            <li><a href="dictation.html">Chép chính tả Dictation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Lộ trình &amp; Đánh giá</h4>
+          <ul class="footer-links">
+            <li><a href="ielts-speaking.html">🗣️ Thi Nói IELTS 3 Parts</a></li>
+            <li><a href="vocab-podcast.html">🎧 Podcast Từ Vựng Rảnh Tay</a></li>
+            <li><a href="live-quiz.html">🏆 Live Quiz Showdown Lớp</a></li>
+            <li><a href="pvp-arena.html">⚔️ Đấu trường PvP 1v1</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Giảng dạy &amp; Học liệu</h4>
+          <ul class="footer-links">
+            <li><a href="vocab-admin.html">Ngân hàng Từ vựng</a></li>
+            <li><a href="listening-admin.html">Studio Biên soạn Bài nghe</a></li>
+            <li><a href="quiz-admin.html">Thiết kế Đề kiểm tra</a></li>
+            <li><a href="grading.html">Chấm điểm &amp; Nhận xét</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 NQP English Academy. All rights reserved.</span>
+        <div class="pro-footer-legal">
+          <a href="lessons.html">Chương trình đào tạo</a>
+          <span>·</span>
+          <a href="flashcard.html">Kho từ vựng 600+</a>
+          <span>·</span>
+          <a href="shadowing.html">AI Speaking Lab</a>
+        </div>
+      </div>
     </div>
   </footer>
 
-  <div class="toast" id="toast" role="status" style="position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);display:flex;align-items:center;gap:var(--space-4);background:var(--green);color:#fff;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med) var(--ease);z-index:99;pointer-events:none;max-width:min(92vw,560px)"></div>
+  <!-- ==================== POPOVER TRA TỪ BÔI ĐEN TOÀN TRANG (UK/US + LƯU SỔ TAY SRS) ==================== -->
+  <div class="nqp-dict-popover" id="nqpDictPopover" role="dialog" aria-label="Tra từ nhanh theo bôi đen" hidden>
+    <div class="nqp-dict-head">
+      <div>
+        <strong id="nqpDictWord">word</strong>
+        <span class="small" id="nqpDictIpa" style="color:var(--mint);margin-left:6px">/wɜːd/</span>
+      </div>
+      <button type="button" class="nqp-dict-close" id="nqpDictClose" aria-label="Đóng hộp tra từ">✕</button>
+    </div>
+    <p class="nqp-dict-mean" id="nqpDictMean"></p>
+    <div class="nqp-dict-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="nqpDictUk" title="Phát âm Anh–Anh">🇬🇧 UK</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="nqpDictUs" title="Phát âm Anh–Mỹ">🇺🇸 US</button>
+      <button type="button" class="btn btn-mint btn-sm" id="nqpDictSave">💾 Lưu sổ tay</button>
+    </div>
+  </div>
 
-    <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/nav.js"></script>
-  <script>
-    const root = document.documentElement;
-    const toggle = document.getElementById('themeToggle');
-    const themeLabel = document.getElementById('themeLabel');
-    function applyTheme(dark) {
-      root.setAttribute('data-theme', dark ? 'dark' : 'light');
-      toggle.checked = dark;
-      themeLabel.textContent = dark ? '☀️ Sáng' : '🌙 Tối';
-      localStorage.setItem('fs-theme', dark ? 'dark' : 'light');
-    }
-    applyTheme(localStorage.getItem('fs-theme') === 'dark');
-    toggle.addEventListener('change', () => applyTheme(toggle.checked));
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    const toast = document.getElementById('toast');
-    let toastTimer;
-    function showToast(msg, action) {
-      toast.textContent = '';
-      const span = document.createElement('span');
-      span.textContent = msg;
-      toast.appendChild(span);
-      if (action) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = action.label;
-        btn.style.cssText = 'font:inherit;font-weight:800;color:var(--green-deep);background:var(--mint);border:0;border-radius:var(--radius-pill);padding:6px 14px;cursor:pointer';
-        btn.addEventListener('click', () => { action.fn(); hideToast(); });
-        toast.appendChild(btn);
-      }
-      toast.style.transform = 'translate(-50%, 0)';
-      toast.style.opacity = '1';
-      toast.style.pointerEvents = 'auto';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, action ? 5000 : 2400);
-    }
-    function hideToast() {
-      toast.style.transform = 'translate(-50%, 80px)';
-      toast.style.opacity = '0';
-      toast.style.pointerEvents = 'none';
-    }
-  </script>
-  <script src="js/quiz-admin.js"></script>
+  <script src="jstienganh.js"></script>
 </body>
 </html>
