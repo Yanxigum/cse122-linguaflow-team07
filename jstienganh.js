@@ -828,7 +828,7 @@
       code: 'student',
       label: 'Sinh viên',
       badgeClass: 'tag-mint',
-      home: 'flashcard.html'
+      home: 'lessons.html'
     },
     teacher: {
       code: 'teacher',
@@ -872,7 +872,7 @@
   };
 
   const PAGE_PERMISSIONS = {
-    'index.html':          ['guest', 'student', 'teacher', 'admin'],
+    'index.html':          ['guest', 'teacher', 'admin'],
     'lessons.html':        ['student', 'teacher', 'admin'],
     'flashcard.html':      ['student', 'teacher', 'admin'],
     'shadowing.html':      ['student', 'teacher', 'admin'],
@@ -1226,7 +1226,6 @@
   const ROLE_MENUS = {
     guest: [],
     student: [
-      { label: 'Trang chủ',  href: 'index.html',     icon: '🏠' },
       { label: 'Lộ trình',   href: 'lessons.html',   icon: '📘' },
       { label: 'Flashcard',  href: 'flashcard.html', icon: '🗂️' },
       { label: 'Luyện nghe', href: 'listening.html', icon: '🎧' },
@@ -1262,7 +1261,6 @@
   const ROLE_NAV_GROUPS = {
     guest: [],
     student: [
-      { label: 'Trang chủ', href: 'index.html' },
       { label: 'Lộ trình',  href: 'lessons.html' },
       { label: 'Flashcard', href: 'flashcard.html' },
       {
@@ -1718,10 +1716,11 @@
     });
   }
 
-  function updateBrandLink() {
-    /* Logo thương hiệu luôn đưa người dùng về Trang chủ chính như các nền tảng SaaS thực tế */
-    const brand = document.querySelector('.navbar .brand');
-    if (brand) brand.setAttribute('href', 'index.html');
+  function updateBrandLink(role) {
+    const href = role === 'student' ? 'lessons.html' : 'index.html';
+    document.querySelectorAll('.brand').forEach(brand => {
+      brand.setAttribute('href', href);
+    });
   }
 
   let adminPassCallbacks = { onSuccess: null, onCancel: null };
@@ -2352,10 +2351,10 @@
         { label: 'Đăng nhập', action: 'login', icon: '🔐' }
       ],
       student: [
-        { label: 'Trang chủ', href: 'index.html',     icon: '🏠' },
         { label: 'Lộ trình',  href: 'lessons.html',   icon: '🗺️' },
         { label: 'Flashcard', href: 'flashcard.html', icon: '🗂️' },
         { label: 'Luyện nghe',href: 'listening.html', icon: '🎧' },
+        { label: 'Kiểm tra',  href: 'quiz.html',      icon: '⏱️' },
         { label: 'Tất cả',    action: 'drawer',       icon: '☰' }
       ],
       teacher: [
@@ -2435,7 +2434,15 @@
 
     closeAllPopovers(null);
     closeMobileDrawer(false);
-    updateBrandLink();
+    if (role === 'student' && currentPage === 'index.html') {
+      if (global.FlashRouter && typeof global.FlashRouter.navigate === 'function') {
+        global.FlashRouter.navigate('lessons.html');
+      } else {
+        global.location.href = 'lessons.html';
+      }
+      return;
+    }
+    updateBrandLink(role);
     renderTopMenu(role, currentPage);
     renderAuthControls(role, user);
     const searchInput = document.getElementById('mobileNavSearch');
