@@ -1478,6 +1478,7 @@ textarea:focus-visible,
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-shrink: 0;
   padding: 14px 16px;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--mint-soft) 34%, var(--surface));
@@ -1517,6 +1518,7 @@ textarea:focus-visible,
 .mnd-close-btn:hover { background: var(--mint-soft); border-color: var(--mint); }
 
 .mnd-search-wrap {
+  flex-shrink: 0;
   padding: 12px 14px 8px;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
@@ -1532,9 +1534,10 @@ body.is-guest-nav .nav-drawer-btn {
 }
 
 .mnd-body {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -1542,6 +1545,9 @@ body.is-guest-nav .nav-drawer-btn {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.mnd-body > * {
+  flex-shrink: 0;
 }
 
 .mnd-link {
@@ -1578,6 +1584,7 @@ body.is-guest-nav .nav-drawer-btn {
 }
 
 .mnd-acc {
+  flex-shrink: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface-soft);
@@ -1664,6 +1671,7 @@ body.is-guest-nav .nav-drawer-btn {
 }
 
 .mnd-foot {
+  flex-shrink: 0;
   padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
   background: var(--surface-soft);
